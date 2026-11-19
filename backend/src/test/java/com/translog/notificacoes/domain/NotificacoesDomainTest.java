@@ -55,6 +55,10 @@ class NotificacoesDomainTest {
         assertThat(GeracaoDeNotificacao.documentoNoPrazoDeAviso(hoje, hoje,
                 List.of(new Regra(TipoEventoNotificacao.DOCUMENTO_VENCIDO, 1L, 30, false)))).isFalse();
         assertThat(GeracaoDeNotificacao.documentoNoPrazoDeAviso(hoje, hoje, List.of())).isFalse();
+        assertThat(GeracaoDeNotificacao.origemDoDocumento("documento_veiculo", LocalDate.of(2026, 12, 1)))
+                .isEqualTo("documento_veiculo#2026-12-01");
+        assertThat(GeracaoDeNotificacao.origemDoDocumento("documento_motorista", LocalDate.of(2027, 1, 2)))
+                .isEqualTo("documento_motorista#2027-01-02");
     }
 
     @Test

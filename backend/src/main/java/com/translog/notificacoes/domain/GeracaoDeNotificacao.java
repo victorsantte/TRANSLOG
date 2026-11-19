@@ -37,6 +37,14 @@ public final class GeracaoDeNotificacao {
         return Optional.of(new Rascunho(tipo, severidadeDe(tipo), List.copyOf(perfis)));
     }
 
+    /**
+     * Origem do alerta de documento. O vencimento entra na chave: o documento do veículo é a mesma linha com nova
+     * data, então a renovação volta a alertar; o mesmo prazo não gera outro alerta.
+     */
+    public static String origemDoDocumento(String entidade, LocalDate vencimento) {
+        return entidade + "#" + vencimento;
+    }
+
     /** Documento entra no alerta diário se já venceu ou vence dentro da antecedência de alguma regra ativa. */
     public static boolean documentoNoPrazoDeAviso(LocalDate vencimento, LocalDate hoje, List<Regra> regras) {
         for (Regra regra : regras) {

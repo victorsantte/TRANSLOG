@@ -43,7 +43,8 @@ public class RotinaDeAlertas {
         for (var doc : fontes.documentos()) {
             if (GeracaoDeNotificacao.documentoNoPrazoDeAviso(doc.vencimento(), hoje, ativas)) {
                 String quando = doc.vencimento().isBefore(hoje) ? "vencido" : "a vencer";
-                mensagens.add(new MensagemDeEvento("DOCUMENTO_VENCIDO", doc.origem(), doc.id(),
+                mensagens.add(new MensagemDeEvento("DOCUMENTO_VENCIDO",
+                        GeracaoDeNotificacao.origemDoDocumento(doc.origem(), doc.vencimento()), doc.id(),
                         "Documento " + quando, doc.descricao() + " (" + doc.vencimento() + ")"));
             }
         }
