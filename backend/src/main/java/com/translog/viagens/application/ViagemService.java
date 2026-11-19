@@ -14,6 +14,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -87,12 +88,14 @@ public class ViagemService {
     private final UsuarioAtual usuarioAtual;
     private final ApplicationEventPublisher eventos;
     private final Clock relogio;
+    private final boolean exigirFiscaisAntesDeIniciar;
 
     public ViagemService(ViagemRepository viagens, PedidosParaViagem pedidos, CentrosParaViagem centros,
             AvariasDosPedidos avarias, VeiculoAptoParaViagem veiculosAptos, VeiculoDaViagem veiculos,
             MotoristaAptoParaViagem motoristasAptos, MotoristaDaViagem motoristas,
             DocumentosFiscaisDaViagem fiscais, OcorrenciasDaViagem ocorrencias, Auditor auditor,
-            UsuarioAtual usuarioAtual, ApplicationEventPublisher eventos, Clock relogio) {
+            UsuarioAtual usuarioAtual, ApplicationEventPublisher eventos, Clock relogio,
+            @Value("${translog.fiscal.exigir-antes-de-iniciar:true}") boolean exigirFiscaisAntesDeIniciar) {
         this.viagens = viagens;
         this.pedidos = pedidos;
         this.centros = centros;
@@ -107,6 +110,7 @@ public class ViagemService {
         this.usuarioAtual = usuarioAtual;
         this.eventos = eventos;
         this.relogio = relogio;
+        this.exigirFiscaisAntesDeIniciar = exigirFiscaisAntesDeIniciar;
     }
 
     @Transactional(readOnly = true)
@@ -191,7 +195,9 @@ public class ViagemService {
         viagem.iniciar(relogio.instant());
         RegrasDeInicio.exigirAmbosAptos(veiculosAptos.avaliar(viagem.getIdVeiculo()),
                 motoristasAptos.avaliar(viagem.getIdMotorista()));
-        RegrasDeInicio.exigirDocumentosFiscais(fiscais.pendenciasParaIniciar(viagem.getId()));
+        if (exigirFiscaisAntesDeIniciar) {
+            RegrasDeInicio.exigirDocumentosFiscais(fiscais.pendenciasParaIniciar(viagem.getId()));
+        }
         veiculos.iniciarViagem(viagem.getIdVeiculo());
         pedidos.iniciarRota(viagem.idsPedidosAtivos());
         viagens.flush();
@@ -233,6 +239,7 @@ public class ViagemService {
         pedidos.liberarConsolidacao(ativos);
         viagens.flush();
         auditar(viagem, OperacaoAuditoria.UPDATE, antes);
+        eventos.publishEvent(new ViagemCancelada(viagem.getId()));
         return visao(viagem);
     }
 

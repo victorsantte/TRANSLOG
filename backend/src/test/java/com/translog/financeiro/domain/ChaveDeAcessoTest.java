@@ -11,6 +11,18 @@ import com.translog.testes.ChavesFiscais;
 class ChaveDeAcessoTest {
 
     @Test
+    void aceitaChaveRealCalculadaAMaoERejeitaDigitoTrocado() {
+        String valida = "35251112345678000195570010000000011123456780";
+        String invalida = "35251112345678000195570010000000011123456781";
+
+        assertThat(ChaveDeAcesso.validar(valida)).isEqualTo(valida);
+        assertThat(ChaveDeAcesso.digitoVerificador(valida.substring(0, 43))).isZero();
+        assertThatThrownBy(() -> ChaveDeAcesso.validar(invalida))
+                .isInstanceOf(RegraDeNegocioException.class)
+                .hasMessageContaining("Dígito verificador");
+    }
+
+    @Test
     void validaChaveComDigitoVerificadorCorreto() {
         String chave = ChavesFiscais.proxima("57");
 

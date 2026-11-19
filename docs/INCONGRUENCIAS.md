@@ -16,3 +16,10 @@ Registro de contradições reais do documento que impediram a implementação, c
 | D7 | CHECKs com aspas curvas (`contrato_cliente`, `lote_carga`, `movimentacao_interna`, `avaria`, `viagem`, `parada_viagem`, `veiculo`, `ordem_servico`, `sla_acompanhamento`, `ciot`, `documento_fiscal`, `lancamento_financeiro`) | aspas curvas e aspas/parênteses sobrando | aspas retas, sintaxe corrigida, mesma lógica |
 | D8 | `parada_viagem.sequencia` | NULL obrigatório quando PENDENTE; NOT NULL quando CONCLUIDA | pode ser preenchida em qualquer status; só obrigatória quando CONCLUIDA |
 | D10 | `espelho_fiscal` (definição) | "espelho gerado para uma viagem concluída" | gerado para viagem PLANEJADA (RF-22/RN-14); sem efeito no esquema |
+
+## Etapa 7 - correções
+
+| O que era | Pelo que foi alterado |
+|---|---|
+| `ViagemService.iniciar` sempre exigia CT-e e MDF-e e ignorava `translog.fiscal.exigir-antes-de-iniciar` | a RN-14 só vale com a flag true (o padrão continua true). Com false, a viagem inicia sem esses documentos |
+| o dicionário lista `espelho_fiscal.status = CANCELADO` e nenhum RF descreve a transição | ao cancelar a viagem PLANEJADA, o espelho vigente passa a CANCELADO |

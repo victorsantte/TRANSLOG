@@ -115,6 +115,13 @@ public class EspelhoFiscalService {
         return espelhos.findByIdViagemOrderByVersaoDesc(viagem.id()).stream().map(this::resumo).toList();
     }
 
+    void cancelarVigente(Long idViagem) {
+        espelhos.findFirstByIdViagemOrderByVersaoDesc(idViagem).filter(EspelhoFiscal::vigente).ifPresent(espelho -> {
+            espelho.cancelar();
+            espelhos.flush();
+        });
+    }
+
     void atualizarRetornoDaViagem(Long idViagem) {
         espelhos.findFirstByIdViagemOrderByVersaoDesc(idViagem).filter(EspelhoFiscal::vigente)
                 .ifPresent(espelho -> atualizarStatusRetorno(espelho, viagens.porId(idViagem)));

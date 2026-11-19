@@ -222,6 +222,14 @@ class FinanceiroEntidadesTest {
         assertThatThrownBy(() -> new EspelhoFiscal(1L, 0L, "{}", 1L, AGORA))
                 .isInstanceOf(RegraDeNegocioException.class);
 
+        EspelhoFiscal paraCancelar = new EspelhoFiscal(1L, 6L, "{}", 99L, AGORA);
+        paraCancelar.cancelar();
+        assertThat(paraCancelar.getStatus()).isEqualTo(StatusEspelho.CANCELADO);
+        assertThatThrownBy(paraCancelar::cancelar).isInstanceOf(RegraDeNegocioException.class);
+        EspelhoFiscal substituido = new EspelhoFiscal(1L, 7L, "{}", 99L, AGORA);
+        substituido.substituir();
+        assertThatThrownBy(substituido::cancelar).isInstanceOf(RegraDeNegocioException.class);
+
         vigente.anexarPdf(55L);
         assertThat(vigente.getIdArquivoPdf()).isEqualTo(55L);
         assertThat(Reflexao.instanciarVazio(EspelhoFiscal.class)).isInstanceOf(EspelhoFiscal.class);

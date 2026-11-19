@@ -88,6 +88,14 @@ public class EspelhoFiscal {
         this.status = StatusEspelho.SUBSTITUIDO;
     }
 
+    /** O dicionário prevê CANCELADO. A viagem PLANEJADA cancelada encerra o espelho vigente. */
+    public void cancelar() {
+        if (!vigente()) {
+            throw new RegraDeNegocioException("O espelho versão " + versao + " já está " + status);
+        }
+        this.status = StatusEspelho.CANCELADO;
+    }
+
     /** Aplica o retorno fiscal apurado dos documentos; espelho substituído ou cancelado não muda. */
     public void aplicarRetorno(StatusEspelho apurado) {
         if (!vigente()) {
