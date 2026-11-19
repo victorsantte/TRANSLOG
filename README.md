@@ -46,18 +46,18 @@ Exige Docker em execução. O `verify` falha se a cobertura de linhas ou de ramo
 
 ## Usuários de demonstração
 
-Só existem depois da primeira subida com o perfil `dev`.
+Só existem depois da primeira subida com o perfil `dev`. As senhas estão no comentário de `backend/src/main/resources/db/dev/V100__demonstracao.sql`. A matriz completa está em `docs/PERMISSOES.md`.
 
-| E-mail | Senha | Perfil |
+| E-mail | Perfil | O que faz |
 |---|---|---|
-| admin@translog.local | Admin@12345 | Administração |
-| diretoria@translog.local | Demo@12345 | Diretoria |
-| financeiro@translog.local | Demo@12345 | Financeiro |
-| gestao@translog.local | Demo@12345 | Gestão |
-| operacional@translog.local | Demo@12345 | Operacional |
-| manutencao@translog.local | Demo@12345 | Manutenção |
-| motorista@translog.local | Demo@12345 | Motorista |
-| motorista2@translog.local | Demo@12345 | Motorista |
+| admin@translog.local | Administração | Usuários, auditoria, motoristas e jornada. Não vê viagens nem pedidos. |
+| diretoria@translog.local | Diretoria | O que o Financeiro faz, mais consulta de viagens, auditoria e dashboard. Não lista pedidos. |
+| financeiro@translog.local | Financeiro | Clientes, precificação, faturamento, fiscal, contas e relatórios. |
+| gestao@translog.local | Gestão | Consulta viagens, gerencia pedidos e frota, dashboard e relatório operacional. |
+| operacional@translog.local | Operacional | Pedidos, armazém, viagens, motoristas, jornada e ocorrências. |
+| manutencao@translog.local | Manutenção | Frota e manutenção (oficina, ordens de serviço e peças). |
+| motorista@translog.local | Motorista | Só as próprias viagens e o registro de ocorrências. Na demonstração, a viagem `VG-DEMO-1`. |
+| motorista2@translog.local | Motorista | O mesmo perfil. Na demonstração não está em `VG-DEMO-1`, então a lista de viagens vem vazia. |
 
 O código de recuperação de senha aparece no log da aplicação.
 
