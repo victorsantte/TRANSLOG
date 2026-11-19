@@ -1,5 +1,6 @@
 package com.translog.financeiro.application;
 
+import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -14,7 +15,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.translog.comercial.application.ContratosParaFaturamento;
 import com.translog.comercial.application.ContratosParaFaturamento.FreteCalculado;
+import com.translog.comum.application.ArmazenamentoArquivos;
 import com.translog.comum.application.Auditor;
+import com.translog.comum.domain.Arquivo;
 import com.translog.comum.domain.NaoEncontradoException;
 import com.translog.comum.domain.OperacaoAuditoria;
 import com.translog.comum.domain.RegistroAuditoria;
@@ -30,6 +33,7 @@ import com.translog.financeiro.domain.ChecklistDoEspelho.ParteParaChecklist;
 import com.translog.financeiro.domain.ChecklistDoEspelho.PedidoParaChecklist;
 import com.translog.financeiro.domain.ChecklistDoEspelho.Pendencia;
 import com.translog.financeiro.domain.EspelhoFiscal;
+import com.translog.financeiro.domain.PdfDoEspelho;
 import com.translog.financeiro.domain.RetornoFiscal;
 import com.translog.financeiro.domain.RetornoFiscal.DocumentoRegistrado;
 import com.translog.financeiro.domain.RetornoFiscal.PedidoDaViagem;
@@ -60,13 +64,14 @@ public class EspelhoFiscalService {
     private final ViagemDoFinanceiro viagens;
     private final UsuarioAtual usuarioAtual;
     private final Auditor auditor;
+    private final ArmazenamentoArquivos arquivos;
     private final JsonMapper json;
     private final Clock relogio;
 
     public EspelhoFiscalService(EspelhoFiscalRepository espelhos, DocumentoFiscalRepository documentos,
             CiotRepository ciots, ValePedagioRepository vales, PedidosParaFinanceiro pedidos,
             ContratosParaFaturamento contratos, ViagemDoFinanceiro viagens, UsuarioAtual usuarioAtual, Auditor auditor,
-            JsonMapper json, Clock relogio) {
+            ArmazenamentoArquivos arquivos, JsonMapper json, Clock relogio) {
         this.espelhos = espelhos;
         this.documentos = documentos;
         this.ciots = ciots;
@@ -76,6 +81,7 @@ public class EspelhoFiscalService {
         this.viagens = viagens;
         this.usuarioAtual = usuarioAtual;
         this.auditor = auditor;
+        this.arquivos = arquivos;
         this.json = json;
         this.relogio = relogio;
     }
@@ -85,19 +91,39 @@ public class EspelhoFiscalService {
         if (!"PLANEJADA".equals(viagem.status())) {
             throw new RegraDeNegocioException("O espelho fiscal só pode ser gerado para viagem PLANEJADA (D10)");
         }
+        EspelhoDados dados = montarDados(viagem);
+        if (ChecklistDoEspelho.bloqueia(dados.pendencias())) {
+            throw new RegraDeNegocioException("Espelho não gerado. Pendências bloqueantes: "
+                    + ChecklistDoEspelho.textoBloqueio(dados.pendencias()));
+        }
         espelhos.findFirstByIdViagemOrderByVersaoDesc(viagem.id()).filter(EspelhoFiscal::vigente)
                 .ifPresent(EspelhoFiscal::substituir);
         long versao = espelhos.findFirstByIdViagemOrderByVersaoDesc(viagem.id()).map(e -> e.getVersao() + 1).orElse(1L);
-        EspelhoDados dados = montarDados(viagem);
         String jsonDados = json.writeValueAsString(dados);
         Long idUsuario = usuarioAtual.exigir().id();
         EspelhoFiscal espelho = espelhos
                 .saveAndFlush(new EspelhoFiscal(viagem.id(), versao, jsonDados, idUsuario, relogio.instant()));
+        byte[] pdf = PdfDoEspelho.gerar(versao, dados.viagem(),
+                dados.pendencias().stream().map(Pendencia::descricao).toList());
+        Arquivo arquivo = arquivos.armazenar(new ByteArrayInputStream(pdf), "espelho-v" + versao + ".pdf",
+                "application/pdf", idUsuario);
+        espelho.anexarPdf(arquivo.getId());
+        espelhos.flush();
         auditor.registrar(new RegistroAuditoria("espelho_fiscal", espelho.getId(), OperacaoAuditoria.CREATE, Map.of(),
                 espelho.snapshot(), idUsuario));
         vincularDocumentosSemEspelho(viagem.id(), espelho.getId());
         atualizarStatusRetorno(espelho, viagem);
         return visao(espelho, dados.pendencias());
+    }
+
+    @Transactional(readOnly = true)
+    public java.io.InputStream abrirPdf(UUID publicId) {
+        EspelhoFiscal espelho = espelhos.findByPublicId(publicId)
+                .orElseThrow(() -> new NaoEncontradoException("Espelho fiscal não encontrado"));
+        if (espelho.getIdArquivoPdf() == null) {
+            throw new NaoEncontradoException("PDF do espelho não encontrado");
+        }
+        return arquivos.abrir(espelho.getIdArquivoPdf());
     }
 
     @Transactional(readOnly = true)

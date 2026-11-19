@@ -93,6 +93,9 @@ public class DocumentoFiscal {
     @Column(name = "id_arquivo_xml", updatable = false)
     private Long idArquivoXml;
 
+    @Column(name = "id_faturamento")
+    private Long idFaturamento;
+
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(name = "documento_fiscal_vinculo", joinColumns = @JoinColumn(name = "id_documento_pai"),
             inverseJoinColumns = @JoinColumn(name = "id_documento_filho"))
@@ -153,6 +156,14 @@ public class DocumentoFiscal {
         return texto;
     }
 
+    /** Preenche {@code id_faturamento} uma vez. Se já houver fatura, a chamada seguinte não troca. */
+    public void vincularFaturamento(Long idFaturamento) {
+        if (this.idFaturamento != null) {
+            return;
+        }
+        this.idFaturamento = Validacoes.obrigatorio(idFaturamento, "Faturamento");
+    }
+
     /** RF-23: na tabela de vínculos o pai é o referenciado (NF-e ou CT-e) e o filho quem referencia (CT-e ou MDF-e). */
     public void vincularFilho(DocumentoFiscal filho) {
         boolean nfeComCte = tipo == TipoDocumentoFiscal.NFE && filho.tipo == TipoDocumentoFiscal.CTE;
@@ -204,6 +215,7 @@ public class DocumentoFiscal {
         retrato.put("valor_total", valorTotal);
         retrato.put("id_viagem", idViagem);
         retrato.put("id_pedido", idPedido);
+        retrato.put("id_faturamento", idFaturamento);
         return retrato;
     }
 
@@ -261,6 +273,10 @@ public class DocumentoFiscal {
 
     public Long getIdPedido() {
         return idPedido;
+    }
+
+    public Long getIdFaturamento() {
+        return idFaturamento;
     }
 
     public Long getIdEspelhoFiscal() {

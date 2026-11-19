@@ -26,6 +26,7 @@ public class FinanceiroAoConcluirViagem {
     @EventListener
     public void aoConcluir(ViagemConcluida evento) {
         faturamentos.aoConcluirViagem(evento);
+        documentos.vincularFaturasDaViagem(evento.idViagem());
         documentos.encerrarMdfeDaViagem(evento.idViagem());
         ciotEVale.encerrarCiot(evento.idViagem());
     }

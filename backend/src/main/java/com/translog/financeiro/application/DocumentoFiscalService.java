@@ -27,8 +27,11 @@ import com.translog.financeiro.domain.RetornoFiscal.DocumentoRegistrado;
 import com.translog.financeiro.domain.RetornoFiscal.PedidoDaViagem;
 import com.translog.financeiro.domain.StatusDocumentoFiscal;
 import com.translog.financeiro.domain.TipoDocumentoFiscal;
+import com.translog.financeiro.domain.VinculoComFatura;
+import com.translog.financeiro.domain.VinculoComFatura.FaturaDaViagem;
 import com.translog.financeiro.infrastructure.DocumentoFiscalRepository;
 import com.translog.financeiro.infrastructure.EspelhoFiscalRepository;
+import com.translog.financeiro.infrastructure.FaturamentoRepository;
 import com.translog.iam.application.UsuarioAtual;
 import com.translog.viagens.application.DocumentosFiscaisDaViagem;
 import com.translog.viagens.application.ViagensParaFinanceiro;
@@ -47,6 +50,7 @@ public class DocumentoFiscalService implements DocumentosFiscaisDaViagem {
     }
 
     private final DocumentoFiscalRepository documentos;
+    private final FaturamentoRepository faturamentos;
     private final EspelhoFiscalRepository espelhos;
     private final PedidosParaFinanceiro pedidos;
     private final ViagensParaFinanceiro viagens;
@@ -55,10 +59,12 @@ public class DocumentoFiscalService implements DocumentosFiscaisDaViagem {
     private final UsuarioAtual usuarioAtual;
     private final Auditor auditor;
 
-    public DocumentoFiscalService(DocumentoFiscalRepository documentos, EspelhoFiscalRepository espelhos,
-            PedidosParaFinanceiro pedidos, ViagensParaFinanceiro viagens, EspelhoFiscalService espelhosFiscais,
-            ArmazenamentoArquivos arquivos, UsuarioAtual usuarioAtual, Auditor auditor) {
+    public DocumentoFiscalService(DocumentoFiscalRepository documentos, FaturamentoRepository faturamentos,
+            EspelhoFiscalRepository espelhos, PedidosParaFinanceiro pedidos, ViagensParaFinanceiro viagens,
+            EspelhoFiscalService espelhosFiscais, ArmazenamentoArquivos arquivos, UsuarioAtual usuarioAtual,
+            Auditor auditor) {
         this.documentos = documentos;
+        this.faturamentos = faturamentos;
         this.espelhos = espelhos;
         this.pedidos = pedidos;
         this.viagens = viagens;
@@ -95,6 +101,8 @@ public class DocumentoFiscalService implements DocumentosFiscaisDaViagem {
                 pedido.valorTotal(), viagem.id(), idPedido, idArquivoXml);
         DocumentoFiscal salvo = documentos.saveAndFlush(new DocumentoFiscal(dados, idEspelho));
         vincularPaiSeInformado(pedido, salvo);
+        aplicarFatura(salvo, faturasDa(viagem.id()));
+        documentos.flush();
         Long idUsuario = usuarioAtual.exigir().id();
         auditor.registrar(new RegistroAuditoria("documento_fiscal", salvo.getId(), OperacaoAuditoria.CREATE, java.util.Map.of(),
                 salvo.snapshot(), idUsuario));
@@ -127,6 +135,15 @@ public class DocumentoFiscalService implements DocumentosFiscaisDaViagem {
         return visao(doc, viagem == null ? null : viagem.publicId(), idPublicoPedido(doc.getIdPedido()));
     }
 
+    /** Liga documentos ainda sem fatura aos faturamentos da viagem (premissa: a fatura nasce na conclusão). */
+    void vincularFaturasDaViagem(Long idViagem) {
+        List<FaturaDaViagem> faturas = faturasDa(idViagem);
+        for (DocumentoFiscal doc : documentos.findByIdViagemOrderByIdAsc(idViagem)) {
+            aplicarFatura(doc, faturas);
+        }
+        documentos.flush();
+    }
+
     void encerrarMdfeDaViagem(Long idViagem) {
         Long idUsuario = viagens.porId(idViagem).map(ViagemFinanceira::idUsuarioCriacao).orElse(null);
         documentos.findByIdViagemOrderByIdAsc(idViagem).stream()
@@ -139,6 +156,26 @@ public class DocumentoFiscalService implements DocumentosFiscaisDaViagem {
                                 idUsuario));
                     }
                 });
+    }
+
+    private List<FaturaDaViagem> faturasDa(Long idViagem) {
+        return faturamentos.findByIdViagemOrderByIdAsc(idViagem).stream()
+                .map(f -> new FaturaDaViagem(f.getId(), f.getIdCliente())).toList();
+    }
+
+    private void aplicarFatura(DocumentoFiscal doc, List<FaturaDaViagem> faturas) {
+        if (doc.getIdFaturamento() != null) {
+            return;
+        }
+        Long cliente = null;
+        if (doc.getIdPedido() != null) {
+            cliente = pedidos.porIds(List.of(doc.getIdPedido())).stream().findFirst()
+                    .map(PedidoFinanceiro::idCliente).orElse(null);
+        }
+        Long idFatura = VinculoComFatura.escolher(doc.getIdPedido(), cliente, faturas);
+        if (idFatura != null) {
+            doc.vincularFaturamento(idFatura);
+        }
     }
 
     private void vincularPaiSeInformado(RegistrarDocumento pedido, DocumentoFiscal filho) {

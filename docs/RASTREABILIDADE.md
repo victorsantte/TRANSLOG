@@ -25,8 +25,8 @@ Fonte: `docs/translog-especificacao.md`. Versão base funcional do backend. O fr
 | RF-19 | `rastreabilidade` ocorrência, trilha e SLA (sem GPS; fora de escopo) | Completo |
 | RF-20 | `financeiro` faturamento ao concluir a viagem; avaria sem cobrança | Completo |
 | RF-21 | lançamentos filtrados por status, tipo e período | Completo |
-| RF-22 | `EspelhoFiscalService` para viagem `PLANEJADA` | Parcial |
-| RF-23 | chave, XML, vínculo pedido/viagem e status do espelho | Parcial |
+| RF-22 | espelho em viagem `PLANEJADA`, bloqueio do checklist e PDF em `id_arquivo_pdf` | Completo |
+| RF-23 | chave, XML, vínculo a pedido, viagem e fatura (`id_faturamento`) e status do espelho | Completo |
 | RF-24 | CIOT único, vale-pedágio e pendência no checklist | Completo |
 | RF-25 | `DashboardService` e fila RabbitMQ | Parcial |
 | RF-26 | `NotificacaoService` e `RotinaDeAlertas` | Completo |
@@ -66,8 +66,6 @@ Fonte: `docs/translog-especificacao.md`. Versão base funcional do backend. O fr
 
 ## Pendências
 
-- RF-22: o espelho não gera nem baixa PDF. `EspelhoFiscal.anexarPdf` só guarda o id do arquivo. O checklist lista CIOT, vale-pedágio, partes, veículo, motorista, carga e frete, mas a pendência não impede a geração: o espelho nasce antes do CIOT e do vale (`DECISOES.md`).
-- RF-23: a chave inválida ou duplicada é rejeitada e o espelho vai a `RETORNO_PARCIAL` ou `CONCLUIDO`. O documento não é vinculado à fatura, porque o faturamento só existe depois da conclusão da viagem.
 - RF-25: o painel devolve indicadores (rentabilidade só para quem tem relatório financeiro). Não há gráficos nem tela inicial.
 - NF-04: o log não é alterado nem apagado. Não há rotina que mantenha partições por 5 anos; partição nova é criada à mão.
 - NF-05, NF-06 e NF-07: não há frontend.

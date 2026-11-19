@@ -8,6 +8,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.translog.financeiro.domain.ChecklistDoEspelho.DadosParaChecklist;
+import com.translog.financeiro.domain.ChecklistDoEspelho.Gravidade;
 import com.translog.financeiro.domain.ChecklistDoEspelho.ItemChecklist;
 import com.translog.financeiro.domain.ChecklistDoEspelho.ParteParaChecklist;
 import com.translog.financeiro.domain.ChecklistDoEspelho.PedidoParaChecklist;
@@ -92,6 +93,22 @@ class ChecklistDoEspelhoTest {
 
         assertThat(pendencias).anyMatch(p -> p.item() == ItemChecklist.CARGA && p.descricao().contains("peso"));
         assertThat(pendencias).anyMatch(p -> p.item() == ItemChecklist.CARGA && p.descricao().contains("mercadoria"));
-        assertThat(pendencias).anyMatch(p -> p.item() == ItemChecklist.FRETE);
+        assertThat(pendencias).anyMatch(p -> p.item() == ItemChecklist.FRETE && p.gravidade() == Gravidade.AVISO);
+        assertThat(pendencias).anyMatch(p -> p.item() == ItemChecklist.CARGA && p.gravidade() == Gravidade.BLOQUEANTE);
+    }
+
+    @Test
+    void freteNaoBloqueiaECiotBloqueiaListandoCadaItem() {
+        var soFrete = new Pendencia(ItemChecklist.FRETE, "Pedido PED-1: frete não calculado", Gravidade.AVISO);
+        var ciot = new Pendencia(ItemChecklist.CIOT, "CIOT não registrado", Gravidade.BLOQUEANTE);
+        var vale = new Pendencia(ItemChecklist.VALE_PEDAGIO, "Vale-pedágio não registrado", Gravidade.BLOQUEANTE);
+
+        assertThat(ChecklistDoEspelho.bloqueia(List.of())).isFalse();
+        assertThat(ChecklistDoEspelho.textoBloqueio(List.of())).isEmpty();
+        assertThat(ChecklistDoEspelho.bloqueia(List.of(soFrete))).isFalse();
+        assertThat(ChecklistDoEspelho.textoBloqueio(List.of(soFrete))).isEmpty();
+        assertThat(ChecklistDoEspelho.bloqueia(List.of(soFrete, ciot))).isTrue();
+        assertThat(ChecklistDoEspelho.textoBloqueio(List.of(soFrete, ciot, vale)))
+                .isEqualTo("CIOT não registrado; Vale-pedágio não registrado");
     }
 }

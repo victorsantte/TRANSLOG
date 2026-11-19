@@ -1,9 +1,13 @@
 package com.translog.financeiro.api;
 
+import java.io.InputStream;
 import java.time.Instant;
 import java.time.LocalDate;
 
+import org.springframework.core.io.InputStreamResource;
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
@@ -201,6 +205,15 @@ public class FinanceiroController {
     @PreAuthorize(FISCAL)
     public EspelhoView obterEspelho(@PathVariable UUID id) {
         return espelhos.obter(id);
+    }
+
+    @GetMapping("/espelhos-fiscais/{id}/pdf")
+    @PreAuthorize(FISCAL)
+    @Operation(summary = "Baixa o PDF do espelho fiscal")
+    public ResponseEntity<InputStreamResource> pdfDoEspelho(@PathVariable UUID id) {
+        InputStream pdf = espelhos.abrirPdf(id);
+        return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"espelho.pdf\"")
+                .contentType(MediaType.APPLICATION_PDF).body(new InputStreamResource(pdf));
     }
 
     @GetMapping("/viagens/{viagemId}/documentos-fiscais")

@@ -335,7 +335,6 @@ class FinanceiroIntegracaoTest extends CenarioDeViagem {
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("RN-14")));
 
-        enviar(post("/api/v1/viagens/" + id + "/espelho-fiscal"), m.financeiro(), null).andExpect(status().isCreated());
         prepararDocumentosFiscais(m, id, p1);
         enviar(post("/api/v1/viagens/" + id + "/iniciar"), m.operacional(), null).andExpect(status().isOk());
         enviar(post("/api/v1/viagens/" + id + "/espelho-fiscal"), m.financeiro(), null)
@@ -348,6 +347,10 @@ class FinanceiroIntegracaoTest extends CenarioDeViagem {
         Recursos r = recursos(m);
         String p1 = pedido(m, "SECA", "200", "2", DESTINO_A);
         String id = criarViagem(m, r, p1).get("id").asString();
+        enviar(post("/api/v1/viagens/" + id + "/ciot"), m.financeiro(), Map.of("numero", "CIOT-CANC", "valor", 500))
+                .andExpect(status().isCreated());
+        enviar(post("/api/v1/viagens/" + id + "/vales-pedagio"), m.financeiro(), Map.of("numero", "VP-CANC", "valor", 50))
+                .andExpect(status().isCreated());
         enviar(post("/api/v1/viagens/" + id + "/espelho-fiscal"), m.financeiro(), null).andExpect(status().isCreated());
         enviar(post("/api/v1/viagens/" + id + "/cancelar"), m.operacional(), null).andExpect(status().isOk());
         enviar(get("/api/v1/viagens/" + id + "/espelhos-fiscais"), m.financeiro(), null).andExpect(status().isOk())

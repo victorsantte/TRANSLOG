@@ -67,6 +67,16 @@ public class ArmazenamentoArquivos {
     public InputStream abrir(UUID publicId) {
         Arquivo arquivo = arquivos.findByPublicId(publicId)
                 .orElseThrow(() -> new NaoEncontradoException("Arquivo não encontrado"));
+        return conteudo(arquivo);
+    }
+
+    public InputStream abrir(Long id) {
+        Arquivo arquivo = arquivos.findById(id)
+                .orElseThrow(() -> new NaoEncontradoException("Arquivo não encontrado"));
+        return conteudo(arquivo);
+    }
+
+    private InputStream conteudo(Arquivo arquivo) {
         try {
             return Files.newInputStream(diretorio.resolve(arquivo.getChaveArmazenamento()));
         } catch (IOException e) {

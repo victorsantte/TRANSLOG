@@ -173,7 +173,7 @@ Pacote `com.translog.financeiro` (api, application, domain, infrastructure). O f
 ### Espelho fiscal (RF-22, D10)
 
 - Gerado somente para viagem PLANEJADA; nova versão substitui a anterior (SUBSTITUIDO). CONCLUIDO (retorno fiscal completo) não substitui.
-- Dados em JSON; checklist de pendências: CIOT, vale-pedágio, partes, veículo, motorista, carga e frete por pedido (premissa: itens exatos não listados no documento). PDF opcional não implementado (premissa).
+- Dados em JSON; checklist de pendências: CIOT, vale-pedágio, partes, veículo, motorista, carga e frete por pedido (premissa: itens exatos não listados no documento). O que bloqueia a geração e o PDF estão na seção "Espelho bloqueante, PDF e fatura".
 - Status GERADO, RETORNO_PARCIAL ou CONCLUIDO conforme MDF-e + CT-e por pedido registrados.
 
 ### Documentos fiscais (RF-23)
@@ -183,7 +183,7 @@ Pacote `com.translog.financeiro` (api, application, domain, infrastructure). O f
 
 ### CIOT e vale-pedágio (RF-24)
 
-- Um CIOT por viagem (número único); vales múltiplos. CIOT encerra na conclusão da viagem. Ausência vira pendência do espelho.
+- Um CIOT por viagem (número único); vales múltiplos. CIOT encerra na conclusão da viagem. Ausência de CIOT ou de vale-pedágio é pendência bloqueante do espelho.
 
 ### Acesso (RN-16)
 
@@ -211,4 +211,10 @@ O alerta de SLA do RF-25, do RF-26 e da RN-15 é o mesmo evento `AlertaDeSla` qu
 - Testes de domínio não usam Spring, banco nem fila. Integração usa Testcontainers.
 - Dados de demonstração só no perfil `dev`: `backend/src/main/resources/db/dev/V100__demonstracao.sql`. O Flyway do perfil `dev` lê `classpath:db/migration` e `classpath:db/dev`. Os testes não usam esse perfil.
 - O OpenAPI exportado fica em `docs/api/openapi.yaml`. A UI continua em `/swagger-ui.html`.
-- Pendências que não couberam numa correção pequena: PDF do espelho (RF-22), checklist que não bloqueia a geração, vínculo do documento fiscal com a fatura (RF-23), gráficos do dashboard (não há frontend), retenção automática de 5 anos do log (NF-04), NF-05 a NF-07 e NF-10, NF-12, NF-13 e NF-14. Detalhe em `docs/RASTREABILIDADE.md`.
+- Pendências que não couberam numa correção pequena: gráficos do dashboard (não há frontend), retenção automática de 5 anos do log (NF-04), NF-05 a NF-07 e NF-10, NF-12, NF-13 e NF-14. Detalhe em `docs/RASTREABILIDADE.md`.
+
+## Espelho bloqueante, PDF e fatura
+
+- RF-22, bloqueio: CIOT ausente, vale-pedágio ausente e dados obrigatórios de partes (documento, nome, cidade, UF e CEP), veículo (placa), motorista (nome) e carga (pedido na viagem, peso e valor da mercadoria) são pendências bloqueantes. Com qualquer uma delas o espelho não é gravado e a resposta 422 lista cada item. Frete não calculado é só aviso: o espelho é gerado e o aviso fica no checklist.
+- RF-22, PDF: na geração bem-sucedida o backend grava um PDF com versão, código da viagem e checklist, pelo armazenamento de arquivos, e preenche `espelho_fiscal.id_arquivo_pdf`. A baixa é `GET /api/v1/espelhos-fiscais/{id}/pdf`.
+- RF-23, fatura: a coluna é `documento_fiscal.id_faturamento`. CT-e e NF-e apontam para a fatura do cliente do pedido naquela viagem. MDF-e não tem pedido: aponta só quando a viagem tem uma única fatura; com várias, fica nulo. Premissa: o documento é registrado antes da conclusão e a fatura só nasce ao concluir a viagem, então no registro `id_faturamento` fica nulo e é preenchido quando a fatura passa a existir. Se a fatura já existir no momento do registro, o vínculo é feito na hora.

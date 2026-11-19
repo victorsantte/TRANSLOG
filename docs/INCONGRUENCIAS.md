@@ -15,6 +15,7 @@ Registro de contradições reais do documento que impediram a implementação, c
 - D10: definição de `espelho_fiscal` como "viagem concluída" → espelho gerado para viagem PLANEJADA.
 - Início da viagem sempre exigia CT-e e MDF-e e ignorava a flag → a RN-14 só vale com `translog.fiscal.exigir-antes-de-iniciar` true (o padrão continua true).
 - O dicionário lista `espelho_fiscal.status = CANCELADO` e nenhum RF descreve a transição → ao cancelar a viagem PLANEJADA, o espelho vigente passa a CANCELADO.
+- O espelho era gerado mesmo com CIOT, vale-pedágio ou dados obrigatórios de partes, veículo, motorista e carga pendentes → com pendência bloqueante o espelho não é gerado e a resposta lista cada item. Frete não calculado continua só aviso.
 
 ## Etapa 2 - migrations (decisões D1 a D8 e D10 aplicadas)
 
@@ -37,3 +38,4 @@ Registro de contradições reais do documento que impediram a implementação, c
 |---|---|
 | `ViagemService.iniciar` sempre exigia CT-e e MDF-e e ignorava `translog.fiscal.exigir-antes-de-iniciar` | a RN-14 só vale com a flag true (o padrão continua true). Com false, a viagem inicia sem esses documentos |
 | o dicionário lista `espelho_fiscal.status = CANCELADO` e nenhum RF descreve a transição | ao cancelar a viagem PLANEJADA, o espelho vigente passa a CANCELADO |
+| o espelho era gerado mesmo com CIOT, vale-pedágio ou dados obrigatórios de partes, veículo, motorista e carga pendentes | com pendência bloqueante o espelho não é gerado e a resposta lista cada item; frete não calculado continua só aviso |

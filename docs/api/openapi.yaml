@@ -3271,6 +3271,28 @@ paths:
             "*/*":
               schema:
                 $ref: "#/components/schemas/EspelhoView"
+  "/api/v1/espelhos-fiscais/{id}/pdf":
+    get:
+      tags:
+        - Financeiro
+      summary: Baixa o PDF do espelho fiscal
+      operationId: pdfDoEspelho
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
   /api/v1/dashboard:
     get:
       tags:
@@ -5030,6 +5052,11 @@ components:
             - FRETE
         descricao:
           type: string
+        gravidade:
+          type: string
+          enum:
+            - BLOQUEANTE
+            - AVISO
     ValeDados:
       type: object
       properties:

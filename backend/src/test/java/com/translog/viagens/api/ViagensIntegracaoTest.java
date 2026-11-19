@@ -219,12 +219,12 @@ class ViagensIntegracaoTest extends IntegracaoBase {
     }
 
     private void prepararDocumentosFiscais(Mundo m, String viagemId, String... pedidosIds) throws Exception {
-        enviar(post("/api/v1/viagens/" + viagemId + "/espelho-fiscal"), m.financeiro(), null)
-                .andExpect(status().isCreated());
         enviar(post("/api/v1/viagens/" + viagemId + "/ciot"), m.financeiro(),
                 Map.of("numero", "CIOT-VG-" + SEQ.incrementAndGet(), "valor", 500)).andExpect(status().isCreated());
         enviar(post("/api/v1/viagens/" + viagemId + "/vales-pedagio"), m.financeiro(),
                 Map.of("numero", "VP-VG-" + SEQ.incrementAndGet(), "valor", 50)).andExpect(status().isCreated());
+        enviar(post("/api/v1/viagens/" + viagemId + "/espelho-fiscal"), m.financeiro(), null)
+                .andExpect(status().isCreated());
         Instant agora = Instant.now();
         byte[] mdfe = json.writeValueAsBytes(Map.of("tipo", "MDFE", "serie", "1", "numero", SEQ.incrementAndGet(),
                 "chaveAcesso", ChavesFiscais.proxima("58"), "protocolo", "PROTMDFE", "dataEmissao", agora.toString(),

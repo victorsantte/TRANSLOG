@@ -130,6 +130,7 @@ class FinanceiroEntidadesTest {
         assertThat(nfe.getFilhos()).contains(cte);
 
         assertThatThrownBy(() -> cte.vincularFilho(cte)).isInstanceOf(RegraDeNegocioException.class);
+        assertThatThrownBy(() -> nfe.vincularFilho(mdfe)).isInstanceOf(RegraDeNegocioException.class);
         assertThatThrownBy(() -> nfe.vincularFilho(cte)).isInstanceOf(RegraDeNegocioException.class);
 
         DocumentoFiscal cteLivre = new DocumentoFiscal(dados(TipoDocumentoFiscal.CTE, 200L), null);
@@ -150,6 +151,13 @@ class FinanceiroEntidadesTest {
 
         mdfe2.vincularEspelho(7L);
         assertThat(mdfe2.getIdEspelhoFiscal()).isEqualTo(7L);
+        assertThat(cte.getIdFaturamento()).isNull();
+        assertThatThrownBy(() -> cte.vincularFaturamento(null)).isInstanceOf(RegraDeNegocioException.class);
+        cte.vincularFaturamento(9L);
+        assertThat(cte.getIdFaturamento()).isEqualTo(9L);
+        cte.vincularFaturamento(8L);
+        assertThat(cte.getIdFaturamento()).isEqualTo(9L);
+        assertThat(cte.snapshot()).containsEntry("id_faturamento", 9L);
         assertThat(nfe.snapshot()).containsKey("chave_acesso");
         assertThat(Reflexao.instanciarVazio(DocumentoFiscal.class)).isInstanceOf(DocumentoFiscal.class);
     }

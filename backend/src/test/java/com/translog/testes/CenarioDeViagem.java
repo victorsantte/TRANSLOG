@@ -126,12 +126,12 @@ public abstract class CenarioDeViagem extends IntegracaoBase {
 
     /** CIOT, vale, MDF-e e CT-e por pedido para satisfazer RN-14 com exigir-antes-de-iniciar ligado. */
     protected void prepararDocumentosFiscais(Mundo m, String viagemId, String... pedidosIds) throws Exception {
-        enviar(post("/api/v1/viagens/" + viagemId + "/espelho-fiscal"), m.financeiro(), null)
-                .andExpect(status().isCreated());
         enviar(post("/api/v1/viagens/" + viagemId + "/ciot"), m.financeiro(),
                 Map.of("numero", "CIOT-" + SEQ.incrementAndGet(), "valor", 500)).andExpect(status().isCreated());
         enviar(post("/api/v1/viagens/" + viagemId + "/vales-pedagio"), m.financeiro(),
                 Map.of("numero", "VP-" + SEQ.incrementAndGet(), "valor", 50)).andExpect(status().isCreated());
+        enviar(post("/api/v1/viagens/" + viagemId + "/espelho-fiscal"), m.financeiro(), null)
+                .andExpect(status().isCreated());
         Instant agora = Instant.now();
         registrarDocumento(m, viagemId, Map.of("tipo", "MDFE", "serie", "1", "numero", SEQ.incrementAndGet(),
                 "chaveAcesso", ChavesFiscais.proxima("58"), "protocolo", "PROTMDFE", "dataEmissao", agora.toString(),
