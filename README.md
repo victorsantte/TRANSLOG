@@ -18,15 +18,9 @@ cd backend
 docker compose up -d
 ```
 
-Sobe PostgreSQL (`localhost:5432`, banco `translog`, usuário e senha `translog`) e RabbitMQ (`localhost:5672`; painel em http://localhost:15672, usuário e senha `translog`).
+Sobe PostgreSQL (`localhost:5433`, banco `translog`, usuário e senha `translog`) e RabbitMQ (`localhost:5672`; painel em http://localhost:15672, usuário e senha `translog`). No Mac a porta publicada é 5433; dentro do contêiner o PostgreSQL continua na 5432.
 
-Se a porta 5432 já estiver ocupada:
-
-```bash
-POSTGRES_PORT=5433 docker compose up -d
-```
-
-e exporte `SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5433/translog` antes de iniciar a API.
+Se a 5432 do seu Mac estiver livre, pode voltar para 5432 (o mapeamento em `backend/docker-compose.yml` e a URL em `backend/src/main/resources/application-dev.yml`).
 
 ## Migrations e dados de demonstração
 

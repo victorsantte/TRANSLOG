@@ -2,7 +2,7 @@ spring:
   flyway:
     locations: classpath:db/migration,classpath:db/dev
   datasource:
-    url: jdbc:postgresql://localhost:5432/translog
+    url: jdbc:postgresql://localhost:5433/translog
     username: translog
     password: translog
   rabbitmq:
