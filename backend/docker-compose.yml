@@ -1,0 +1,25 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: translog-postgres
+    environment:
+      POSTGRES_DB: translog
+      POSTGRES_USER: translog
+      POSTGRES_PASSWORD: translog
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - translog-pgdata:/var/lib/postgresql/data
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: translog-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: translog
+      RABBITMQ_DEFAULT_PASS: translog
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+volumes:
+  translog-pgdata:

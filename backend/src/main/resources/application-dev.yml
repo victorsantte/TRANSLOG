@@ -1,0 +1,21 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/translog
+    username: translog
+    password: translog
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: translog
+    password: translog
+
+logging:
+  level:
+    com.translog: DEBUG
+
+translog:
+  cors:
+    origens-permitidas: http://localhost:5173,http://localhost:3000
+  bootstrap:
+    admin-email: admin@translog.local
+    admin-senha: Admin@12345

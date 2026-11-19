@@ -1,0 +1,28 @@
+---
+description: Convenções e protocolo do projeto TransLog (fonte única)
+alwaysApply: true
+---
+
+# TransLog - convenções (fonte única)
+
+- Escopo: versão base funcional. Implemente o que o documento pede, de forma simples. Sem otimizações, sem recursos extras.
+- Fora de escopo: emissão real de CT-e/MDF-e/NF-e, consultas a DETRAN/órgãos (use mocks), pagamento/PIX/boleto, GPS/telemetria, IA/ML, app mobile.
+- Estrutura: monorepo (backend/, frontend/, docs/). Comandos Maven rodam em backend/. Pacotes com.translog.<contexto> com subpacotes api, application, domain, infrastructure. Contextos: iam, comercial, wms, viagens, frota, motoristas, rastreabilidade, financeiro, notificacoes. Um contexto não acessa o repositório de outro: use interfaces ou eventos.
+- Regras de negócio ficam em classes de domínio/serviços testáveis SEM Spring e SEM banco. Anotações JPA nas entidades são aceitas (decisão de simplificação, registrada).
+- Banco: nomes e tipos exatamente como no dicionário; Flyway; sem ddl-auto. Coluna `version` → @Version (conflito = HTTP 409). Onde há `public_id`, a API expõe o public_id.
+- Dinheiro em BigDecimal; datas em UTC; erros em ProblemDetail; paginação padrão.
+- Testes (critério 1.9 do documento): 100% de cobertura (linhas e ramos) e 100% de aprovação nos testes unitários JUnit das classes de domínio e regras de negócio críticas (RN, cálculo de faturamento e de frete, SLA, bloqueios de frota e motorista). Esses testes não usam Spring nem banco. Fora do domínio (controllers, repositórios, configuração) basta cobrir com poucos testes de integração dos fluxos principais.
+- Não faça commit nem push; ao fim de cada etapa sugira a mensagem de commit (Conventional Commits).
+- PROTOCOLO DE INCONGRUÊNCIAS: Siga o documento. Só se encontrar uma contradição REAL que impeça de implementar: (1) confirme que é real e que não há leitura que concilie; (2) confirme que a mudança é necessária; (3) aplique a MENOR mudança; (4) informe no fim da resposta e em docs/INCONGRUENCIAS.md: o que era e pelo que foi alterado (de X para Y). Não procure problemas por conta própria, não altere os originais em docs/ e, se o documento for apenas omisso, escolha a opção mais simples e registre como premissa em docs/DECISOES.md.
+- DECISÕES JÁ TOMADAS (se o documento já estiver corrigido nesses pontos, ignore a decisão; se não, aplique-a e registre em INCONGRUENCIAS.md como "de X para Y"):
+  - D1 perfil_permissao e usuario_estabelecimento: PK composta, sem identity.
+  - D2 lancamento_financeiro: id_custo e id_faturamento aceitam NULL, com CHECK de que exatamente um está preenchido (RECEBER nasce de faturamento, PAGAR de custo).
+  - D3 evento_rastreamento.id_viagem aceita NULL (há eventos antes de existir viagem).
+  - D4 custo_viagem.consumo_diesel_litros aceita NULL (só se aplica a diesel).
+  - D5 plano_manutencao: intervalo_km e intervalo_dias aceitam NULL, exigidos conforme o criterio (KM, TEMPO ou KM_OU_TEMPO).
+  - D6 documento_motorista.categoria só é obrigatória para CNH.
+  - D7 CHECKs de CPF/CNPJ (parte, proprietario_veiculo) que vieram corrompidos na conversão do documento: reconstrua pela descrição (CPF = 11 dígitos; CNPJ = 12 alfanuméricos + 2 dígitos) e converta aspas curvas em retas.
+  - D8 parada_viagem.sequencia pode ser preenchida antes da conclusão (ordem manual do RF-10); só é obrigatória quando CONCLUIDA.
+  - D9 Perfis: o "SysAdmin" da RN-01 é o perfil Administração; mapeie os demais atores (RH, coordenador, gestor) para o perfil mais próximo dos 7 existentes e registre. Cadastro/alteração de precificação (RN-02): somente Financeiro e Diretoria (a RN vale sobre o RF-03).
+  - D10 Espelho fiscal é gerado para viagem PLANEJADA (RF-22/RN-14 valem sobre o texto do dicionário).
+  - D11 Alerta de SLA usa contrato_cliente.percentual_alerta_sla (padrão 20%, conforme RN-15).
