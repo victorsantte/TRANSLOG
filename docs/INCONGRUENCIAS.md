@@ -2,6 +2,20 @@
 
 Registro de contradições reais do documento que impediram a implementação, conforme o protocolo de `.cursor/rules/translog.mdc`. Formato: o que era e pelo que foi alterado (de X para Y). O documento original em `docs/` não foi alterado.
 
+## Resumo
+
+- D1: `perfil_permissao.id_perfil` e `id_permissao` como chave primária auto-incremento → PK composta `(id_perfil, id_permissao)`, sem identity.
+- D2: `lancamento_financeiro.id_custo` e `id_faturamento` ambos NOT NULL → ambos aceitam NULL, com CHECK de que RECEBER tem só faturamento e PAGAR tem só custo.
+- D3: `evento_rastreamento.id_viagem` NOT NULL → aceita NULL.
+- D4: `custo_viagem.consumo_diesel_litros` NOT NULL → aceita NULL.
+- D5: `plano_manutencao.intervalo_km` e `intervalo_dias` NOT NULL → aceitam NULL, exigidos conforme o critério.
+- D6: `documento_motorista.categoria` NOT NULL → NULL, obrigatória só quando o tipo é CNH.
+- D7: CHECKs de CPF/CNPJ e aspas curvas corrompidos na conversão → CPF de 11 dígitos, CNPJ de 12 alfanuméricos + 2 dígitos, aspas retas e a mesma lógica.
+- D8: `parada_viagem.sequencia` NULL obrigatório quando PENDENTE e NOT NULL quando CONCLUIDA → pode ser preenchida em qualquer status; só é obrigatória quando CONCLUIDA.
+- D10: definição de `espelho_fiscal` como "viagem concluída" → espelho gerado para viagem PLANEJADA.
+- Início da viagem sempre exigia CT-e e MDF-e e ignorava a flag → a RN-14 só vale com `translog.fiscal.exigir-antes-de-iniciar` true (o padrão continua true).
+- O dicionário lista `espelho_fiscal.status = CANCELADO` e nenhum RF descreve a transição → ao cancelar a viagem PLANEJADA, o espelho vigente passa a CANCELADO.
+
 ## Etapa 2 - migrations (decisões D1 a D8 e D10 aplicadas)
 
 | Decisão | Tabela.coluna | De (dicionário) | Para (migration) |

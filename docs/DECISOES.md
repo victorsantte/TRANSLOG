@@ -23,7 +23,7 @@ Hibernate, Flyway, JUnit 5, Mockito e Testcontainers vêm geridos pelo Spring Bo
 ## Decisões
 
 - Maven com wrapper em `backend/`; artefato `com.translog:translog-backend`.
-- JaCoCo gera relatório no `verify` (`backend/target/site/jacoco`). O gate de 100% nas classes de domínio é ligado na Etapa 9.
+- JaCoCo gera relatório no `verify` (`backend/target/site/jacoco`) e falha o build se linhas ou ramos de qualquer pacote `com.translog.*.domain` ficarem abaixo de 100% (critério 1.9). Sem exclusões.
 - Entidades JPA podem carregar anotações JPA (simplificação aceita).
 - `ddl-auto: none`; o esquema vem só de migrações Flyway (`db/migration`, ainda vazio nesta etapa).
 - Perfil `dev` aponta para o `docker-compose.yml` (PostgreSQL e RabbitMQ locais, credenciais de desenvolvimento `translog`/`translog`).
@@ -204,3 +204,11 @@ O alerta de SLA do RF-25, do RF-26 e da RN-15 é o mesmo evento `AlertaDeSla` qu
 - Relatórios (RF-27): OPERACIONAL, FINANCEIRO, FROTA e SLA em PDF ou XLSX simples (tabela de linhas e período), gravados em `arquivo` e `relatorio_gerado`. FINANCEIRO exige `RELATORIO_FINANCEIRO`; os demais, `RELATORIO_OPERACIONAL`.
 - Leituras de frota, SLA, viagem e faturamento para alerta e indicador usam SQL de leitura no contexto de notificações, sem repositório alheio.
 - Regras iniciais na migração V8: documento (30 dias) para Manutenção e Operacional; manutenção para Manutenção; SLA para Gestão e Diretoria; desvio para Gestão.
+
+## Etapa 9 - fechamento
+
+- O fluxo principal está em `FluxoPrincipalTest`: cliente com frete, pedido, viagem, CT-e, MDF-e, CIOT e vale-pedágio, início, entrega, conclusão, faturamento e lançamento a receber. Os valores esperados são literais (frete 1000,50; capacidade 90% e, depois do cancelamento, 60%).
+- Testes de domínio não usam Spring, banco nem fila. Integração usa Testcontainers.
+- Dados de demonstração só no perfil `dev`: `backend/src/main/resources/db/dev/V100__demonstracao.sql`. O Flyway do perfil `dev` lê `classpath:db/migration` e `classpath:db/dev`. Os testes não usam esse perfil.
+- O OpenAPI exportado fica em `docs/api/openapi.yaml`. A UI continua em `/swagger-ui.html`.
+- Pendências que não couberam numa correção pequena: PDF do espelho (RF-22), checklist que não bloqueia a geração, vínculo do documento fiscal com a fatura (RF-23), gráficos do dashboard (não há frontend), retenção automática de 5 anos do log (NF-04), NF-05 a NF-07 e NF-10, NF-12, NF-13 e NF-14. Detalhe em `docs/RASTREABILIDADE.md`.

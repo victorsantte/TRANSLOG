@@ -137,6 +137,19 @@ class SlaPedidoTest {
     }
 
     @Test
+    void atrasoSoValeParaSlaConcluidoDepoisDoPrazo() {
+        assertThat(sla().atrasada()).isFalse();
+
+        SlaPedido noPrazo = sla();
+        noPrazo.concluir(LIMITE, true);
+        assertThat(noPrazo.atrasada()).isFalse();
+
+        SlaPedido tarde = sla();
+        tarde.concluir(LIMITE.plusSeconds(1), true);
+        assertThat(tarde.atrasada()).isTrue();
+    }
+
+    @Test
     void construtorVazioEGettersParaMapeamento() {
         Reflexao.invocarGetters(sla());
         assertThat(Reflexao.instanciarVazio(SlaPedido.class)).isInstanceOf(SlaPedido.class);

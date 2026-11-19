@@ -1,26 +1,45 @@
 # TransLog
 
-Plataforma de gestão de transportes e logística (TCC). Versão base funcional.
+Plataforma de gestão de transportes e logística (TCC). Versão base funcional do backend.
 
-- `backend/`: API Java 25 / Spring Boot 4.1.2, PostgreSQL, RabbitMQ.
-- `frontend/`: React (futuro).
-- `docs/`: especificação (`translog-especificacao.md`), decisões (`DECISOES.md`), incongruências (`INCONGRUENCIAS.md`) e diagramas ER em `original/`.
-- `.cursor/rules/translog.mdc`: convenções do projeto.
+- `backend/`: API Java 25 / Spring Boot 4.1.2, PostgreSQL 17, RabbitMQ 4 e Flyway.
+- `frontend/`: ainda não existe (NF-05, NF-06 e NF-07).
+- `docs/`: especificação, decisões, incongruências, rastreabilidade dos requisitos e o OpenAPI em `docs/api/openapi.yaml`.
 
 ## Pré-requisitos
 
-JDK 25 e Docker.
+- JDK 25
+- Docker, para o `docker compose` e para os testes (Testcontainers)
 
-## Executar
+## Subir a infraestrutura
 
 ```bash
 cd backend
-docker compose up -d   # se a porta 5432 estiver ocupada: POSTGRES_PORT=5433 docker compose up -d e SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5433/translog
+docker compose up -d
+```
+
+Sobe PostgreSQL (`localhost:5432`, banco `translog`, usuário e senha `translog`) e RabbitMQ (`localhost:5672`; painel em http://localhost:15672, usuário e senha `translog`).
+
+Se a porta 5432 já estiver ocupada:
+
+```bash
+POSTGRES_PORT=5433 docker compose up -d
+```
+
+e exporte `SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5433/translog` antes de iniciar a API.
+
+## Migrations e dados de demonstração
+
+O Flyway aplica `backend/src/main/resources/db/migration` na subida da API. Não há comando separado.
+
+O perfil `dev` também aplica `backend/src/main/resources/db/dev` (um usuário por perfil, um cliente com contrato e frete, dois veículos, dois motoristas, dois pedidos e uma viagem em rota). Os testes não usam esse perfil.
+
+```bash
+cd backend
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
-- Swagger UI: http://localhost:8080/swagger-ui.html (liberado sem login; use o botão Authorize com o token de `POST /api/v1/auth/login`)
-- RabbitMQ (painel): http://localhost:15672 (usuário e senha `translog`)
+Fora do desenvolvimento, defina `TRANSLOG_JWT_SECRET` com no mínimo 32 caracteres.
 
 ## Testes
 
@@ -29,20 +48,29 @@ cd backend
 ./mvnw verify
 ```
 
-Os testes de integração usam Testcontainers (Docker em execução). O relatório de cobertura fica em `backend/target/site/jacoco/index.html`.
+Exige Docker em execução. O `verify` falha se a cobertura de linhas ou de ramos de qualquer pacote `com.translog.*.domain` ficar abaixo de 100%. O relatório fica em `backend/target/site/jacoco/index.html`.
 
-## Contextos de negócio (Etapa 4)
+## Usuários de demonstração
 
-Clientes e tabelas de frete (`/api/v1/clientes`), frota e manutenção (`/api/v1/veiculos`, `/api/v1/ordens-servico`, `/api/v1/pecas`) e motoristas (`/api/v1/motoristas`, `/api/v1/regras-jornada`) estão no Swagger UI. A validação de documentos do veículo usa dados simulados (o último dígito do RENAVAM escolhe o cenário). Duas rotinas diárias recalculam a situação dos documentos e o status dos planos; o horário se muda com `translog.rotinas.recalculo-diario-cron`. As premissas ficam em `docs/DECISOES.md`.
+Só existem depois da primeira subida com o perfil `dev`.
 
-## WMS e viagens (Etapa 5)
+| E-mail | Senha | Perfil |
+|---|---|---|
+| admin@translog.local | Admin@12345 | Administração |
+| diretoria@translog.local | Demo@12345 | Diretoria |
+| financeiro@translog.local | Demo@12345 | Financeiro |
+| gestao@translog.local | Demo@12345 | Gestão |
+| operacional@translog.local | Demo@12345 | Operacional |
+| manutencao@translog.local | Demo@12345 | Manutenção |
+| motorista@translog.local | Demo@12345 | Motorista |
+| motorista2@translog.local | Demo@12345 | Motorista |
 
-Armazém, pedidos, lotes e avarias (`/api/v1/centros-distribuicao`, `/api/v1/pedidos`, `/api/v1/lotes`, `/api/v1/avarias`) e viagens com roteiro (`/api/v1/viagens`) estão no Swagger UI. A exigência de CT-e e MDF-e para iniciar a viagem fica desligada em `translog.fiscal.exigir-antes-de-iniciar=false` até a Etapa 7. As premissas (compatibilidade de cargas, roteiro por vizinho mais próximo) ficam em `docs/DECISOES.md`.
+O código de recuperação de senha aparece no log da aplicação.
 
-## Autenticação (dev)
+## Documentação da API
 
-No perfil `dev` o administrador inicial é `admin@translog.local` / `Admin@12345`. Defina `TRANSLOG_JWT_SECRET` (mínimo 32 bytes) fora do desenvolvimento. O código de recuperação de senha aparece no log da aplicação.
+- Swagger UI: http://localhost:8080/swagger-ui.html
+- OpenAPI ao vivo: http://localhost:8080/v3/api-docs
+- Cópia exportada: `docs/api/openapi.yaml`
 
-## Rastreabilidade (Etapa 6)
-
-Linha do tempo do pedido, ocorrências de entrega com comprovantes, SLA e o fluxo enxuto do motorista (`/api/v1/pedidos/{id}/rastreamento`, `/ocorrencias`, `/sla`, `/api/v1/motorista/minha-viagem`) estão no Swagger UI. A rotina de SLA roda a cada 5 minutos (`translog.rotinas.sla-cron`). As premissas (início do relógio do SLA, coordenadas omitidas, idempotência) ficam em `docs/DECISOES.md`.
+No Swagger, entre com `POST /api/v1/auth/login` e use o `accessToken` no botão Authorize.

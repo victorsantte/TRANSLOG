@@ -1,0 +1,6716 @@
+openapi: 3.1.0
+info:
+  title: TransLog API
+  version: v1
+servers:
+  -
+    url: "http://localhost:8080"
+    description: Generated server url
+security:
+  -
+    bearer-jwt: []
+paths:
+  "/api/v1/viagens/{viagemId}/custos/{idCusto}/realizado":
+    put:
+      tags:
+        - Financeiro
+      operationId: registrarRealizado
+      parameters:
+        -
+          name: viagemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        -
+          name: idCusto
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RealizadoRequest"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/CustoView"
+  "/api/v1/viagens/{id}/roteiro":
+    put:
+      tags:
+        - Viagens
+      summary: Reordena as paradas pendentes da viagem PLANEJADA (a sugestão do sistema é preservada)
+      operationId: reordenar
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReordenarRequest"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ViagemView"
+  "/api/v1/veiculos/{id}":
+    get:
+      tags:
+        - Frota
+      summary: "Detalha o veículo com documentos, apólices e planos"
+      operationId: obter
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/VeiculoView"
+    put:
+      tags:
+        - Frota
+      summary: Edita os dados cadastrais do veículo
+      operationId: atualizar
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VeiculoRequest"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/VeiculoView"
+  "/api/v1/veiculos/{id}/km":
+    put:
+      tags:
+        - Frota
+      summary: Atualiza o km atual (recalcula o status dos planos de manutenção)
+      operationId: atualizarKm
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KmRequest"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/VeiculoView"
+  "/api/v1/usuarios/{id}":
+    get:
+      tags:
+        - Usuários
+      summary: "Obtém um usuário (administrador, ou o próprio usuário)"
+      operationId: obter_1
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/UsuarioView"
+    put:
+      tags:
+        - Usuários
+      summary: "Edita um usuário (perfil, setor e estabelecimentos vinculados inclusive)"
+      operationId: atualizar_1
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AtualizarUsuarioRequest"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/UsuarioView"
+  "/api/v1/regras-jornada/{id}":
+    put:
+      tags:
+        - Motoristas
+      summary: Edita os limites de uma regra de jornada
+      operationId: atualizar_2
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegraJornadaRequest"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/RegraJornadaView"
+  "/api/v1/posicoes-estoque/{id}":
+    put:
+      tags:
+        - WMS - Armazém
+      summary: Edita a posição de estoque
+      operationId: atualizarPosicao
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PosicaoRequest"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/PosicaoView"
+    delete:
+      tags:
+        - WMS - Armazém
+      summary: Exclui a posição (recusado se já guardou algum lote)
+      operationId: excluirPosicao
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        204:
+          description: No Content
+  "/api/v1/pedidos/{id}":
+    get:
+      tags:
+        - WMS - Pedidos de transporte
+      summary: Detalha o pedido com itens e partes
+      operationId: obter_2
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/PedidoView"
+    put:
+      tags:
+        - WMS - Pedidos de transporte
+      summary: "Edita o pedido até antes de EM_ROTA (RF-06, RN-03)"
+      operationId: editar
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EditarPedidoRequest"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/PedidoView"
+  "/api/v1/pecas/{id}":
+    get:
+      tags:
+        - Manutenção
+      summary: Obtém uma peça
+      operationId: obterPeca
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/PecaView"
+    put:
+      tags:
+        - Manutenção
+      summary: Edita a peça (inclui ajuste de estoque)
+      operationId: atualizarPeca
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PecaRequest"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/PecaView"
+  "/api/v1/motoristas/{id}":
+    get:
+      tags:
+        - Motoristas
+      summary: Ficha do motorista (gestor ou o próprio motorista)
+      operationId: obter_3
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/MotoristaView"
+    put:
+      tags:
+        - Motoristas
+      summary: Edita o cadastro do motorista
+      operationId: atualizar_3
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MotoristaRequest"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/MotoristaView"
+  /api/v1/me/senha:
+    put:
+      tags:
+        - Minha conta
+      summary: Altera a própria senha (exige a senha atual)
+      operationId: alterarSenha
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AlterarSenhaRequest"
+        required: true
+      responses:
+        204:
+          description: No Content
+  /api/v1/me/contato:
+    put:
+      tags:
+        - Minha conta
+      summary: Altera o próprio e-mail e telefone
+      operationId: atualizarContato
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContatoRequest"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/UsuarioView"
+  "/api/v1/lancamentos/{id}/liquidar":
+    put:
+      tags:
+        - Financeiro
+      operationId: liquidar
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LiquidarRequest"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/LancamentoView"
+  "/api/v1/docas/{id}":
+    put:
+      tags:
+        - WMS - Armazém
+      summary: "Edita a doca e seu status (LIVRE, OCUPADA, INTERDITADA)"
+      operationId: atualizarDoca
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AtualizarDocaRequest"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/DocaView"
+    delete:
+      tags:
+        - WMS - Armazém
+      summary: Exclui a doca (recusado se já foi usada em movimentações)
+      operationId: excluirDoca
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        204:
+          description: No Content
+  "/api/v1/clientes/{id}":
+    get:
+      tags:
+        - Clientes e contratos
+      summary: "Detalha o cliente com contatos, contratos, tabelas de frete e regras"
+      operationId: obter_4
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ClienteView"
+    put:
+      tags:
+        - Clientes e contratos
+      summary: Edita os dados cadastrais do cliente
+      operationId: atualizar_4
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClienteRequest"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ClienteView"
+  "/api/v1/clientes/{id}/contratos/{idContrato}":
+    put:
+      tags:
+        - Clientes e contratos
+      summary: Altera um contrato
+      operationId: atualizarContrato
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        -
+          name: idContrato
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContratoRequest"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ContratoView"
+  "/api/v1/clientes/{id}/contratos/{idContrato}/tabelas-frete/{idTabela}":
+    put:
+      tags:
+        - Clientes e contratos
+      summary: Edita a tabela de frete; as regras enviadas substituem as atuais (RF-04)
+      operationId: atualizarTabela
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        -
+          name: idContrato
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        -
+          name: idTabela
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TabelaFreteRequest"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/TabelaFreteView"
+    delete:
+      tags:
+        - Clientes e contratos
+      summary: Exclui a tabela de frete (o cliente mantém ao menos uma tabela válida)
+      operationId: excluirTabela
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        -
+          name: idContrato
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        -
+          name: idTabela
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        204:
+          description: No Content
+  "/api/v1/clientes/{id}/contatos":
+    put:
+      tags:
+        - Clientes e contratos
+      summary: Substitui a lista de contatos do cliente
+      operationId: substituirContatos
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContatosRequest"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ClienteView"
+  "/api/v1/centros-distribuicao/{id}":
+    get:
+      tags:
+        - WMS - Armazém
+      summary: Detalha o centro de distribuição
+      operationId: obter_5
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/CentroView"
+    put:
+      tags:
+        - WMS - Armazém
+      summary: Edita o centro de distribuição (inclusive ativar ou inativar)
+      operationId: atualizar_5
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CentroRequest"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/CentroView"
+  /api/v1/viagens:
+    get:
+      tags:
+        - Viagens
+      summary: "Lista viagens (paginado) por cliente, período da saída prevista, status e motorista; o motorista vê só as próprias"
+      operationId: listar
+      parameters:
+        -
+          name: idCliente
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        -
+          name: de
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        -
+          name: ate
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        -
+          name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - PLANEJADA
+              - EM_ROTA
+              - CONCLUIDA
+              - CANCELADA
+        -
+          name: motoristaId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        -
+          name: pageable
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/Pageable"
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/PagedModelViagemResumo"
+    post:
+      tags:
+        - Viagens
+      summary: "Cria a viagem: consolida pedidos, valida capacidade, compatibilidade, veículo e motorista, e gera o roteiro sugerido (RF-09, RF-10)"
+      operationId: criar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CriarViagemRequest"
+        required: true
+      responses:
+        201:
+          description: Created
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ViagemView"
+  "/api/v1/viagens/{viagemId}/vales-pedagio":
+    get:
+      tags:
+        - Financeiro
+      operationId: listarVales
+      parameters:
+        -
+          name: viagemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ValePedagioView"
+    post:
+      tags:
+        - Financeiro
+      operationId: registrarVale
+      parameters:
+        -
+          name: viagemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ValeRequest"
+        required: true
+      responses:
+        201:
+          description: Created
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ValePedagioView"
+  "/api/v1/viagens/{viagemId}/espelho-fiscal":
+    post:
+      tags:
+        - Financeiro
+      summary: Gera espelho fiscal para viagem PLANEJADA (D10)
+      operationId: gerarEspelho
+      parameters:
+        -
+          name: viagemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        201:
+          description: Created
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/EspelhoView"
+  "/api/v1/viagens/{viagemId}/documentos-fiscais":
+    get:
+      tags:
+        - Financeiro
+      operationId: listarDocumentos
+      parameters:
+        -
+          name: viagemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DocumentoFiscalView"
+    post:
+      tags:
+        - Financeiro
+      operationId: registrarDocumento
+      parameters:
+        -
+          name: viagemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                dados:
+                  $ref: "#/components/schemas/DocumentoRequest"
+                xml:
+                  type: string
+                  format: binary
+              required:
+                - dados
+      responses:
+        201:
+          description: Created
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/DocumentoFiscalView"
+  "/api/v1/viagens/{viagemId}/custos":
+    get:
+      tags:
+        - Financeiro
+      summary: Lista custos da viagem (RN-16)
+      operationId: listarCustos
+      parameters:
+        -
+          name: viagemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/CustosDaViagem"
+    post:
+      tags:
+        - Financeiro
+      operationId: criarCusto
+      parameters:
+        -
+          name: viagemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NovoCustoRequest"
+        required: true
+      responses:
+        201:
+          description: Created
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/CustoView"
+  "/api/v1/viagens/{viagemId}/custos/diesel-estimado":
+    post:
+      tags:
+        - Financeiro
+      operationId: estimarDiesel
+      parameters:
+        -
+          name: viagemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DieselRequest"
+        required: true
+      responses:
+        201:
+          description: Created
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/CustoView"
+  "/api/v1/viagens/{viagemId}/ciot":
+    get:
+      tags:
+        - Financeiro
+      operationId: obterCiot
+      parameters:
+        -
+          name: viagemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/CiotView"
+    post:
+      tags:
+        - Financeiro
+      operationId: registrarCiot
+      parameters:
+        -
+          name: viagemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CiotRequest"
+        required: true
+      responses:
+        201:
+          description: Created
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/CiotView"
+  "/api/v1/viagens/{id}/iniciar":
+    post:
+      tags:
+        - Viagens
+      summary: "Inicia a viagem: revalida veículo, motorista e documentos fiscais (RN-07, RN-14)"
+      operationId: iniciar
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ViagemView"
+  "/api/v1/viagens/{id}/finalizar":
+    post:
+      tags:
+        - Viagens
+      summary: "Finaliza a viagem: exige ocorrência final em todas as cargas e nenhuma avaria pendente (RN-05, RN-08)"
+      operationId: finalizar
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ViagemView"
+  "/api/v1/viagens/{id}/cancelar":
+    post:
+      tags:
+        - Viagens
+      summary: "Cancela a viagem PLANEJADA: libera veículo, motorista e pedidos"
+      operationId: cancelar
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ViagemView"
+  /api/v1/veiculos:
+    get:
+      tags:
+        - Frota
+      summary: Lista veículos (paginado)
+      operationId: listar_1
+      parameters:
+        -
+          name: pageable
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/Pageable"
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/PagedModelVeiculoResumo"
+    post:
+      tags:
+        - Frota
+      summary: Cadastra o veículo (proprietário obrigatório se terceirizado)
+      operationId: criar_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VeiculoRequest"
+        required: true
+      responses:
+        201:
+          description: Created
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/VeiculoView"
+  "/api/v1/veiculos/{id}/reativar":
+    post:
+      tags:
+        - Frota
+      summary: Reativa um veículo inativo
+      operationId: reativar
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/VeiculoView"
+  "/api/v1/veiculos/{id}/planos":
+    get:
+      tags:
+        - Frota
+      summary: Lista os planos de manutenção do veículo
+      operationId: listarPlanos
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PlanoView"
+    post:
+      tags:
+        - Frota
+      summary: Cria o plano de manutenção preventiva (calcula próxima data e km)
+      operationId: adicionarPlano
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlanoRequest"
+        required: true
+      responses:
+        201:
+          description: Created
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/PlanoView"
+  "/api/v1/veiculos/{id}/liberar":
+    post:
+      tags:
+        - Frota
+      summary: Remove o bloqueio; recusado enquanto houver OS aberta (RN-11)
+      operationId: liberar
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/VeiculoView"
+  "/api/v1/veiculos/{id}/inativar":
+    post:
+      tags:
+        - Frota
+      summary: Inativa o veículo
+      operationId: inativar
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/VeiculoView"
+  "/api/v1/veiculos/{id}/documentos":
+    post:
+      tags:
+        - Frota
+      summary: Registra IPVA ou licenciamento; a situação é calculada pelo vencimento
+      operationId: registrarDocumento_1
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DocumentoRequest"
+        required: true
+      responses:
+        201:
+          description: Created
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/DocumentoView"
+  "/api/v1/veiculos/{id}/documentos/consultar":
+    post:
+      tags:
+        - Frota
+      summary: Valida a documentação com dados simulados (sem órgão real)
+      operationId: consultarDocumentos
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DocumentoView"
+  "/api/v1/veiculos/{id}/bloquear":
+    post:
+      tags:
+        - Frota
+      summary: Bloqueia o veículo (o motivo é obrigatório)
+      operationId: bloquear
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BloqueioRequest"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/VeiculoView"
+  "/api/v1/veiculos/{id}/apolices":
+    post:
+      tags:
+        - Frota
+      summary: Registra a apólice de seguro
+      operationId: adicionarApolice
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApoliceRequest"
+        required: true
+      responses:
+        201:
+          description: Created
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ApoliceView"
+  /api/v1/usuarios:
+    get:
+      tags:
+        - Usuários
+      summary: Lista usuários (paginado)
+      operationId: listar_2
+      parameters:
+        -
+          name: pageable
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/Pageable"
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/PagedModelUsuarioView"
+    post:
+      tags:
+        - Usuários
+      summary: Cadastra um usuário
+      operationId: criar_2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CriarUsuarioRequest"
+        required: true
+      responses:
+        201:
+          description: Created
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/UsuarioView"
+  "/api/v1/usuarios/{id}/inativar":
+    post:
+      tags:
+        - Usuários
+      summary: Inativa um usuário (contas não são excluídas)
+      operationId: inativar_1
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/UsuarioView"
+  /api/v1/relatorios:
+    post:
+      tags:
+        - Notificações
+      operationId: gerar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GerarRelatorioRequest"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/RelatorioView"
+  /api/v1/regras-jornada:
+    get:
+      tags:
+        - Motoristas
+      summary: Lista as regras de jornada
+      operationId: listar_3
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RegraJornadaView"
+    post:
+      tags:
+        - Motoristas
+      summary: Cria uma regra de jornada
+      operationId: criar_3
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegraJornadaRequest"
+        required: true
+      responses:
+        201:
+          description: Created
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/RegraJornadaView"
+  /api/v1/pedidos:
+    get:
+      tags:
+        - WMS - Pedidos de transporte
+      summary: "Lista pedidos (paginado), com filtro opcional por status e cliente"
+      operationId: listar_4
+      parameters:
+        -
+          name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - AGUARDANDO_CONSOLIDACAO
+              - CONSOLIDADO
+              - EM_ROTA
+              - ENTREGUE
+              - AVARIADO
+              - DEVOLVIDO
+              - CANCELADO
+        -
+          name: idCliente
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        -
+          name: pageable
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/Pageable"
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/PagedModelPedidoResumo"
+    post:
+      tags:
+        - WMS - Pedidos de transporte
+      summary: Registra o pedido de transporte (nasce AGUARDANDO_CONSOLIDACAO)
+      operationId: criar_4
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CriarPedidoRequest"
+        required: true
+      responses:
+        201:
+          description: Created
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/PedidoView"
+  "/api/v1/pedidos/{pedidoId}/ocorrencias":
+    get:
+      tags:
+        - Rastreabilidade
+      summary: "Lista as ocorrências de entrega do pedido, com comprovantes"
+      operationId: listar_5
+      parameters:
+        -
+          name: pedidoId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OcorrenciaView"
+    post:
+      tags:
+        - Rastreabilidade
+      summary: "Registra ENTREGUE, AVARIA, ATRASO ou DEVOLUCAO (pedido e viagem EM_ROTA). Idempotente por pedido, viagem e tipo: 201 na primeira vez, 200 ao repetir"
+      operationId: registrar
+      parameters:
+        -
+          name: pedidoId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegistrarOcorrenciaRequest"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/OcorrenciaView"
+  "/api/v1/pedidos/{pedidoId}/avarias":
+    get:
+      tags:
+        - WMS - Avarias
+      summary: Lista as avarias do pedido
+      operationId: listar_6
+      parameters:
+        -
+          name: pedidoId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AvariaView"
+    post:
+      tags:
+        - WMS - Avarias
+      summary: "Registra a avaria de um lote do pedido; evidência opcional (JPEG, PNG ou PDF)"
+      operationId: registrar_1
+      parameters:
+        -
+          name: pedidoId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        -
+          name: loteId
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+        -
+          name: descricao
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                evidencia:
+                  type: string
+                  format: binary
+      responses:
+        201:
+          description: Created
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/AvariaView"
+  "/api/v1/pedidos/{id}/cancelar":
+    post:
+      tags:
+        - WMS - Pedidos de transporte
+      summary: Cancela o pedido até antes de EM_ROTA; recalcula a viagem vinculada (RN-09)
+      operationId: cancelar_1
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/PedidoView"
+  /api/v1/pecas:
+    get:
+      tags:
+        - Manutenção
+      summary: Lista peças e estoque (paginado)
+      operationId: listarPecas
+      parameters:
+        -
+          name: pageable
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/Pageable"
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/PagedModelPecaView"
+    post:
+      tags:
+        - Manutenção
+      summary: Cadastra uma peça ou pneu
+      operationId: criarPeca
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PecaRequest"
+        required: true
+      responses:
+        201:
+          description: Created
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/PecaView"
+  /api/v1/ordens-servico:
+    get:
+      tags:
+        - Manutenção
+      summary: Lista ordens de serviço (paginado)
+      operationId: listarOrdens
+      parameters:
+        -
+          name: pageable
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/Pageable"
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/PagedModelOrdemServicoView"
+    post:
+      tags:
+        - Manutenção
+      summary: Abre OS; defeito crítico bloqueia o veículo; a preventiva exige o plano
+      operationId: abrirOrdem
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrdemServicoRequest"
+        required: true
+      responses:
+        201:
+          description: Created
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/OrdemServicoView"
+  "/api/v1/ordens-servico/{id}/itens":
+    post:
+      tags:
+        - Manutenção
+      summary: Registra a baixa de uma peça na OS; o estoque não pode ficar negativo
+      operationId: registrarItem
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ItemRequest"
+        required: true
+      responses:
+        201:
+          description: Created
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/OrdemServicoView"
+  "/api/v1/ordens-servico/{id}/iniciar":
+    post:
+      tags:
+        - Manutenção
+      summary: Inicia a OS (ABERTA para EM_ANDAMENTO)
+      operationId: iniciarOrdem
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/OrdemServicoView"
+  "/api/v1/ordens-servico/{id}/concluir":
+    post:
+      tags:
+        - Manutenção
+      summary: Conclui a OS; a preventiva atualiza o plano de manutenção
+      operationId: concluirOrdem
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/OrdemServicoView"
+  "/api/v1/ordens-servico/{id}/cancelar":
+    post:
+      tags:
+        - Manutenção
+      summary: Cancela a OS
+      operationId: cancelarOrdem
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/OrdemServicoView"
+  "/api/v1/ocorrencias/{id}/comprovantes":
+    post:
+      tags:
+        - Rastreabilidade
+      summary: "Anexa foto, assinatura ou documento (JPEG, PNG ou PDF) à ocorrência"
+      operationId: anexar
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        -
+          name: tipo
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - FOTO
+              - ASSINATURA
+              - DOCUMENTO
+        -
+          name: nomeRecebedor
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+        -
+          name: documentoRecebedor
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                arquivo:
+                  type: string
+                  format: binary
+              required:
+                - arquivo
+      responses:
+        201:
+          description: Created
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ComprovanteView"
+  "/api/v1/notificacoes/{id}/lida":
+    post:
+      tags:
+        - Notificações
+      operationId: marcarLida
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/NotificacaoView"
+  /api/v1/motoristas:
+    get:
+      tags:
+        - Motoristas
+      summary: "Lista motoristas (paginado, sem dados de CNH)"
+      operationId: listar_7
+      parameters:
+        -
+          name: pageable
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/Pageable"
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/PagedModelMotoristaResumo"
+    post:
+      tags:
+        - Motoristas
+      summary: Cadastra o motorista vinculado a um usuário (CPF válido e único)
+      operationId: criar_5
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CriarMotoristaRequest"
+        required: true
+      responses:
+        201:
+          description: Created
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/MotoristaView"
+  "/api/v1/motoristas/{id}/reativar":
+    post:
+      tags:
+        - Motoristas
+      summary: Reativa o motorista
+      operationId: reativar_1
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/MotoristaView"
+  "/api/v1/motoristas/{id}/jornadas":
+    post:
+      tags:
+        - Motoristas
+      summary: Registra horas de direção ou jornada em uma viagem
+      operationId: registrarJornada
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JornadaRequest"
+        required: true
+      responses:
+        201:
+          description: Created
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/RegistroJornadaView"
+  "/api/v1/motoristas/{id}/inativar":
+    post:
+      tags:
+        - Motoristas
+      summary: Inativa o motorista
+      operationId: inativar_2
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/MotoristaView"
+  "/api/v1/motoristas/{id}/inapto":
+    post:
+      tags:
+        - Motoristas
+      summary: Marca o motorista como inapto (o motivo é obrigatório)
+      operationId: marcarInapto
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InaptidaoRequest"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/MotoristaView"
+  "/api/v1/motoristas/{id}/documentos":
+    get:
+      tags:
+        - Motoristas
+      summary: Documentos (CNH e exame toxicológico) - só perfis autorizados ou o próprio motorista
+      operationId: listarDocumentos_1
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DocumentoMotoristaView"
+    post:
+      tags:
+        - Motoristas
+      summary: Registra CNH ou exame toxicológico com a validade
+      operationId: adicionarDocumento
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DocumentoRequest"
+        required: true
+      responses:
+        201:
+          description: Created
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/DocumentoMotoristaView"
+  "/api/v1/motoristas/{id}/descansos":
+    post:
+      tags:
+        - Motoristas
+      summary: "Inicia um período de descanso (sem data, usa o horário atual)"
+      operationId: iniciarDescanso
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InicioDescansoRequest"
+      responses:
+        201:
+          description: Created
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/EscalaDescansoView"
+  "/api/v1/motoristas/{id}/descansos/{idEscala}/encerrar":
+    post:
+      tags:
+        - Motoristas
+      summary: Encerra o descanso; libera o motorista se cumpriu o mínimo da regra de jornada
+      operationId: encerrarDescanso
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        -
+          name: idEscala
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FimDescansoRequest"
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/EscalaDescansoView"
+  "/api/v1/motoristas/{id}/apto":
+    post:
+      tags:
+        - Motoristas
+      summary: Remove a marcação de inaptidão
+      operationId: marcarApto
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/MotoristaView"
+  "/api/v1/motorista/minha-viagem/pedidos/{pedidoId}/entregar":
+    post:
+      tags:
+        - Motorista
+      summary: "Marca o pedido como entregue em uma chamada; só o que importa é opcional (descrição, coordenadas, comprovante com recebedor). Idempotente: 201 na primeira vez, 200 ao repetir"
+      operationId: entregar
+      parameters:
+        -
+          name: pedidoId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        -
+          name: descricao
+          in: query
+          required: false
+          schema:
+            type: string
+        -
+          name: latitude
+          in: query
+          required: false
+          schema:
+            type: number
+        -
+          name: longitude
+          in: query
+          required: false
+          schema:
+            type: number
+        -
+          name: tipoComprovante
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - FOTO
+              - ASSINATURA
+              - DOCUMENTO
+        -
+          name: nomeRecebedor
+          in: query
+          required: false
+          schema:
+            type: string
+        -
+          name: documentoRecebedor
+          in: query
+          required: false
+          schema:
+            type: string
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                arquivo:
+                  type: string
+                  format: binary
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/OcorrenciaView"
+  /api/v1/lotes:
+    get:
+      tags:
+        - WMS - Lotes e movimentações
+      summary: "Lista lotes (paginado), com filtro opcional por pedido e status"
+      operationId: listar_8
+      parameters:
+        -
+          name: pedidoId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        -
+          name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - RECEBIDO
+              - ARMAZENADO
+              - EM_SEPARACAO
+              - EXPEDIDO
+        -
+          name: pageable
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/Pageable"
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/PagedModelLoteView"
+    post:
+      tags:
+        - WMS - Lotes e movimentações
+      summary: "Cria o lote de um pedido (status RECEBIDO, sem posição)"
+      operationId: criar_6
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoteRequest"
+        required: true
+      responses:
+        201:
+          description: Created
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/LoteView"
+  "/api/v1/lotes/{id}/separacao":
+    post:
+      tags:
+        - WMS - Lotes e movimentações
+      summary: Inicia a separação do lote armazenado (EM_SEPARACAO)
+      operationId: iniciarSeparacao
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/LoteView"
+  "/api/v1/lotes/{id}/movimentacoes":
+    get:
+      tags:
+        - WMS - Lotes e movimentações
+      summary: Trilha de movimentações internas do lote
+      operationId: movimentacoes
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MovimentacaoView"
+    post:
+      tags:
+        - WMS - Lotes e movimentações
+      summary: "Registra recebimento, transferência ou expedição; a origem é a posição atual do lote"
+      operationId: movimentar
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MovimentacaoRequest"
+        required: true
+      responses:
+        201:
+          description: Created
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/MovimentacaoView"
+  "/api/v1/faturamentos/{id}/cancelar":
+    post:
+      tags:
+        - Financeiro
+      operationId: cancelarFaturamento
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/FaturamentoView"
+  "/api/v1/documentos-fiscais/{id}/cancelar":
+    post:
+      tags:
+        - Financeiro
+      operationId: cancelarDocumento
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/DocumentoFiscalView"
+  /api/v1/clientes:
+    get:
+      tags:
+        - Clientes e contratos
+      summary: Lista clientes embarcadores (paginado)
+      operationId: listar_9
+      parameters:
+        -
+          name: pageable
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/Pageable"
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/PagedModelClienteResumo"
+    post:
+      tags:
+        - Clientes e contratos
+      summary: Cadastra o cliente com contrato e ao menos uma tabela de frete válida (RF-03)
+      operationId: criar_7
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CriarClienteRequest"
+        required: true
+      responses:
+        201:
+          description: Created
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ClienteView"
+  "/api/v1/clientes/{id}/frete/calcular":
+    post:
+      tags:
+        - Clientes e contratos
+      summary: Simula o cálculo de frete com as tabelas vigentes do cliente
+      operationId: calcularFrete
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CalcularFreteRequest"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ResultadoFrete"
+  "/api/v1/clientes/{id}/contratos":
+    post:
+      tags:
+        - Clientes e contratos
+      summary: "Cadastra um contrato (SLA em horas, percentuais de alerta e multa) e, opcionalmente, uma tabela"
+      operationId: criarContrato
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CriarContratoRequest"
+        required: true
+      responses:
+        201:
+          description: Created
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ContratoView"
+  "/api/v1/clientes/{id}/contratos/{idContrato}/tabelas-frete":
+    post:
+      tags:
+        - Clientes e contratos
+      summary: Cadastra uma tabela de frete com suas regras (RF-04)
+      operationId: criarTabela
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        -
+          name: idContrato
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TabelaFreteRequest"
+        required: true
+      responses:
+        201:
+          description: Created
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/TabelaFreteView"
+  /api/v1/centros-distribuicao:
+    get:
+      tags:
+        - WMS - Armazém
+      summary: Lista os centros de distribuição (paginado)
+      operationId: listar_10
+      parameters:
+        -
+          name: pageable
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/Pageable"
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/PagedModelCentroView"
+    post:
+      tags:
+        - WMS - Armazém
+      summary: "Cadastra o centro de distribuição (endereço inline, estabelecimento ativo)"
+      operationId: criar_8
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CentroRequest"
+        required: true
+      responses:
+        201:
+          description: Created
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/CentroView"
+  "/api/v1/centros-distribuicao/{id}/posicoes":
+    get:
+      tags:
+        - WMS - Armazém
+      summary: Lista as posições de estoque do centro (paginado)
+      operationId: listarPosicoes
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        -
+          name: pageable
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/Pageable"
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/PagedModelPosicaoView"
+    post:
+      tags:
+        - WMS - Armazém
+      summary: Cadastra uma posição de estoque (o código é único no centro)
+      operationId: criarPosicao
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PosicaoRequest"
+        required: true
+      responses:
+        201:
+          description: Created
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/PosicaoView"
+  "/api/v1/centros-distribuicao/{id}/docas":
+    get:
+      tags:
+        - WMS - Armazém
+      summary: Lista as docas do centro
+      operationId: listarDocas
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DocaView"
+    post:
+      tags:
+        - WMS - Armazém
+      summary: Cadastra uma doca (nasce LIVRE; o código é único no centro)
+      operationId: criarDoca
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DocaRequest"
+        required: true
+      responses:
+        201:
+          description: Created
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/DocaView"
+  "/api/v1/avarias/{id}/justificar":
+    post:
+      tags:
+        - WMS - Avarias
+      summary: Trata a avaria PENDENTE com uma justificativa (JUSTIFICADA)
+      operationId: justificar
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TratamentoRequest"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/AvariaView"
+  "/api/v1/avarias/{id}/encerrar":
+    post:
+      tags:
+        - WMS - Avarias
+      summary: Encerra a avaria (PENDENTE ou JUSTIFICADA) com uma justificativa
+      operationId: encerrar
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TratamentoRequest"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/AvariaView"
+  /api/v1/auth/senha/solicitar-redefinicao:
+    post:
+      tags:
+        - Autenticação
+      summary: Solicita o código de redefinição de senha (enviado apenas ao log nesta versão)
+      operationId: solicitarRedefinicao
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolicitarRedefinicaoRequest"
+        required: true
+      responses:
+        202:
+          description: Accepted
+      security: []
+  /api/v1/auth/senha/redefinir:
+    post:
+      tags:
+        - Autenticação
+      summary: "Define a nova senha com o código recebido (uso único, com expiração)"
+      operationId: redefinir
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RedefinirSenhaRequest"
+        required: true
+      responses:
+        204:
+          description: No Content
+      security: []
+  /api/v1/auth/login:
+    post:
+      tags:
+        - Autenticação
+      summary: Login por e-mail e senha; devolve o access token JWT
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/LoginView"
+      security: []
+  "/api/v1/viagens/{viagemId}/espelhos-fiscais":
+    get:
+      tags:
+        - Financeiro
+      operationId: listarEspelhos
+      parameters:
+        -
+          name: viagemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EspelhoResumo"
+  "/api/v1/viagens/{id}":
+    get:
+      tags:
+        - Viagens
+      summary: "Detalha a viagem com roteiro, pedidos, veículo e motorista"
+      operationId: obter_6
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ViagemView"
+  "/api/v1/veiculos/{id}/aptidao":
+    get:
+      tags:
+        - Frota
+      summary: "Verifica a aptidão do veículo para viagem, com os motivos de bloqueio (RN-10, RN-11)"
+      operationId: aptidao
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/Aptidao"
+  /api/v1/veiculos/aptos:
+    get:
+      tags:
+        - Frota
+      summary: Lista os veículos disponíveis e aptos para viagem
+      operationId: aptos
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VeiculoResumo"
+  /api/v1/setores:
+    get:
+      tags:
+        - Referências
+      summary: Setores organizacionais
+      operationId: setores
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SetorView"
+  "/api/v1/relatorios/{id}/arquivo":
+    get:
+      tags:
+        - Notificações
+      operationId: baixar
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                type: string
+                format: binary
+  /api/v1/perfis:
+    get:
+      tags:
+        - Referências
+      summary: Perfis de acesso
+      operationId: perfis
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PerfilView"
+  "/api/v1/pedidos/{pedidoId}/sla":
+    get:
+      tags:
+        - Rastreabilidade
+      summary: "SLA do pedido: prazo limite, tempo restante (%) e status (RN-15)"
+      operationId: sla
+      parameters:
+        -
+          name: pedidoId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/SlaView"
+  "/api/v1/pedidos/{pedidoId}/rastreamento":
+    get:
+      tags:
+        - Rastreabilidade
+      summary: "Linha do tempo do pedido: cada mudança de status, com usuário e viagem"
+      operationId: linhaDoTempo
+      parameters:
+        -
+          name: pedidoId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EventoView"
+  "/api/v1/ordens-servico/{id}":
+    get:
+      tags:
+        - Manutenção
+      summary: Detalha a ordem de serviço com os itens
+      operationId: obterOrdem
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/OrdemServicoView"
+  /api/v1/notificacoes:
+    get:
+      tags:
+        - Notificações
+      operationId: listar_11
+      parameters:
+        -
+          name: pageable
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/Pageable"
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/PagedModelNotificacaoView"
+  /api/v1/notificacoes/nao-lidas:
+    get:
+      tags:
+        - Notificações
+      operationId: naoLidas
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/Contagem"
+  "/api/v1/motoristas/{id}/jornada":
+    get:
+      tags:
+        - Motoristas
+      summary: Horas acumuladas na janela e descanso restante (RF-18)
+      operationId: situacaoJornada
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/SituacaoJornadaView"
+  "/api/v1/motoristas/{id}/aptidao":
+    get:
+      tags:
+        - Motoristas
+      summary: "Verifica a aptidão do motorista para viagem, com os motivos (RN-12)"
+      operationId: aptidao_1
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/Aptidao"
+  /api/v1/motoristas/meu:
+    get:
+      tags:
+        - Motoristas
+      summary: Ficha do motorista vinculado ao usuário autenticado
+      operationId: minhaFicha
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/MotoristaView"
+  /api/v1/motoristas/aptos:
+    get:
+      tags:
+        - Motoristas
+      summary: Lista os motoristas aptos para a seleção em viagem (RF-16)
+      operationId: aptos_1
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MotoristaResumo"
+  /api/v1/motorista/minha-viagem:
+    get:
+      tags:
+        - Motorista
+      summary: Viagem atual do motorista com as entregas na ordem prevista
+      operationId: atual
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/MinhaViagemView"
+  /api/v1/me:
+    get:
+      tags:
+        - Minha conta
+      summary: Dados do usuário autenticado e suas permissões efetivas
+      operationId: minhaConta
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ContaView"
+  "/api/v1/lotes/{id}":
+    get:
+      tags:
+        - WMS - Lotes e movimentações
+      summary: Detalha o lote
+      operationId: obter_7
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/LoteView"
+  /api/v1/lancamentos:
+    get:
+      tags:
+        - Financeiro
+      operationId: listarLancamentos
+      parameters:
+        -
+          name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - PENDENTE
+              - PAGO
+              - RECEBIDO
+              - ATRASADO
+        -
+          name: tipo
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - PAGAR
+              - RECEBER
+        -
+          name: vencimentoDe
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        -
+          name: vencimentoAte
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        -
+          name: pageable
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/Pageable"
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/PagedModelLancamentoView"
+  /api/v1/faturamentos:
+    get:
+      tags:
+        - Financeiro
+      operationId: listarFaturamentos
+      parameters:
+        -
+          name: idCliente
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        -
+          name: idViagem
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        -
+          name: pageable
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/Pageable"
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/PagedModelFaturamentoView"
+  "/api/v1/faturamentos/{id}":
+    get:
+      tags:
+        - Financeiro
+      operationId: obterFaturamento
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/FaturamentoView"
+  /api/v1/estabelecimentos:
+    get:
+      tags:
+        - Estabelecimentos
+      summary: Estabelecimentos vinculados ao usuário autenticado
+      operationId: listar_12
+      parameters:
+        -
+          name: pageable
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/Pageable"
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/PagedModelEstabelecimentoView"
+  "/api/v1/espelhos-fiscais/{id}":
+    get:
+      tags:
+        - Financeiro
+      operationId: obterEspelho
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/EspelhoView"
+  /api/v1/dashboard:
+    get:
+      tags:
+        - Notificações
+      operationId: dashboard
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/Painel"
+  "/api/v1/comprovantes/{id}/arquivo":
+    get:
+      tags:
+        - Rastreabilidade
+      summary: Baixa o arquivo do comprovante
+      operationId: baixar_1
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                type: string
+                format: binary
+  "/api/v1/avarias/{id}/evidencia":
+    get:
+      tags:
+        - WMS - Avarias
+      summary: Baixa o arquivo de evidência da avaria
+      operationId: evidencia
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                type: string
+                format: binary
+  /api/v1/auditoria:
+    get:
+      tags:
+        - Auditoria
+      summary: Consulta a trilha de auditoria (mais recentes primeiro)
+      operationId: consultar
+      parameters:
+        -
+          name: entidade
+          in: query
+          required: false
+          schema:
+            type: string
+        -
+          name: idRegistro
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        -
+          name: idUsuario
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        -
+          name: de
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+        -
+          name: ate
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+        -
+          name: pageable
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/Pageable"
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/PagedModelLogAuditoriaView"
+components:
+  schemas:
+    RealizadoRequest:
+      type: object
+      properties:
+        valorRealizado:
+          type: number
+        dataVencimento:
+          type: string
+          format: date
+      required:
+        - valorRealizado
+    CustoView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        tipo:
+          type: string
+          enum:
+            - PEDAGIO
+            - DIESEL
+            - ADIANTAMENTO
+            - OUTRO
+        descricao:
+          type: string
+        consumoDieselLitros:
+          type: number
+        valorEstimado:
+          type: number
+        valorRealizado:
+          type: number
+        dataLancamento:
+          type: string
+          format: date-time
+    ReordenarRequest:
+      type: object
+      properties:
+        paradas:
+          type: array
+          items:
+            type: integer
+            format: int64
+          minItems: 1
+      required:
+        - paradas
+    MotoristaRef:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        nome:
+          type: string
+    ParadaView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        sequencia:
+          type: integer
+          format: int32
+        sequenciaSugerida:
+          type: integer
+          format: int32
+        tipo:
+          type: string
+          enum:
+            - COLETA
+            - ENTREGA
+        status:
+          type: string
+          enum:
+            - PENDENTE
+            - CONCLUIDA
+            - CANCELADA
+        dataChegadaPrevista:
+          type: string
+          format: date-time
+        dataChegadaReal:
+          type: string
+          format: date-time
+        idEndereco:
+          type: integer
+          format: int64
+    PedidoDaViagem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        numero:
+          type: string
+        status:
+          type: string
+        tipoCarga:
+          type: string
+          enum:
+            - SECA
+            - REFRIGERADA
+            - PERIGOSA
+        pesoKg:
+          type: number
+        volumeM3:
+          type: number
+        idCliente:
+          type: integer
+          format: int64
+        idParadaEntrega:
+          type: integer
+          format: int64
+    VeiculoRef:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        placa:
+          type: string
+    ViagemView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        codigoViagem:
+          type: string
+        status:
+          type: string
+          enum:
+            - PLANEJADA
+            - EM_ROTA
+            - CONCLUIDA
+            - CANCELADA
+        veiculo:
+          $ref: "#/components/schemas/VeiculoRef"
+        motorista:
+          $ref: "#/components/schemas/MotoristaRef"
+        idCdOrigem:
+          type: integer
+          format: int64
+        distanciaPrevistaKm:
+          type: number
+        pesoTotalKg:
+          type: number
+        volumeTotalM3:
+          type: number
+        capacidadeUtilizadaPct:
+          type: number
+        dataSaidaPrevista:
+          type: string
+          format: date-time
+        dataInicioReal:
+          type: string
+          format: date-time
+        dataFimReal:
+          type: string
+          format: date-time
+        dataCriacao:
+          type: string
+          format: date-time
+        paradas:
+          type: array
+          items:
+            $ref: "#/components/schemas/ParadaView"
+        pedidos:
+          type: array
+          items:
+            $ref: "#/components/schemas/PedidoDaViagem"
+        version:
+          type: integer
+          format: int64
+    ProprietarioRequest:
+      type: object
+      properties:
+        tipoPessoa:
+          type: string
+          minLength: 1
+          pattern: "[FJ]"
+        documento:
+          type: string
+          maxLength: 14
+          minLength: 0
+        nome:
+          type: string
+          maxLength: 150
+          minLength: 0
+        rntrc:
+          type: string
+          maxLength: 8
+          minLength: 0
+      required:
+        - documento
+        - nome
+        - tipoPessoa
+    VeiculoRequest:
+      type: object
+      properties:
+        placa:
+          type: string
+          maxLength: 7
+          minLength: 0
+        renavam:
+          type: string
+          maxLength: 11
+          minLength: 0
+        chassi:
+          type: string
+          maxLength: 17
+          minLength: 0
+        marca:
+          type: string
+          maxLength: 50
+          minLength: 0
+        modelo:
+          type: string
+          maxLength: 50
+          minLength: 0
+        anoFabricacao:
+          type: integer
+          format: int32
+          minimum: 1900
+        tipo:
+          type: string
+          enum:
+            - CAVALO_TRATOR
+            - CARRETA
+            - TRUCK
+            - VAN
+            - UTILITARIO
+        origemFrota:
+          type: string
+          enum:
+            - PROPRIA
+            - TERCEIRIZADA
+        capacidadeMaxKg:
+          type: number
+          exclusiveMinimum: 0
+        capacidadeMaxM3:
+          type: number
+          exclusiveMinimum: 0
+        kmAtual:
+          type: integer
+          format: int32
+          minimum: 0
+        taraKg:
+          type: integer
+          format: int32
+          exclusiveMinimum: 0
+        ufLicenciamento:
+          type: string
+          maxLength: 2
+          minLength: 2
+        tipoRodado:
+          type: string
+          maxLength: 2
+          minLength: 0
+        tipoCarroceria:
+          type: string
+          maxLength: 2
+          minLength: 0
+        proprietario:
+          $ref: "#/components/schemas/ProprietarioRequest"
+        veiculoAcopladoId:
+          type: string
+          format: uuid
+      required:
+        - capacidadeMaxKg
+        - capacidadeMaxM3
+        - chassi
+        - marca
+        - modelo
+        - origemFrota
+        - placa
+        - renavam
+        - tipo
+    ApoliceView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        seguradora:
+          type: string
+        numeroApolice:
+          type: string
+        dataInicio:
+          type: string
+          format: date
+        dataVencimento:
+          type: string
+          format: date
+        valorCobertura:
+          type: number
+    DocumentoView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        tipo:
+          type: string
+          enum:
+            - IPVA
+            - LICENCIAMENTO
+        exercicio:
+          type: integer
+          format: int32
+        dataVencimento:
+          type: string
+          format: date
+        situacao:
+          type: string
+          enum:
+            - REGULAR
+            - PENDENTE
+            - VENCIDO
+    PlanoView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        descricao:
+          type: string
+        criterio:
+          type: string
+          enum:
+            - KM
+            - TEMPO
+            - KM_OU_TEMPO
+        intervaloKm:
+          type: integer
+          format: int32
+        intervaloDias:
+          type: integer
+          format: int32
+        kmUltimaManutencao:
+          type: integer
+          format: int32
+        dataUltimaManutencao:
+          type: string
+          format: date
+        kmProxima:
+          type: integer
+          format: int32
+        dataProxima:
+          type: string
+          format: date
+        status:
+          type: string
+          enum:
+            - EM_DIA
+            - PROXIMO_VENCIMENTO
+            - VENCIDO
+    ProprietarioView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        tipoPessoa:
+          type: string
+        documento:
+          type: string
+        nome:
+          type: string
+        rntrc:
+          type: string
+    VeiculoView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        placa:
+          type: string
+        renavam:
+          type: string
+        chassi:
+          type: string
+        marca:
+          type: string
+        modelo:
+          type: string
+        anoFabricacao:
+          type: integer
+          format: int32
+        tipo:
+          type: string
+          enum:
+            - CAVALO_TRATOR
+            - CARRETA
+            - TRUCK
+            - VAN
+            - UTILITARIO
+        origemFrota:
+          type: string
+          enum:
+            - PROPRIA
+            - TERCEIRIZADA
+        capacidadeMaxKg:
+          type: number
+        capacidadeMaxM3:
+          type: number
+        kmAtual:
+          type: integer
+          format: int32
+        status:
+          type: string
+          enum:
+            - DISPONIVEL
+            - EM_VIAGEM
+            - BLOQUEADO
+            - MANUTENCAO
+            - INATIVO
+        motivoBloqueio:
+          type: string
+        veiculoAcopladoId:
+          type: string
+          format: uuid
+        taraKg:
+          type: integer
+          format: int32
+        ufLicenciamento:
+          type: string
+        tipoRodado:
+          type: string
+        tipoCarroceria:
+          type: string
+        proprietario:
+          $ref: "#/components/schemas/ProprietarioView"
+        atualizadoEm:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          format: int64
+        documentos:
+          type: array
+          items:
+            $ref: "#/components/schemas/DocumentoView"
+        apolices:
+          type: array
+          items:
+            $ref: "#/components/schemas/ApoliceView"
+        planos:
+          type: array
+          items:
+            $ref: "#/components/schemas/PlanoView"
+    KmRequest:
+      type: object
+      properties:
+        km:
+          type: integer
+          format: int32
+          minimum: 0
+    AtualizarUsuarioRequest:
+      type: object
+      properties:
+        nome:
+          type: string
+          maxLength: 100
+          minLength: 0
+        email:
+          type: string
+          format: email
+          maxLength: 150
+          minLength: 0
+        telefone:
+          type: string
+          maxLength: 20
+          minLength: 0
+        idPerfil:
+          type: integer
+          format: int64
+        idSetor:
+          type: integer
+          format: int64
+        estabelecimentoIds:
+          type: array
+          items:
+            type: integer
+            format: int64
+          uniqueItems: true
+      required:
+        - email
+        - idPerfil
+        - idSetor
+        - nome
+        - telefone
+    PerfilView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        nome:
+          type: string
+        descricao:
+          type: string
+    SetorView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        nome:
+          type: string
+        descricao:
+          type: string
+    UsuarioView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        nome:
+          type: string
+        email:
+          type: string
+        telefone:
+          type: string
+        ativo:
+          type: boolean
+        dataCriacao:
+          type: string
+          format: date-time
+        perfil:
+          $ref: "#/components/schemas/PerfilView"
+        setor:
+          $ref: "#/components/schemas/SetorView"
+        estabelecimentoIds:
+          type: array
+          items:
+            type: integer
+            format: int64
+          uniqueItems: true
+    RegraJornadaRequest:
+      type: object
+      properties:
+        nome:
+          type: string
+          maxLength: 60
+          minLength: 0
+        limiteHorasDirecaoDia:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 24
+        limiteHorasJornadaDia:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 24
+        descansoMinimoHoras:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 99
+        vigenciaInicio:
+          type: string
+          format: date
+        ativa:
+          type: boolean
+      required:
+        - descansoMinimoHoras
+        - limiteHorasDirecaoDia
+        - limiteHorasJornadaDia
+        - nome
+        - vigenciaInicio
+    RegraJornadaView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        nome:
+          type: string
+        limiteHorasDirecaoDia:
+          type: number
+        limiteHorasJornadaDia:
+          type: number
+        descansoMinimoHoras:
+          type: number
+        vigenciaInicio:
+          type: string
+          format: date
+        ativa:
+          type: boolean
+    PosicaoRequest:
+      type: object
+      properties:
+        codigo:
+          type: string
+          maxLength: 30
+          minLength: 0
+        corredor:
+          type: string
+          maxLength: 10
+          minLength: 0
+        prateleira:
+          type: string
+          maxLength: 10
+          minLength: 0
+        nivel:
+          type: integer
+          format: int32
+          exclusiveMinimum: 0
+        capacidadeMaxKg:
+          type: number
+          exclusiveMinimum: 0
+      required:
+        - capacidadeMaxKg
+        - codigo
+        - corredor
+        - nivel
+        - prateleira
+    PosicaoView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        codigo:
+          type: string
+        corredor:
+          type: string
+        prateleira:
+          type: string
+        nivel:
+          type: integer
+          format: int32
+        capacidadeMaxKg:
+          type: number
+        ocupada:
+          type: boolean
+        idCd:
+          type: integer
+          format: int64
+    EditarPedidoRequest:
+      type: object
+      properties:
+        tipoCarga:
+          type: string
+          enum:
+            - SECA
+            - REFRIGERADA
+            - PERIGOSA
+        janelaEntregaInicio:
+          type: string
+          format: date-time
+        janelaEntregaFim:
+          type: string
+          format: date-time
+        tomador:
+          type: string
+          enum:
+            - REMETENTE
+            - DESTINATARIO
+            - EXPEDIDOR
+            - RECEBEDOR
+            - OUTRO
+        origem:
+          $ref: "#/components/schemas/EnderecoRequest"
+        destino:
+          $ref: "#/components/schemas/EnderecoRequest"
+        remetente:
+          $ref: "#/components/schemas/ParteRequest"
+        destinatario:
+          $ref: "#/components/schemas/ParteRequest"
+        parteTomadora:
+          $ref: "#/components/schemas/ParteRequest"
+        itens:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItemRequest"
+          minItems: 1
+      required:
+        - destinatario
+        - destino
+        - itens
+        - janelaEntregaFim
+        - janelaEntregaInicio
+        - origem
+        - remetente
+        - tipoCarga
+    EnderecoRequest:
+      type: object
+      properties:
+        logradouro:
+          type: string
+          maxLength: 150
+          minLength: 0
+        numero:
+          type: string
+          maxLength: 10
+          minLength: 0
+        complemento:
+          type: string
+          maxLength: 60
+          minLength: 0
+        bairro:
+          type: string
+          maxLength: 80
+          minLength: 0
+        cidade:
+          type: string
+          maxLength: 80
+          minLength: 0
+        uf:
+          type: string
+          minLength: 1
+          pattern: "[A-Za-z]{2}"
+        cep:
+          type: string
+          minLength: 1
+          pattern: "[0-9]{5}-?[0-9]{3}"
+        latitude:
+          type: number
+          maximum: 90
+          minimum: -90
+        longitude:
+          type: number
+          maximum: 180
+          minimum: -180
+        codigoIbge:
+          type: string
+          minLength: 1
+          pattern: "[0-9]{7}"
+      required:
+        - bairro
+        - cep
+        - cidade
+        - codigoIbge
+        - latitude
+        - logradouro
+        - longitude
+        - numero
+        - uf
+    ItemRequest:
+      type: object
+      properties:
+        descricao:
+          type: string
+          maxLength: 200
+          minLength: 0
+        quantidade:
+          type: integer
+          format: int32
+          exclusiveMinimum: 0
+        pesoKg:
+          type: number
+          exclusiveMinimum: 0
+        volumeM3:
+          type: number
+          exclusiveMinimum: 0
+        valorDeclarado:
+          type: number
+          minimum: 0
+      required:
+        - descricao
+        - pesoKg
+        - quantidade
+        - valorDeclarado
+        - volumeM3
+    ParteRequest:
+      type: object
+      properties:
+        tipoPessoa:
+          type: string
+          minLength: 1
+          pattern: "[FJ]"
+        documento:
+          type: string
+          maxLength: 18
+          minLength: 0
+        nome:
+          type: string
+          maxLength: 150
+          minLength: 0
+        inscricaoEstadual:
+          type: string
+          maxLength: 20
+          minLength: 0
+        email:
+          type: string
+          maxLength: 150
+          minLength: 0
+        telefone:
+          type: string
+          maxLength: 20
+          minLength: 0
+        endereco:
+          $ref: "#/components/schemas/EnderecoRequest"
+      required:
+        - documento
+        - endereco
+        - nome
+        - tipoPessoa
+    EnderecoView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        logradouro:
+          type: string
+        numero:
+          type: string
+        complemento:
+          type: string
+        bairro:
+          type: string
+        cidade:
+          type: string
+        uf:
+          type: string
+        cep:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        codigoIbge:
+          type: string
+    ItemView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        descricao:
+          type: string
+        quantidade:
+          type: integer
+          format: int32
+        pesoKg:
+          type: number
+        volumeM3:
+          type: number
+        valorDeclarado:
+          type: number
+    ParteView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        tipoPessoa:
+          type: string
+        documento:
+          type: string
+        nome:
+          type: string
+        inscricaoEstadual:
+          type: string
+        email:
+          type: string
+        telefone:
+          type: string
+        endereco:
+          $ref: "#/components/schemas/EnderecoView"
+    PedidoView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        numeroPedido:
+          type: string
+        tipoCarga:
+          type: string
+          enum:
+            - SECA
+            - REFRIGERADA
+            - PERIGOSA
+        pesoTotalKg:
+          type: number
+        volumeTotalM3:
+          type: number
+        janelaEntregaInicio:
+          type: string
+          format: date-time
+        janelaEntregaFim:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum:
+            - AGUARDANDO_CONSOLIDACAO
+            - CONSOLIDADO
+            - EM_ROTA
+            - ENTREGUE
+            - AVARIADO
+            - DEVOLVIDO
+            - CANCELADO
+        dataCriacao:
+          type: string
+          format: date-time
+        idCliente:
+          type: integer
+          format: int64
+        idCd:
+          type: integer
+          format: int64
+        origem:
+          $ref: "#/components/schemas/EnderecoView"
+        destino:
+          $ref: "#/components/schemas/EnderecoView"
+        remetente:
+          $ref: "#/components/schemas/ParteView"
+        destinatario:
+          $ref: "#/components/schemas/ParteView"
+        tomador:
+          type: string
+          enum:
+            - REMETENTE
+            - DESTINATARIO
+            - EXPEDIDOR
+            - RECEBEDOR
+            - OUTRO
+        parteTomadora:
+          $ref: "#/components/schemas/ParteView"
+        atualizadoEm:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          format: int64
+        itens:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItemView"
+    PecaRequest:
+      type: object
+      properties:
+        codigo:
+          type: string
+          maxLength: 30
+          minLength: 0
+        descricao:
+          type: string
+          maxLength: 150
+          minLength: 0
+        categoria:
+          type: string
+          enum:
+            - PECA
+            - PNEU
+            - LUBRIFICANTE
+            - OUTRO
+        quantidadeEstoque:
+          type: integer
+          format: int32
+          minimum: 0
+        estoqueMinimo:
+          type: integer
+          format: int32
+          minimum: 0
+        custoUnitario:
+          type: number
+          minimum: 0
+      required:
+        - categoria
+        - codigo
+        - custoUnitario
+        - descricao
+    PecaView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        codigo:
+          type: string
+        descricao:
+          type: string
+        categoria:
+          type: string
+          enum:
+            - PECA
+            - PNEU
+            - LUBRIFICANTE
+            - OUTRO
+        quantidadeEstoque:
+          type: integer
+          format: int32
+        estoqueMinimo:
+          type: integer
+          format: int32
+        custoUnitario:
+          type: number
+        version:
+          type: integer
+          format: int64
+    MotoristaRequest:
+      type: object
+      properties:
+        nome:
+          type: string
+          maxLength: 100
+          minLength: 0
+        cpf:
+          type: string
+          maxLength: 14
+          minLength: 0
+        telefone:
+          type: string
+          maxLength: 20
+          minLength: 0
+        email:
+          type: string
+          format: email
+          maxLength: 150
+          minLength: 0
+        tipoVinculo:
+          type: string
+          enum:
+            - PROPRIO
+            - TERCEIRIZADO
+        empresaTerceirizada:
+          type: string
+          maxLength: 150
+          minLength: 0
+        idRegraJornada:
+          type: integer
+          format: int64
+      required:
+        - cpf
+        - email
+        - nome
+        - telefone
+        - tipoVinculo
+    MotoristaView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        nome:
+          type: string
+        cpf:
+          type: string
+        telefone:
+          type: string
+        email:
+          type: string
+        tipoVinculo:
+          type: string
+          enum:
+            - PROPRIO
+            - TERCEIRIZADO
+        empresaTerceirizada:
+          type: string
+        status:
+          type: string
+          enum:
+            - APTO
+            - INAPTO
+        motivoInaptidao:
+          type: string
+        ativo:
+          type: boolean
+        dataCadastro:
+          type: string
+          format: date-time
+        idUsuario:
+          type: integer
+          format: int64
+        regraJornada:
+          $ref: "#/components/schemas/RegraJornadaView"
+        version:
+          type: integer
+          format: int64
+    AlterarSenhaRequest:
+      type: object
+      properties:
+        senhaAtual:
+          type: string
+          minLength: 1
+        novaSenha:
+          type: string
+          maxLength: 72
+          minLength: 8
+      required:
+        - novaSenha
+        - senhaAtual
+    ContatoRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 150
+          minLength: 0
+        telefone:
+          type: string
+          maxLength: 20
+          minLength: 0
+      required:
+        - email
+        - telefone
+    LiquidarRequest:
+      type: object
+      properties:
+        dataLiquidacao:
+          type: string
+          format: date
+      required:
+        - dataLiquidacao
+    LancamentoView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        tipo:
+          type: string
+          enum:
+            - PAGAR
+            - RECEBER
+        descricao:
+          type: string
+        valor:
+          type: number
+        dataVencimento:
+          type: string
+          format: date
+        dataLiquidacao:
+          type: string
+          format: date
+        status:
+          type: string
+          enum:
+            - PENDENTE
+            - PAGO
+            - RECEBIDO
+            - ATRASADO
+        faturamentoId:
+          type: string
+          format: uuid
+        custoId:
+          type: integer
+          format: int64
+    AtualizarDocaRequest:
+      type: object
+      properties:
+        codigo:
+          type: string
+          maxLength: 20
+          minLength: 0
+        tipo:
+          type: string
+          enum:
+            - RECEBIMENTO
+            - EXPEDICAO
+            - MISTA
+        status:
+          type: string
+          enum:
+            - LIVRE
+            - OCUPADA
+            - INTERDITADA
+      required:
+        - codigo
+        - status
+        - tipo
+    DocaView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        codigo:
+          type: string
+        tipo:
+          type: string
+          enum:
+            - RECEBIMENTO
+            - EXPEDICAO
+            - MISTA
+        status:
+          type: string
+          enum:
+            - LIVRE
+            - OCUPADA
+            - INTERDITADA
+        idCd:
+          type: integer
+          format: int64
+    ClienteRequest:
+      type: object
+      properties:
+        razaoSocial:
+          type: string
+          maxLength: 150
+          minLength: 0
+        nomeFantasia:
+          type: string
+          maxLength: 150
+          minLength: 0
+        cnpj:
+          type: string
+          maxLength: 14
+          minLength: 14
+        email:
+          type: string
+          format: email
+          maxLength: 150
+          minLength: 0
+        telefone:
+          type: string
+          maxLength: 20
+          minLength: 0
+        ativo:
+          type: boolean
+      required:
+        - cnpj
+        - email
+        - nomeFantasia
+        - razaoSocial
+        - telefone
+    ClienteView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        razaoSocial:
+          type: string
+        nomeFantasia:
+          type: string
+        cnpj:
+          type: string
+        email:
+          type: string
+        telefone:
+          type: string
+        ativo:
+          type: boolean
+        dataCadastro:
+          type: string
+          format: date-time
+        contatos:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContatoView"
+        contratos:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContratoView"
+    ContatoView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        nome:
+          type: string
+        cargo:
+          type: string
+        email:
+          type: string
+        telefone:
+          type: string
+        principal:
+          type: boolean
+    ContratoView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        numeroContrato:
+          type: string
+        dataInicio:
+          type: string
+          format: date
+        dataFim:
+          type: string
+          format: date
+        prazoSlaHoras:
+          type: integer
+          format: int32
+        percentualAlertaSla:
+          type: number
+        percentualMultaAtraso:
+          type: number
+        status:
+          type: string
+          enum:
+            - ATIVO
+            - ENCERRADO
+        tabelasFrete:
+          type: array
+          items:
+            $ref: "#/components/schemas/TabelaFreteView"
+    RegraView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        tipoCalculo:
+          type: string
+          enum:
+            - FIXO
+            - POR_KM
+            - POR_KG
+            - MISTO
+        ufOrigem:
+          type: string
+        ufDestino:
+          type: string
+        pesoMinKg:
+          type: number
+        pesoMaxKg:
+          type: number
+        valorBase:
+          type: number
+        valorPorKm:
+          type: number
+        valorPorKg:
+          type: number
+        percentualAdValorem:
+          type: number
+    TabelaFreteView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        nome:
+          type: string
+        vigenciaInicio:
+          type: string
+          format: date
+        vigenciaFim:
+          type: string
+          format: date
+        ativa:
+          type: boolean
+        regras:
+          type: array
+          items:
+            $ref: "#/components/schemas/RegraView"
+    ContratoRequest:
+      type: object
+      properties:
+        numeroContrato:
+          type: string
+          maxLength: 30
+          minLength: 0
+        dataInicio:
+          type: string
+          format: date
+        dataFim:
+          type: string
+          format: date
+        prazoSlaHoras:
+          type: integer
+          format: int32
+          exclusiveMinimum: 0
+        percentualAlertaSla:
+          type: number
+          maximum: 100
+          minimum: 0
+        percentualMultaAtraso:
+          type: number
+          maximum: 100
+          minimum: 0
+        status:
+          type: string
+          enum:
+            - ATIVO
+            - ENCERRADO
+      required:
+        - dataInicio
+        - numeroContrato
+        - percentualMultaAtraso
+    RegraRequest:
+      type: object
+      properties:
+        tipoCalculo:
+          type: string
+          enum:
+            - FIXO
+            - POR_KM
+            - POR_KG
+            - MISTO
+        ufOrigem:
+          type: string
+          maxLength: 2
+          minLength: 2
+        ufDestino:
+          type: string
+          maxLength: 2
+          minLength: 2
+        pesoMinKg:
+          type: number
+          minimum: 0
+        pesoMaxKg:
+          type: number
+          minimum: 0
+        valorBase:
+          type: number
+          minimum: 0
+        valorPorKm:
+          type: number
+          minimum: 0
+        valorPorKg:
+          type: number
+          minimum: 0
+        percentualAdValorem:
+          type: number
+          maximum: 100
+          minimum: 0
+      required:
+        - pesoMaxKg
+        - pesoMinKg
+        - tipoCalculo
+        - ufDestino
+        - ufOrigem
+    TabelaFreteRequest:
+      type: object
+      properties:
+        nome:
+          type: string
+          maxLength: 100
+          minLength: 0
+        vigenciaInicio:
+          type: string
+          format: date
+        vigenciaFim:
+          type: string
+          format: date
+        ativa:
+          type: boolean
+        regras:
+          type: array
+          items:
+            $ref: "#/components/schemas/RegraRequest"
+          minItems: 1
+      required:
+        - nome
+        - regras
+        - vigenciaInicio
+    ContatosRequest:
+      type: object
+      properties:
+        contatos:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContatoRequest"
+      required:
+        - contatos
+    CentroRequest:
+      type: object
+      properties:
+        nome:
+          type: string
+          maxLength: 100
+          minLength: 0
+        ativo:
+          type: boolean
+        endereco:
+          $ref: "#/components/schemas/EnderecoRequest"
+        idEstabelecimento:
+          type: integer
+          format: int64
+      required:
+        - endereco
+        - idEstabelecimento
+        - nome
+    CentroView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        nome:
+          type: string
+        ativo:
+          type: boolean
+        idEstabelecimento:
+          type: integer
+          format: int64
+        endereco:
+          $ref: "#/components/schemas/EnderecoView"
+    CriarViagemRequest:
+      type: object
+      properties:
+        pedidos:
+          type: array
+          items:
+            type: string
+            format: uuid
+          minItems: 1
+        veiculoId:
+          type: string
+          format: uuid
+        motoristaId:
+          type: string
+          format: uuid
+        idCd:
+          type: integer
+          format: int64
+        dataSaidaPrevista:
+          type: string
+          format: date-time
+      required:
+        - dataSaidaPrevista
+        - idCd
+        - motoristaId
+        - pedidos
+        - veiculoId
+    ValeRequest:
+      type: object
+      properties:
+        numero:
+          type: string
+        valor:
+          type: number
+      required:
+        - numero
+        - valor
+    ValePedagioView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        viagemId:
+          type: string
+          format: uuid
+        numero:
+          type: string
+        valor:
+          type: number
+    CiotDados:
+      type: object
+      properties:
+        numero:
+          type: string
+        valor:
+          type: number
+    EspelhoDados:
+      type: object
+      properties:
+        viagem:
+          type: string
+        placaVeiculo:
+          type: string
+        motorista:
+          type: string
+        distanciaPrevistaKm:
+          type: number
+        geradoEm:
+          type: string
+        ciot:
+          $ref: "#/components/schemas/CiotDados"
+        valesPedagio:
+          type: array
+          items:
+            $ref: "#/components/schemas/ValeDados"
+        pedidos:
+          type: array
+          items:
+            $ref: "#/components/schemas/PedidoDados"
+        pendencias:
+          type: array
+          items:
+            $ref: "#/components/schemas/Pendencia"
+    EspelhoView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        viagemId:
+          type: string
+          format: uuid
+        versao:
+          type: integer
+          format: int64
+        status:
+          type: string
+          enum:
+            - GERADO
+            - RETORNO_PARCIAL
+            - CONCLUIDO
+            - SUBSTITUIDO
+            - CANCELADO
+        dataGeracao:
+          type: string
+          format: date-time
+        dados:
+          $ref: "#/components/schemas/EspelhoDados"
+        pendenciasAtuais:
+          type: array
+          items:
+            $ref: "#/components/schemas/Pendencia"
+    ParteDados:
+      type: object
+      properties:
+        papel:
+          type: string
+        documento:
+          type: string
+        nome:
+          type: string
+        cidade:
+          type: string
+        uf:
+          type: string
+        cep:
+          type: string
+    PedidoDados:
+      type: object
+      properties:
+        numero:
+          type: string
+        partes:
+          type: array
+          items:
+            $ref: "#/components/schemas/ParteDados"
+        pesoKg:
+          type: number
+        valorMercadoria:
+          type: number
+        distanciaKm:
+          type: number
+        valorFrete:
+          type: number
+    Pendencia:
+      type: object
+      properties:
+        item:
+          type: string
+          enum:
+            - CIOT
+            - VALE_PEDAGIO
+            - PARTES
+            - VEICULO
+            - MOTORISTA
+            - CARGA
+            - FRETE
+        descricao:
+          type: string
+    ValeDados:
+      type: object
+      properties:
+        numero:
+          type: string
+        valor:
+          type: number
+    DocumentoRequest:
+      type: object
+      properties:
+        tipo:
+          type: string
+          enum:
+            - NFE
+            - CTE
+            - MDFE
+        serie:
+          type: string
+        numero:
+          type: integer
+          format: int32
+        chaveAcesso:
+          type: string
+        protocolo:
+          type: string
+        dataEmissao:
+          type: string
+          format: date-time
+        dataAutorizacao:
+          type: string
+          format: date-time
+        valorTotal:
+          type: number
+        pedidoId:
+          type: string
+          format: uuid
+        documentoPaiId:
+          type: string
+          format: uuid
+      required:
+        - chaveAcesso
+        - dataEmissao
+        - numero
+        - protocolo
+        - serie
+        - tipo
+        - valorTotal
+    DocumentoFiscalView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        tipo:
+          type: string
+          enum:
+            - NFE
+            - CTE
+            - MDFE
+        modelo:
+          type: string
+        serie:
+          type: string
+        numero:
+          type: integer
+          format: int32
+        chaveAcesso:
+          type: string
+        status:
+          type: string
+          enum:
+            - AUTORIZADO
+            - ENCERRADO
+            - CANCELADO
+        protocoloAutorizacao:
+          type: string
+        dataEmissao:
+          type: string
+          format: date-time
+        dataAutorizacao:
+          type: string
+          format: date-time
+        valorTotal:
+          type: number
+        viagemId:
+          type: string
+          format: uuid
+        pedidoId:
+          type: string
+          format: uuid
+        xmlRegistrado:
+          type: boolean
+        vinculados:
+          type: array
+          items:
+            type: string
+            format: uuid
+    NovoCustoRequest:
+      type: object
+      properties:
+        tipo:
+          type: string
+          enum:
+            - PEDAGIO
+            - DIESEL
+            - ADIANTAMENTO
+            - OUTRO
+        descricao:
+          type: string
+        valorEstimado:
+          type: number
+        consumoDieselLitros:
+          type: number
+      required:
+        - descricao
+        - tipo
+        - valorEstimado
+    DieselRequest:
+      type: object
+      properties:
+        kmPorLitro:
+          type: number
+        precoLitro:
+          type: number
+      required:
+        - kmPorLitro
+        - precoLitro
+    CiotRequest:
+      type: object
+      properties:
+        numero:
+          type: string
+        valor:
+          type: number
+      required:
+        - numero
+        - valor
+    CiotView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        viagemId:
+          type: string
+          format: uuid
+        numero:
+          type: string
+        valor:
+          type: number
+        status:
+          type: string
+          enum:
+            - ATIVO
+            - ENCERRADO
+    PlanoRequest:
+      type: object
+      properties:
+        descricao:
+          type: string
+          maxLength: 150
+          minLength: 0
+        criterio:
+          type: string
+          enum:
+            - KM
+            - TEMPO
+            - KM_OU_TEMPO
+        intervaloKm:
+          type: integer
+          format: int32
+          exclusiveMinimum: 0
+        intervaloDias:
+          type: integer
+          format: int32
+          exclusiveMinimum: 0
+        kmUltimaManutencao:
+          type: integer
+          format: int32
+          minimum: 0
+        dataUltimaManutencao:
+          type: string
+          format: date
+      required:
+        - criterio
+        - descricao
+    BloqueioRequest:
+      type: object
+      properties:
+        motivo:
+          type: string
+          maxLength: 255
+          minLength: 0
+      required:
+        - motivo
+    ApoliceRequest:
+      type: object
+      properties:
+        seguradora:
+          type: string
+          maxLength: 100
+          minLength: 0
+        numeroApolice:
+          type: string
+          maxLength: 40
+          minLength: 0
+        dataInicio:
+          type: string
+          format: date
+        dataVencimento:
+          type: string
+          format: date
+        valorCobertura:
+          type: number
+          exclusiveMinimum: 0
+      required:
+        - dataInicio
+        - dataVencimento
+        - numeroApolice
+        - seguradora
+        - valorCobertura
+    CriarUsuarioRequest:
+      type: object
+      properties:
+        nome:
+          type: string
+          maxLength: 100
+          minLength: 0
+        email:
+          type: string
+          format: email
+          maxLength: 150
+          minLength: 0
+        telefone:
+          type: string
+          maxLength: 20
+          minLength: 0
+        senha:
+          type: string
+          maxLength: 72
+          minLength: 8
+        idPerfil:
+          type: integer
+          format: int64
+        idSetor:
+          type: integer
+          format: int64
+        estabelecimentoIds:
+          type: array
+          items:
+            type: integer
+            format: int64
+          uniqueItems: true
+      required:
+        - email
+        - idPerfil
+        - idSetor
+        - nome
+        - senha
+        - telefone
+    GerarRelatorioRequest:
+      type: object
+      properties:
+        tipo:
+          type: string
+          enum:
+            - OPERACIONAL
+            - FINANCEIRO
+            - FROTA
+            - SLA
+        formato:
+          type: string
+          enum:
+            - PDF
+            - XLSX
+        de:
+          type: string
+          format: date
+        ate:
+          type: string
+          format: date
+      required:
+        - de
+        - formato
+        - tipo
+    RelatorioView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        tipo:
+          type: string
+          enum:
+            - OPERACIONAL
+            - FINANCEIRO
+            - FROTA
+            - SLA
+        formato:
+          type: string
+          enum:
+            - PDF
+            - XLSX
+        arquivoId:
+          type: string
+          format: uuid
+    CriarPedidoRequest:
+      type: object
+      properties:
+        idCliente:
+          type: integer
+          format: int64
+        idCd:
+          type: integer
+          format: int64
+        tipoCarga:
+          type: string
+          enum:
+            - SECA
+            - REFRIGERADA
+            - PERIGOSA
+        janelaEntregaInicio:
+          type: string
+          format: date-time
+        janelaEntregaFim:
+          type: string
+          format: date-time
+        tomador:
+          type: string
+          enum:
+            - REMETENTE
+            - DESTINATARIO
+            - EXPEDIDOR
+            - RECEBEDOR
+            - OUTRO
+        origem:
+          $ref: "#/components/schemas/EnderecoRequest"
+        destino:
+          $ref: "#/components/schemas/EnderecoRequest"
+        remetente:
+          $ref: "#/components/schemas/ParteRequest"
+        destinatario:
+          $ref: "#/components/schemas/ParteRequest"
+        parteTomadora:
+          $ref: "#/components/schemas/ParteRequest"
+        itens:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItemRequest"
+          minItems: 1
+      required:
+        - destinatario
+        - destino
+        - idCd
+        - idCliente
+        - itens
+        - janelaEntregaFim
+        - janelaEntregaInicio
+        - origem
+        - remetente
+        - tipoCarga
+    RegistrarOcorrenciaRequest:
+      type: object
+      properties:
+        tipo:
+          type: string
+          enum:
+            - ENTREGUE
+            - AVARIA
+            - ATRASO
+            - DEVOLUCAO
+        descricao:
+          type: string
+          minLength: 1
+        latitude:
+          type: number
+        longitude:
+          type: number
+      required:
+        - descricao
+        - tipo
+    ComprovanteView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        tipo:
+          type: string
+          enum:
+            - FOTO
+            - ASSINATURA
+            - DOCUMENTO
+        arquivoId:
+          type: string
+          format: uuid
+        nomeRecebedor:
+          type: string
+        documentoRecebedor:
+          type: string
+        dataRegistro:
+          type: string
+          format: date-time
+    OcorrenciaView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        tipo:
+          type: string
+          enum:
+            - ENTREGUE
+            - AVARIA
+            - ATRASO
+            - DEVOLUCAO
+        descricao:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        dataOcorrencia:
+          type: string
+          format: date-time
+        pedidoId:
+          type: string
+          format: uuid
+        viagemId:
+          type: string
+          format: uuid
+        motoristaId:
+          type: integer
+          format: int64
+        comprovantes:
+          type: array
+          items:
+            $ref: "#/components/schemas/ComprovanteView"
+    AvariaView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        descricao:
+          type: string
+        status:
+          type: string
+          enum:
+            - PENDENTE
+            - JUSTIFICADA
+            - ENCERRADA
+        justificativa:
+          type: string
+        dataRegistro:
+          type: string
+          format: date-time
+        dataTratamento:
+          type: string
+          format: date-time
+        pedidoId:
+          type: string
+          format: uuid
+        loteId:
+          type: integer
+          format: int64
+        evidencia:
+          $ref: "#/components/schemas/EvidenciaView"
+    EvidenciaView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        nomeOriginal:
+          type: string
+        tipoMime:
+          type: string
+        tamanhoBytes:
+          type: integer
+          format: int64
+    OrdemServicoRequest:
+      type: object
+      properties:
+        veiculoId:
+          type: string
+          format: uuid
+        tipo:
+          type: string
+          enum:
+            - PREVENTIVA
+            - CORRETIVA
+        descricao:
+          type: string
+          minLength: 1
+        defeitoCritico:
+          type: boolean
+        planoId:
+          type: integer
+          format: int64
+      required:
+        - descricao
+        - tipo
+        - veiculoId
+    ItemOsView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        idPeca:
+          type: integer
+          format: int64
+        codigoPeca:
+          type: string
+        descricaoPeca:
+          type: string
+        quantidade:
+          type: integer
+          format: int32
+        custoUnitario:
+          type: number
+    OrdemServicoView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        numeroOs:
+          type: string
+        tipo:
+          type: string
+          enum:
+            - PREVENTIVA
+            - CORRETIVA
+        descricao:
+          type: string
+        defeitoCritico:
+          type: boolean
+        status:
+          type: string
+          enum:
+            - ABERTA
+            - EM_ANDAMENTO
+            - CONCLUIDA
+            - CANCELADA
+        dataAbertura:
+          type: string
+          format: date-time
+        dataConclusao:
+          type: string
+          format: date-time
+        veiculoId:
+          type: string
+          format: uuid
+        planoId:
+          type: integer
+          format: int64
+        idUsuarioResponsavel:
+          type: integer
+          format: int64
+        version:
+          type: integer
+          format: int64
+        itens:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItemOsView"
+    NotificacaoView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        tipo:
+          type: string
+        severidade:
+          type: string
+        titulo:
+          type: string
+        mensagem:
+          type: string
+        lida:
+          type: boolean
+        dataCriacao:
+          type: string
+    CriarMotoristaRequest:
+      type: object
+      properties:
+        idUsuario:
+          type: integer
+          format: int64
+        nome:
+          type: string
+          maxLength: 100
+          minLength: 0
+        cpf:
+          type: string
+          maxLength: 14
+          minLength: 0
+        telefone:
+          type: string
+          maxLength: 20
+          minLength: 0
+        email:
+          type: string
+          format: email
+          maxLength: 150
+          minLength: 0
+        tipoVinculo:
+          type: string
+          enum:
+            - PROPRIO
+            - TERCEIRIZADO
+        empresaTerceirizada:
+          type: string
+          maxLength: 150
+          minLength: 0
+        idRegraJornada:
+          type: integer
+          format: int64
+      required:
+        - cpf
+        - email
+        - idUsuario
+        - nome
+        - telefone
+        - tipoVinculo
+    JornadaRequest:
+      type: object
+      properties:
+        tipoRegistro:
+          type: string
+          enum:
+            - DIRECAO
+            - JORNADA
+            - PAUSA
+        dataInicio:
+          type: string
+          format: date-time
+        dataFim:
+          type: string
+          format: date-time
+        horasDirigidas:
+          type: number
+          minimum: 0
+        viagemId:
+          type: string
+          format: uuid
+      required:
+        - dataInicio
+        - tipoRegistro
+        - viagemId
+    RegistroJornadaView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        tipoRegistro:
+          type: string
+          enum:
+            - DIRECAO
+            - JORNADA
+            - PAUSA
+        dataInicio:
+          type: string
+          format: date-time
+        dataFim:
+          type: string
+          format: date-time
+        horasDirigidas:
+          type: number
+    InaptidaoRequest:
+      type: object
+      properties:
+        motivo:
+          type: string
+          maxLength: 255
+          minLength: 0
+      required:
+        - motivo
+    DocumentoMotoristaView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        tipo:
+          type: string
+          enum:
+            - CNH
+            - EXAME_TOXICOLOGICO
+        numero:
+          type: string
+        categoria:
+          type: string
+          enum:
+            - A
+            - B
+            - C
+            - D
+            - E
+        dataEmissao:
+          type: string
+          format: date
+        dataValidade:
+          type: string
+          format: date
+        situacao:
+          type: string
+          enum:
+            - VALIDO
+            - VENCIDO
+    InicioDescansoRequest:
+      type: object
+      properties:
+        dataInicio:
+          type: string
+          format: date-time
+    EscalaDescansoView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        dataInicioDescanso:
+          type: string
+          format: date-time
+        dataFimDescanso:
+          type: string
+          format: date-time
+        horasDescansoCumpridas:
+          type: number
+        liberado:
+          type: boolean
+    FimDescansoRequest:
+      type: object
+      properties:
+        dataFim:
+          type: string
+          format: date-time
+    LoteRequest:
+      type: object
+      properties:
+        pedidoId:
+          type: string
+          format: uuid
+      required:
+        - pedidoId
+    LoteView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        codigoLote:
+          type: string
+        status:
+          type: string
+          enum:
+            - RECEBIDO
+            - ARMAZENADO
+            - EM_SEPARACAO
+            - EXPEDIDO
+        dataRecebimento:
+          type: string
+          format: date-time
+        pedidoId:
+          type: string
+          format: uuid
+        posicaoAtualId:
+          type: integer
+          format: int64
+    MovimentacaoRequest:
+      type: object
+      properties:
+        tipo:
+          type: string
+          enum:
+            - RECEBIMENTO
+            - TRANSFERENCIA
+            - EXPEDICAO
+        posicaoDestinoId:
+          type: integer
+          format: int64
+        docaId:
+          type: integer
+          format: int64
+        observacao:
+          type: string
+          maxLength: 255
+          minLength: 0
+      required:
+        - docaId
+        - tipo
+    MovimentacaoView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        tipo:
+          type: string
+          enum:
+            - RECEBIMENTO
+            - TRANSFERENCIA
+            - EXPEDICAO
+        dataMovimentacao:
+          type: string
+          format: date-time
+        observacao:
+          type: string
+        loteId:
+          type: integer
+          format: int64
+        posicaoOrigemId:
+          type: integer
+          format: int64
+        posicaoDestinoId:
+          type: integer
+          format: int64
+        docaId:
+          type: integer
+          format: int64
+        usuarioId:
+          type: integer
+          format: int64
+    FaturamentoView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        numero:
+          type: string
+        status:
+          type: string
+          enum:
+            - PENDENTE
+            - EMITIDO
+            - CANCELADO
+        viagemId:
+          type: string
+          format: uuid
+        codigoViagem:
+          type: string
+        idCliente:
+          type: integer
+          format: int64
+        valorFrete:
+          type: number
+        valorMultaSla:
+          type: number
+        valorTotal:
+          type: number
+        dataEmissao:
+          type: string
+          format: date-time
+        itens:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItemFaturamentoView"
+    ItemFaturamentoView:
+      type: object
+      properties:
+        idPedido:
+          type: integer
+          format: int64
+        descricao:
+          type: string
+        valorFrete:
+          type: number
+    CriarClienteRequest:
+      type: object
+      properties:
+        cliente:
+          $ref: "#/components/schemas/ClienteRequest"
+        contatos:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContatoRequest"
+        contrato:
+          $ref: "#/components/schemas/ContratoRequest"
+        tabelaFrete:
+          $ref: "#/components/schemas/TabelaFreteRequest"
+      required:
+        - cliente
+        - contrato
+        - tabelaFrete
+    CalcularFreteRequest:
+      type: object
+      properties:
+        ufOrigem:
+          type: string
+          maxLength: 2
+          minLength: 2
+        ufDestino:
+          type: string
+          maxLength: 2
+          minLength: 2
+        pesoKg:
+          type: number
+          exclusiveMinimum: 0
+        distanciaKm:
+          type: number
+          minimum: 0
+        valorMercadoria:
+          type: number
+          minimum: 0
+        data:
+          type: string
+          format: date
+      required:
+        - distanciaKm
+        - pesoKg
+        - ufDestino
+        - ufOrigem
+    ResultadoFrete:
+      type: object
+      properties:
+        idRegra:
+          type: integer
+          format: int64
+        tipoCalculo:
+          type: string
+          enum:
+            - FIXO
+            - POR_KM
+            - POR_KG
+            - MISTO
+        valorFrete:
+          type: number
+        adValorem:
+          type: number
+        total:
+          type: number
+    CriarContratoRequest:
+      type: object
+      properties:
+        contrato:
+          $ref: "#/components/schemas/ContratoRequest"
+        tabelaFrete:
+          $ref: "#/components/schemas/TabelaFreteRequest"
+      required:
+        - contrato
+    DocaRequest:
+      type: object
+      properties:
+        codigo:
+          type: string
+          maxLength: 20
+          minLength: 0
+        tipo:
+          type: string
+          enum:
+            - RECEBIMENTO
+            - EXPEDICAO
+            - MISTA
+      required:
+        - codigo
+        - tipo
+    TratamentoRequest:
+      type: object
+      properties:
+        justificativa:
+          type: string
+          minLength: 1
+      required:
+        - justificativa
+    SolicitarRedefinicaoRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+      required:
+        - email
+    RedefinirSenhaRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        codigo:
+          type: string
+          minLength: 1
+        novaSenha:
+          type: string
+          maxLength: 72
+          minLength: 8
+      required:
+        - codigo
+        - email
+        - novaSenha
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        senha:
+          type: string
+          minLength: 1
+      required:
+        - email
+        - senha
+    LoginView:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        tokenType:
+          type: string
+        expiresIn:
+          type: integer
+          format: int64
+        perfil:
+          type: string
+        permissoes:
+          type: array
+          items:
+            type: string
+          uniqueItems: true
+    Pageable:
+      type: object
+      properties:
+        page:
+          type: integer
+          format: int32
+          minimum: 0
+        size:
+          type: integer
+          format: int32
+          minimum: 1
+        sort:
+          type: array
+          items:
+            type: string
+    PageMetadata:
+      type: object
+      properties:
+        size:
+          type: integer
+          format: int64
+        number:
+          type: integer
+          format: int64
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int64
+      required:
+        - number
+        - size
+        - totalElements
+        - totalPages
+    PagedModelViagemResumo:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/ViagemResumo"
+        page:
+          $ref: "#/components/schemas/PageMetadata"
+      required:
+        - content
+        - page
+    ViagemResumo:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        codigoViagem:
+          type: string
+        status:
+          type: string
+          enum:
+            - PLANEJADA
+            - EM_ROTA
+            - CONCLUIDA
+            - CANCELADA
+        veiculo:
+          $ref: "#/components/schemas/VeiculoRef"
+        motorista:
+          $ref: "#/components/schemas/MotoristaRef"
+        quantidadePedidos:
+          type: integer
+          format: int32
+        capacidadeUtilizadaPct:
+          type: number
+        distanciaPrevistaKm:
+          type: number
+        dataSaidaPrevista:
+          type: string
+          format: date-time
+        dataInicioReal:
+          type: string
+          format: date-time
+        dataFimReal:
+          type: string
+          format: date-time
+    EspelhoResumo:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        viagemId:
+          type: string
+          format: uuid
+        versao:
+          type: integer
+          format: int64
+        status:
+          type: string
+          enum:
+            - GERADO
+            - RETORNO_PARCIAL
+            - CONCLUIDO
+            - SUBSTITUIDO
+            - CANCELADO
+        dataGeracao:
+          type: string
+          format: date-time
+    CustosDaViagem:
+      type: object
+      properties:
+        viagemId:
+          type: string
+          format: uuid
+        custos:
+          type: array
+          items:
+            $ref: "#/components/schemas/CustoView"
+        totalEstimado:
+          type: number
+        totalRealizado:
+          type: number
+    PagedModelVeiculoResumo:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/VeiculoResumo"
+        page:
+          $ref: "#/components/schemas/PageMetadata"
+      required:
+        - content
+        - page
+    VeiculoResumo:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        placa:
+          type: string
+        marca:
+          type: string
+        modelo:
+          type: string
+        tipo:
+          type: string
+          enum:
+            - CAVALO_TRATOR
+            - CARRETA
+            - TRUCK
+            - VAN
+            - UTILITARIO
+        status:
+          type: string
+          enum:
+            - DISPONIVEL
+            - EM_VIAGEM
+            - BLOQUEADO
+            - MANUTENCAO
+            - INATIVO
+        kmAtual:
+          type: integer
+          format: int32
+    Aptidao:
+      type: object
+      properties:
+        apto:
+          type: boolean
+        motivos:
+          type: array
+          items:
+            type: string
+    PagedModelUsuarioView:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/UsuarioView"
+        page:
+          $ref: "#/components/schemas/PageMetadata"
+      required:
+        - content
+        - page
+    PagedModelPedidoResumo:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/PedidoResumo"
+        page:
+          $ref: "#/components/schemas/PageMetadata"
+      required:
+        - content
+        - page
+    PedidoResumo:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        numeroPedido:
+          type: string
+        tipoCarga:
+          type: string
+          enum:
+            - SECA
+            - REFRIGERADA
+            - PERIGOSA
+        pesoTotalKg:
+          type: number
+        volumeTotalM3:
+          type: number
+        status:
+          type: string
+          enum:
+            - AGUARDANDO_CONSOLIDACAO
+            - CONSOLIDADO
+            - EM_ROTA
+            - ENTREGUE
+            - AVARIADO
+            - DEVOLVIDO
+            - CANCELADO
+        idCliente:
+          type: integer
+          format: int64
+        idCd:
+          type: integer
+          format: int64
+        janelaEntregaInicio:
+          type: string
+          format: date-time
+        janelaEntregaFim:
+          type: string
+          format: date-time
+    SlaView:
+      type: object
+      properties:
+        pedidoId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+            - NO_PRAZO
+            - EM_RISCO
+            - VIOLADO
+            - CONCLUIDO
+        prazoLimite:
+          type: string
+          format: date-time
+        tempoRestantePct:
+          type: number
+        dataEntregaReal:
+          type: string
+          format: date-time
+        entregueNoPrazo:
+          type: boolean
+        dataAtualizacao:
+          type: string
+          format: date-time
+    EventoView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        tipoEvento:
+          type: string
+          enum:
+            - MUDANCA_STATUS
+            - ATUALIZACAO_SLA
+            - OUTRO
+        statusAnterior:
+          type: string
+        statusNovo:
+          type: string
+        descricao:
+          type: string
+        dataEvento:
+          type: string
+          format: date-time
+        viagemId:
+          type: string
+          format: uuid
+        usuarioId:
+          type: integer
+          format: int64
+    PagedModelPecaView:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/PecaView"
+        page:
+          $ref: "#/components/schemas/PageMetadata"
+      required:
+        - content
+        - page
+    PagedModelOrdemServicoView:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrdemServicoView"
+        page:
+          $ref: "#/components/schemas/PageMetadata"
+      required:
+        - content
+        - page
+    PagedModelNotificacaoView:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/NotificacaoView"
+        page:
+          $ref: "#/components/schemas/PageMetadata"
+      required:
+        - content
+        - page
+    Contagem:
+      type: object
+      properties:
+        naoLidas:
+          type: integer
+          format: int64
+    MotoristaResumo:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        nome:
+          type: string
+        tipoVinculo:
+          type: string
+          enum:
+            - PROPRIO
+            - TERCEIRIZADO
+        status:
+          type: string
+          enum:
+            - APTO
+            - INAPTO
+        ativo:
+          type: boolean
+    PagedModelMotoristaResumo:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/MotoristaResumo"
+        page:
+          $ref: "#/components/schemas/PageMetadata"
+      required:
+        - content
+        - page
+    SituacaoJornadaView:
+      type: object
+      properties:
+        horasDirigidas:
+          type: number
+        horasJornada:
+          type: number
+        limiteHorasDirecao:
+          type: number
+        limiteHorasJornada:
+          type: number
+        descansoRestanteHoras:
+          type: number
+        direcaoExcedida:
+          type: boolean
+        jornadaExcedida:
+          type: boolean
+        emDescanso:
+          type: boolean
+    EntregaDaViagem:
+      type: object
+      properties:
+        pedidoId:
+          type: string
+          format: uuid
+        numero:
+          type: string
+        status:
+          type: string
+        pendente:
+          type: boolean
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+    MinhaViagemView:
+      type: object
+      properties:
+        viagemId:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        status:
+          type: string
+        entregas:
+          type: array
+          items:
+            $ref: "#/components/schemas/EntregaDaViagem"
+    ContaView:
+      type: object
+      properties:
+        usuario:
+          $ref: "#/components/schemas/UsuarioView"
+        permissoes:
+          type: array
+          items:
+            type: string
+          uniqueItems: true
+    PagedModelLoteView:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/LoteView"
+        page:
+          $ref: "#/components/schemas/PageMetadata"
+      required:
+        - content
+        - page
+    PagedModelLancamentoView:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/LancamentoView"
+        page:
+          $ref: "#/components/schemas/PageMetadata"
+      required:
+        - content
+        - page
+    PagedModelFaturamentoView:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/FaturamentoView"
+        page:
+          $ref: "#/components/schemas/PageMetadata"
+      required:
+        - content
+        - page
+    EstabelecimentoView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        tipo:
+          type: string
+        nome:
+          type: string
+        cnpj:
+          type: string
+        ativo:
+          type: boolean
+    PagedModelEstabelecimentoView:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/EstabelecimentoView"
+        page:
+          $ref: "#/components/schemas/PageMetadata"
+      required:
+        - content
+        - page
+    Painel:
+      type: object
+      properties:
+        inicio:
+          type: string
+          format: date
+        fim:
+          type: string
+          format: date
+        indicadores:
+          type: object
+          additionalProperties:
+            type: number
+        viagensPorStatus:
+          type: object
+          additionalProperties:
+            type: integer
+            format: int64
+    ClienteResumo:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        razaoSocial:
+          type: string
+        nomeFantasia:
+          type: string
+        cnpj:
+          type: string
+        ativo:
+          type: boolean
+    PagedModelClienteResumo:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClienteResumo"
+        page:
+          $ref: "#/components/schemas/PageMetadata"
+      required:
+        - content
+        - page
+    PagedModelCentroView:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/CentroView"
+        page:
+          $ref: "#/components/schemas/PageMetadata"
+      required:
+        - content
+        - page
+    PagedModelPosicaoView:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/PosicaoView"
+        page:
+          $ref: "#/components/schemas/PageMetadata"
+      required:
+        - content
+        - page
+    JsonNode:
+      type: object
+      properties:
+        floatingPointNumber:
+          type: boolean
+        number:
+          type: boolean
+        valueNode:
+          type: boolean
+        container:
+          type: boolean
+        missingNode:
+          type: boolean
+        nodeType:
+          type: string
+          enum:
+            - ARRAY
+            - BINARY
+            - BOOLEAN
+            - MISSING
+            - "NULL"
+            - NUMBER
+            - OBJECT
+            - POJO
+            - STRING
+        string:
+          type: boolean
+        integralNumber:
+          type: boolean
+        pojo:
+          type: boolean
+        short:
+          type: boolean
+        int:
+          type: boolean
+        long:
+          type: boolean
+        double:
+          type: boolean
+        bigDecimal:
+          type: boolean
+        bigInteger:
+          type: boolean
+        textual:
+          type: boolean
+          deprecated: true
+        boolean:
+          type: boolean
+        binary:
+          type: boolean
+        empty:
+          type: boolean
+        array:
+          type: boolean
+        "null":
+          type: boolean
+        object:
+          type: boolean
+        float:
+          type: boolean
+        embeddedValue:
+          type: boolean
+    LogAuditoriaView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        entidade:
+          type: string
+        idRegistro:
+          type: integer
+          format: int64
+        operacao:
+          type: string
+        valoresAnteriores:
+          $ref: "#/components/schemas/JsonNode"
+        valoresNovos:
+          $ref: "#/components/schemas/JsonNode"
+        ipOrigem:
+          type: string
+        dataRegistro:
+          type: string
+          format: date-time
+        idUsuario:
+          type: integer
+          format: int64
+    PagedModelLogAuditoriaView:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/LogAuditoriaView"
+        page:
+          $ref: "#/components/schemas/PageMetadata"
+      required:
+        - content
+        - page
+  securitySchemes:
+    bearer-jwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
