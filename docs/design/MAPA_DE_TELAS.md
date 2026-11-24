@@ -1,6 +1,6 @@
 # Mapa de telas
 
-Tabela igual à da página 10 do arquivo Figma `xtsdFi9X7hE5jM62bzRoMz`. As rotas são a proposta para o React; a rota inicial de cada perfil está nas pendências.
+Tabela igual à da página 10 do arquivo Figma `xtsdFi9X7hE5jM62bzRoMz`: 103 frames nas páginas 02–09. As rotas são a proposta para o React; a rota inicial de cada perfil está nas pendências.
 
 | Frame | Página | Rota | Perfis | RF | URL |
 |---|---|---|---|---|---|
@@ -86,6 +86,8 @@ Tabela igual à da página 10 do arquivo Figma `xtsdFi9X7hE5jM62bzRoMz`. As rota
 | Custos — Registrar | 07 | `/financeiro/custos` | Financeiro, Diretoria | RF-20 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=85-5174 |
 | Custos — Calcular diesel | 07 | `/financeiro/custos` | Financeiro, Diretoria | RF-20 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=85-5246 |
 | Custos — Informar realizado | 07 | `/financeiro/custos` | Financeiro, Diretoria | RF-20 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=88-3838 |
+| Viagens (Financeiro, somente leitura) | 07 | `/viagens` | Financeiro | RF-11 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz/TransLog-UI?node-id=124-4039 |
+| Viagem — Detalhe (Consulta, Financeiro) | 07 | `/viagens/:id` | Financeiro | RF-11 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz/TransLog-UI?node-id=124-4141 |
 | Login (mobile) | 08 | `/login` | Motorista | RF-01 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=91-1808 |
 | Minha viagem | 08 | `/motorista/viagem` | Motorista | RF-19 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=91-1837 |
 | Entrega — Detalhe | 08 | `/motorista/entrega/:id` | Motorista | RF-19 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=91-1928 |
@@ -108,14 +110,14 @@ Tabela igual à da página 10 do arquivo Figma `xtsdFi9X7hE5jM62bzRoMz`. As rota
 
 ## Pendências abertas
 
-1. O Financeiro não lista viagens. Custos, fiscal e CIOT são por viagem.
-2. Rota inicial por perfil, a confirmar no React: Gestão e Diretoria vão ao Dashboard; Operacional ao Início; Financeiro ao Faturamento; Administração a Usuários; Manutenção a Veículos; Motorista a Minha viagem.
-3. O usuário não é reativado se a API não permitir.
-4. Exemplos fora da API: o volume da viagem (28 m³ é exemplo, não soma de linhas), a jornada e a senha.
-5. Exceções finais: as 4 áreas de gráfico são vetores posicionados à mão, sem Auto Layout, cada uma dentro de um card em Auto Layout. Rótulo mono é 12 px e Código mono é 13 px. Só o SLA fica com 3 vermelhos (card Violado, chip Violado do pedido e a barra “Restam 0 h”). O controle interno do campo mede 44 px; a área tocável do campo no motorista mede 76 px. Na aptidão INAPTO o vermelho fica no chip Inapto e na faixa “Defeito crítico registrado”; a outra faixa crítica é amarela.
+1. Rota inicial por perfil, a confirmar no React: Gestão e Diretoria vão ao Dashboard; Operacional ao Início; Financeiro ao Faturamento; Administração a Usuários; Manutenção a Veículos; Motorista a Minha viagem.
+2. O usuário não é reativado se a API não permitir.
+3. Exemplos fora da API: o volume da viagem (28 m³ é exemplo, não soma de linhas), a jornada e a senha.
+4. Exceções finais: as 4 áreas de gráfico são vetores posicionados à mão, sem Auto Layout, cada uma dentro de um card em Auto Layout. Rótulo mono é 12 px e Código mono é 13 px. Só o SLA fica com 3 vermelhos (card Violado, chip Violado do pedido e a barra “Restam 0 h”). O controle interno do campo mede 44 px; a área tocável do campo no motorista mede 76 px. Na aptidão INAPTO o vermelho fica no chip Inapto e na faixa “Defeito crítico registrado”; a outra faixa crítica é amarela.
 
 Pares abaixo de 4,5:1: tinta sobre cobalto 2,8:1; verde-forte sobre verde-sinal 2,8:1; amarelo-forte sobre amarelo-sinal 3,7:1; vermelho-forte sobre vermelho-sinal 2,2:1; ardósia sobre canvas 4,2:1; branco sobre verde-sinal 1,8:1; branco sobre amarelo-sinal 1,4:1; branco sobre vermelho-sinal 2,7:1. Amarelo-forte sobre amarelo-suave permanece, 4,5:1.
-6. `GET /motorista/minha-viagem` traz `viagemId`, `codigo`, `status` e `entregas[]` com `pedidoId`, `numero`, `status`, `pendente`, `latitude` e `longitude`. Não traz cliente, endereço nem janela. Se o produto precisar desses campos na tela do motorista, é mudança de API a decidir. A entrega visível é “Entrega 1 de 2 · PED-DEMO-1”. O destino fica só em “Abrir no mapa”.
+5. Telefone do destinatário para o motorista: decisão de produto.
+6. Na Minha viagem, o texto visível é Destinatário Demo, Rua Destino Demo, 100, Centro, São Paulo/SP, janela 24/11, 08:00 às 25/11, 18:00. O seed tem 1 entrega; o Figma mostra 2 conforme o roteiro da D6; a segunda entrega não tem endereço inventado.
 
 ## Regra das barras
 
