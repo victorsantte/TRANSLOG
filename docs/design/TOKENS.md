@@ -133,7 +133,7 @@ O chip de estado tem os domínios abaixo. Ícone e texto acompanham a cor. Cadas
 | Checklist fiscal | OK verde / Aviso amarelo / Bloqueante vermelho |
 | Estoque de peça | Normal neutro / Abaixo do mínimo amarelo |
 | Veículo | Disponível / Em viagem / Em manutenção / Bloqueado / Inativo |
-| OS | Aberta / Em andamento / Concluída / Cancelada |
+| Ordem de serviço | Aberta / Em andamento / Concluída / Cancelada |
 | Avaria | Pendente amarelo · relógio / Justificada azul · info / Encerrada verde · check |
 | Faturamento | Pendente / Cancelado |
 | Documento fiscal | conforme o enum AUTORIZADO, ENCERRADO, CANCELADO |
@@ -157,6 +157,13 @@ Não há domínio Entrega. Na tela do motorista o pedido continua no chip Pedido
 | Tabela / Chip de status | atalho visual Em rota, Entregue, Aguardando, Avariado. São 10 usos, à parte do Chip de estado |
 | Tabela / Botão de página | Número, Anterior, Próxima |
 | Tabela / Botão de ação | Ver, Editar, Excluir |
+
+## Exceções finais
+
+- Gráficos vetoriais sem Auto Layout, cada um dentro de um card com Auto Layout.
+- Rótulo mono 12 px e Código mono 13 px, estilos do briefing.
+- SLA com 3 vermelhos: card Violado, chip Violado do pedido e a barra “Restam 0 h”.
+- Controle interno do campo em 44 px, com área tocável de 76 px nas telas do motorista.
 
 ## Contraste medido
 
