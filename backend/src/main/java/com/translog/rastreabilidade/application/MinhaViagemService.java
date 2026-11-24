@@ -10,7 +10,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.translog.comum.domain.NaoEncontradoException;
 import com.translog.rastreabilidade.application.OcorrenciaService.NovoComprovante;
+import com.translog.rastreabilidade.application.RastreabilidadeViews.EnderecoView;
 import com.translog.rastreabilidade.application.RastreabilidadeViews.EntregaDaViagem;
+import com.translog.rastreabilidade.application.RastreabilidadeViews.JanelaEntregaView;
 import com.translog.rastreabilidade.application.RastreabilidadeViews.MinhaViagemView;
 import com.translog.rastreabilidade.application.RastreabilidadeViews.ResultadoOcorrencia;
 import com.translog.rastreabilidade.domain.TipoOcorrencia;
@@ -45,9 +47,15 @@ public class MinhaViagemService {
                 .orElseThrow(() -> new NaoEncontradoException("Nenhuma viagem em andamento para o motorista"));
         var porId = pedidos.porIds(atual.idsPedidosEmOrdem()).stream()
                 .collect(Collectors.toMap(PedidoRastreavel::id, Function.identity()));
-        var entregas = atual.idsPedidosEmOrdem().stream().map(porId::get).map(p -> new EntregaDaViagem(p.publicId(),
-                p.numero(), p.status(), "EM_ROTA".equals(p.status()), p.destino().latitude(),
-                p.destino().longitude())).toList();
+        var entregas = atual.idsPedidosEmOrdem().stream().map(porId::get).map(p -> {
+            var end = p.enderecoEntrega();
+            var endView = new EnderecoView(end.logradouro(), end.numero(), end.complemento(),
+                    end.bairro(), end.cidade(), end.uf(), end.cep());
+            var janView = new JanelaEntregaView(p.janelaEntrega().inicio(), p.janelaEntrega().fim());
+            return new EntregaDaViagem(p.publicId(), p.numero(), p.status(), "EM_ROTA".equals(p.status()),
+                    p.destino().latitude(), p.destino().longitude(),
+                    p.nomeDestinatario(), endView, janView);
+        }).toList();
         return new MinhaViagemView(atual.viagem().publicId(), atual.viagem().codigo(), atual.viagem().status(),
                 entregas);
     }

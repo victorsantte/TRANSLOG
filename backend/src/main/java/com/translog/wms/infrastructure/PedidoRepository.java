@@ -29,4 +29,8 @@ public interface PedidoRepository extends JpaRepository<PedidoTransporte, Long>,
 
     @Query("select p.id from PedidoTransporte p where p.idCliente = :idCliente")
     List<Long> idsDoCliente(@Param("idCliente") Long idCliente);
+
+    /** Carrega pedidos com destino e destinatário em um JOIN FETCH (evita N+1 no minha-viagem). */
+    @Query("select p from PedidoTransporte p join fetch p.destino join fetch p.destinatario where p.id in :ids")
+    List<PedidoTransporte> findAllComDestinoEDestinatarioPorIds(@Param("ids") Collection<Long> ids);
 }

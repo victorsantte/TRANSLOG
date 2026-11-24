@@ -61,9 +61,18 @@ public final class RastreabilidadeViews {
     public record ResultadoRotinaSla(int avaliados, int alertas) {
     }
 
+    /** Endereço de entrega visível ao motorista: apenas logística, sem dados pessoais (LGPD). */
+    public record EnderecoView(String logradouro, String numero, String complemento, String bairro, String cidade,
+            String uf, String cep) {
+    }
+
+    /** Janela de entrega em ISO-8601 (mesmo formato dos outros campos de data da API). */
+    public record JanelaEntregaView(Instant inicio, Instant fim) {
+    }
+
     /** Entrega da viagem em curso, na ordem prevista; {@code pendente} é verdadeiro até haver desfecho. */
     public record EntregaDaViagem(UUID pedidoId, String numero, String status, boolean pendente, double latitude,
-            double longitude) {
+            double longitude, String destinatario, EnderecoView endereco, JanelaEntregaView janelaEntrega) {
     }
 
     public record MinhaViagemView(UUID viagemId, String codigo, String status, List<EntregaDaViagem> entregas) {

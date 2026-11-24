@@ -5,13 +5,25 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import java.time.Instant;
+
 import com.translog.comum.domain.Localizacao;
 
 /** Interface do WMS para a rastreabilidade: o contexto nunca acessa o repositório de pedidos. */
 public interface PedidosParaRastreabilidade {
 
+    /** Endereço de entrega projetado para o motorista (LGPD: sem dados pessoais do destinatário). */
+    record EnderecoEntrega(String logradouro, String numero, String complemento, String bairro, String cidade,
+            String uf, String cep) {
+    }
+
+    /** Janela de entrega do pedido. */
+    record JanelaEntrega(Instant inicio, Instant fim) {
+    }
+
     record PedidoRastreavel(Long id, UUID publicId, String numero, Long idCliente, String status,
-            Localizacao destino) {
+            Localizacao destino, String nomeDestinatario, EnderecoEntrega enderecoEntrega,
+            JanelaEntrega janelaEntrega) {
     }
 
     Optional<PedidoRastreavel> obter(UUID publicId);

@@ -3083,6 +3083,13 @@ paths:
       tags:
         - Motorista
       summary: Viagem atual do motorista com as entregas na ordem prevista
+      description: >
+        Exige OCORRENCIA_REGISTRAR; o motorista só vê a viagem do motorista ligado ao seu usuário.
+        Cada entrega traz pedidoId, numero, status, pendente, latitude, longitude e, para o motorista saber
+        para quem e onde entregar, destinatario (só o nome ou razão social), endereco e janelaEntrega.
+        A resposta NÃO traz tomador, remetente, CPF ou CNPJ, telefone ou e-mail do destinatário, valores de
+        frete ou multa, peso, itens da carga nem dados fiscais. Motivo: minimização de dados (LGPD); o motorista
+        não acessa GET /pedidos/{id}, e o Operacional não recebe aqui nada que não leia nesse endpoint.
       operationId: atual
       responses:
         200:
@@ -3091,6 +3098,33 @@ paths:
             "*/*":
               schema:
                 $ref: "#/components/schemas/MinhaViagemView"
+              example:
+                viagemId: 3f2b8c1e-5a4d-4e7b-9c10-1d2e3f4a5b6c
+                codigo: VG-DEMO-1
+                status: EM_ROTA
+                entregas:
+                  - pedidoId: 9a1b2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c5d
+                    numero: PED-DEMO-1
+                    status: EM_ROTA
+                    pendente: true
+                    latitude: -23.6
+                    longitude: -46.7
+                    destinatario: Destinatário Demo
+                    endereco:
+                      logradouro: Rua Destino Demo
+                      numero: "100"
+                      complemento: "-"
+                      bairro: Centro
+                      cidade: São Paulo
+                      uf: SP
+                      cep: "01001000"
+                    janelaEntrega:
+                      inicio: "2026-11-24T11:00:00Z"
+                      fim: "2026-11-25T21:00:00Z"
+        404:
+          description: Motorista sem viagem em andamento
+        403:
+          description: Sem OCORRENCIA_REGISTRAR ou usuário sem vínculo com motorista
   /api/v1/me:
     get:
       tags:
@@ -6467,6 +6501,11 @@ components:
           type: boolean
     EntregaDaViagem:
       type: object
+      description: >
+        Entrega da viagem em curso na ordem do roteiro. Inclui destinatário (somente nome),
+        endereço e janela de entrega. Por minimização de dados (LGPD), a resposta NÃO traz:
+        CPF/CNPJ, telefone ou e-mail do destinatário; tomador ou remetente; valores de frete,
+        multa, peso, volume nem itens da carga; dados fiscais (CT-e, MDF-e, NF-e).
       properties:
         pedidoId:
           type: string
@@ -6483,6 +6522,53 @@ components:
         longitude:
           type: number
           format: double
+        destinatario:
+          type: string
+          description: Nome ou razão social de quem recebe (sem CPF/CNPJ, telefone ou e-mail)
+          example: Destinatário Demo
+        endereco:
+          $ref: "#/components/schemas/EnderecoEntregaView"
+        janelaEntrega:
+          $ref: "#/components/schemas/JanelaEntregaView"
+    EnderecoEntregaView:
+      type: object
+      description: Endereço de entrega projetado para o motorista
+      properties:
+        logradouro:
+          type: string
+          example: Rua Destino Demo
+        numero:
+          type: string
+          example: "100"
+        complemento:
+          type: string
+          example: "-"
+        bairro:
+          type: string
+          example: Centro
+        cidade:
+          type: string
+          example: São Paulo
+        uf:
+          type: string
+          example: SP
+        cep:
+          type: string
+          example: "01001000"
+    JanelaEntregaView:
+      type: object
+      description: Janela de entrega do pedido (ISO-8601, com "Z")
+      properties:
+        inicio:
+          type: string
+          format: date-time
+          description: Início da janela de entrega; instantes em UTC; o cliente deve exibir em America/Recife
+          example: "2026-11-24T11:00:00Z"
+        fim:
+          type: string
+          format: date-time
+          description: Fim da janela de entrega; instantes em UTC; o cliente deve exibir em America/Recife
+          example: "2026-11-25T21:00:00Z"
     MinhaViagemView:
       type: object
       properties:

@@ -64,7 +64,8 @@ public class PedidosParaRastreabilidadeService implements PedidosParaRastreabili
     @Override
     @Transactional(readOnly = true)
     public List<PedidoRastreavel> porIds(Collection<Long> ids) {
-        return pedidos.findAllById(ids).stream().sorted(Comparator.comparing(PedidoTransporte::getId))
+        return pedidos.findAllComDestinoEDestinatarioPorIds(ids).stream()
+                .sorted(Comparator.comparing(PedidoTransporte::getId))
                 .map(PedidosParaRastreabilidadeService::resumir).toList();
     }
 
@@ -116,7 +117,14 @@ public class PedidosParaRastreabilidadeService implements PedidosParaRastreabili
     }
 
     private static PedidoRastreavel resumir(PedidoTransporte p) {
+        var dest = p.getDestino();
+        var endereco = new PedidosParaRastreabilidade.EnderecoEntrega(
+                dest.getLogradouro(), dest.getNumero(), dest.getComplemento(),
+                dest.getBairro(), dest.getCidade(), dest.getUf(), dest.getCep());
+        var janela = new PedidosParaRastreabilidade.JanelaEntrega(
+                p.getJanelaEntregaInicio(), p.getJanelaEntregaFim());
         return new PedidoRastreavel(p.getId(), p.getPublicId(), p.getNumeroPedido(), p.getIdCliente(),
-                p.getStatus().name(), p.getDestino().localizacao());
+                p.getStatus().name(), p.getDestino().localizacao(),
+                p.getDestinatario().getNome(), endereco, janela);
     }
 }
