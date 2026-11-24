@@ -1,6 +1,6 @@
 # Permissões
 
-Matriz real do sistema. Os perfis e as permissões vêm de `backend/src/main/resources/db/migration/V7__seeds_iam_e_jornada.sql`. Não há outro seed de `perfil_permissao`. A Diretoria recebe, além das linhas próprias, todas as permissões do Financeiro. Todos os perfis recebem `NOTIFICACAO_CONSULTAR`.
+Matriz real do sistema. Os perfis e as permissões vêm de `backend/src/main/resources/db/migration/V7__seeds_iam_e_jornada.sql`. O único ajuste posterior de `perfil_permissao` é `V102__financeiro_viagem_consultar.sql`. A Diretoria recebe, além das linhas próprias, todas as permissões do Financeiro. Todos os perfis recebem `NOTIFICACAO_CONSULTAR`.
 
 A coluna de cada endpoint é a anotação `@PreAuthorize` do controller. Onde não há anotação, a rota exige apenas um JWT válido (`ConfiguracaoSeguranca`: qualquer outra rota é `authenticated`). `POST /api/v1/auth/**`, `/v3/api-docs/**` e `/swagger-ui/**` são públicos.
 
@@ -15,7 +15,7 @@ A coluna de cada endpoint é a anotação `@PreAuthorize` do controller. Onde n�
 | PEDIDO_GERENCIAR | | | | sim | sim | | |
 | ARMAZEM_GERENCIAR | | | | | sim | | |
 | VIAGEM_GERENCIAR | | | | | sim | | |
-| VIAGEM_CONSULTAR | sim | | | sim | sim | | sim |
+| VIAGEM_CONSULTAR | sim | | sim | sim | sim | | sim |
 | FROTA_GERENCIAR | | | | sim | | sim | |
 | MANUTENCAO_GERENCIAR | | | | | | sim | |
 | MOTORISTA_GERENCIAR | | sim | | | sim | | |
@@ -87,8 +87,8 @@ A coluna de cada endpoint é a anotação `@PreAuthorize` do controller. Onde n�
 | POST /api/v1/avarias/{id}/justificar | ARMAZEM_GERENCIAR | Operacional |
 | POST /api/v1/avarias/{id}/encerrar | ARMAZEM_GERENCIAR | Operacional |
 | GET /api/v1/avarias/{id}/evidencia | PEDIDO_GERENCIAR, ARMAZEM_GERENCIAR ou VIAGEM_GERENCIAR | Gestão, Operacional |
-| GET /api/v1/viagens | VIAGEM_GERENCIAR ou VIAGEM_CONSULTAR | Diretoria, Gestão, Operacional, Motorista |
-| GET /api/v1/viagens/{id} | VIAGEM_GERENCIAR ou VIAGEM_CONSULTAR | Diretoria, Gestão, Operacional, Motorista |
+| GET /api/v1/viagens | VIAGEM_GERENCIAR ou VIAGEM_CONSULTAR | Diretoria, Financeiro, Gestão, Operacional, Motorista |
+| GET /api/v1/viagens/{id} | VIAGEM_GERENCIAR ou VIAGEM_CONSULTAR | Diretoria, Financeiro, Gestão, Operacional, Motorista |
 | POST /api/v1/viagens | VIAGEM_GERENCIAR | Operacional |
 | PUT /api/v1/viagens/{id}/roteiro | VIAGEM_GERENCIAR | Operacional |
 | POST /api/v1/viagens/{id}/iniciar | VIAGEM_GERENCIAR | Operacional |
@@ -181,7 +181,8 @@ A coluna de cada endpoint é a anotação `@PreAuthorize` do controller. Onde n�
 - Administração autentica, mas não vê viagens nem pedidos. O perfil só tem `USUARIO_GERENCIAR`, `AUDITORIA_CONSULTAR`, `MOTORISTA_GERENCIAR`, `JORNADA_GERENCIAR` e `NOTIFICACAO_CONSULTAR`. `GET /api/v1/viagens` pede `VIAGEM_GERENCIAR` ou `VIAGEM_CONSULTAR`. `GET /api/v1/pedidos` pede `PEDIDO_GERENCIAR`, `ARMAZEM_GERENCIAR` ou `VIAGEM_GERENCIAR`.
 - Diretoria vê viagens (`VIAGEM_CONSULTAR`) e o pedido dentro do detalhe da viagem, mas `GET /api/v1/pedidos` responde 403. Ela herda o Financeiro e não recebe `PEDIDO_GERENCIAR`, `ARMAZEM_GERENCIAR` nem `VIAGEM_GERENCIAR`.
 - O motorista tem `VIAGEM_CONSULTAR`, e mesmo assim `ViagemService` devolve só as viagens do motorista ligado ao usuário. Sem esse vínculo, a lista vem vazia. Na demonstração, `motorista@translog.local` está em `VG-DEMO-1` e `motorista2@translog.local` não.
-- `GET /api/v1/pedidos` não aceita `VIAGEM_CONSULTAR`. Quem só consulta viagem (Diretoria e Motorista) não lista pedidos, embora leia o pedido no detalhe da viagem.
+- `GET /api/v1/pedidos` não aceita `VIAGEM_CONSULTAR`. Quem só consulta viagem (Diretoria, Financeiro e Motorista) não lista pedidos, embora leia o pedido no detalhe da viagem.
+- O Financeiro tem `VIAGEM_CONSULTAR` (somente leitura, `V102__financeiro_viagem_consultar.sql`) para listar e abrir viagens e operar custos e fiscal, que são por viagem, inclusive em viagens ainda não faturadas. Continua sem `VIAGEM_GERENCIAR`: não monta, inicia, finaliza, cancela nem reordena viagem. `ViagemService` só restringe por motorista o perfil Motorista, então o Financeiro vê todas as viagens.
 - Gestão altera pedido e consulta viagem, mas não monta, inicia nem encerra viagem: falta `VIAGEM_GERENCIAR`, que só o Operacional tem.
 - O relatório financeiro e a rentabilidade do dashboard passam da anotação. `AcessoAosRelatorios` só libera o tipo financeiro e a rentabilidade para quem tem `RELATORIO_FINANCEIRO`. Gestão abre o dashboard e os relatórios operacionais, sem a rentabilidade e sem o relatório financeiro.
 - A ficha de CNH (`GET /api/v1/motoristas/{id}/documentos`) não tem `@PreAuthorize`. O serviço só entrega esses dados a quem tem `MOTORISTA_GERENCIAR` ou ao próprio motorista.
