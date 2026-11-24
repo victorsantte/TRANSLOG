@@ -16,6 +16,8 @@ logging:
     com.translog: DEBUG
 
 translog:
+  seguranca:
+    jwt-expiracao-minutos: 480
   cors:
     origens-permitidas: http://localhost:5173,http://localhost:3000
   bootstrap:
