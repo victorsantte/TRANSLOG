@@ -1,0 +1,62 @@
+.casca {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacamento-8);
+  color: var(--texto-primario);
+}
+
+.rotulo {
+  font-family: var(--familia-mono);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: var(--rotulo-espaco);
+}
+
+.controle,
+.area {
+  width: 100%;
+  min-height: var(--campo-altura);
+  padding: 0 var(--espacamento-16);
+  border: var(--borda-espessura) solid var(--borda-padrao);
+  border-radius: var(--raio-6);
+  background: var(--superficie-card);
+}
+
+.area {
+  min-height: calc(var(--espacamento-48) * 2);
+  padding-top: var(--espacamento-8);
+}
+
+.Padrão .controle,
+.Padrão .area {
+  border-color: var(--borda-padrao);
+}
+
+.Foco .controle,
+.Foco .area {
+  border-color: var(--borda-padrao);
+  outline: var(--foco-anel-espessura) solid var(--foco-anel);
+  outline-offset: 2px;
+}
+
+.Erro .controle,
+.Erro .area {
+  border-color: var(--estado-critico-forte);
+}
+
+.Desabilitado .controle,
+.Desabilitado .area {
+  background: var(--superficie-bloqueada);
+  color: var(--texto-secundario);
+}
+
+.ajuda {
+  color: var(--texto-secundario);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.Erro .ajuda {
+  color: var(--estado-critico-forte);
+}

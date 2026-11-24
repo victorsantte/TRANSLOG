@@ -1,0 +1,58 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--neutro-tinta);
+}
+
+.painel {
+  width: min(420px, calc(100% - var(--espacamento-32)));
+  background: var(--superficie-neutra);
+  border: var(--borda-espessura) solid var(--borda-padrao);
+  box-shadow: var(--sombra-card);
+  color: var(--texto-primario);
+}
+
+.estreito {
+  width: min(calc(var(--espacamento-32) * 10), calc(100% - var(--espacamento-32)));
+}
+
+.alerta {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espacamento-8);
+  color: var(--estado-critico-forte);
+}
+
+.alerta > :last-child {
+  flex: 1;
+}
+
+.cabeca,
+.rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacamento-16);
+  padding: var(--espacamento-16);
+}
+
+.rodape {
+  flex-wrap: nowrap;
+}
+
+.rodape button {
+  white-space: nowrap;
+}
+
+.miolo {
+  padding: 0 var(--espacamento-16) var(--espacamento-16);
+}
+
+.fechar {
+  display: inline-flex;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}

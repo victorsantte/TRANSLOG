@@ -1,0 +1,6 @@
+.icone {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--icone-traco);
+}

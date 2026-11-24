@@ -1,0 +1,18 @@
+.dialogo,
+.toast {
+  border: var(--borda-espessura) solid var(--borda-padrao);
+  background: var(--superficie-card);
+  box-shadow: var(--sombra-card);
+  padding: var(--espacamento-16);
+  color: var(--texto-primario);
+}
+
+.Sucesso {
+  background: var(--estado-sucesso-fundo);
+}
+.Erro {
+  background: var(--estado-critico-fundo);
+}
+.Aviso {
+  background: var(--estado-atencao-fundo);
+}

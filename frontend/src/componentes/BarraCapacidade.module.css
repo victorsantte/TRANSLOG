@@ -1,0 +1,39 @@
+.bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacamento-8);
+  width: 312px;
+}
+
+.rotulo,
+.excesso {
+  font-family: var(--familia-mono);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: var(--rotulo-espaco);
+  color: var(--texto-sobre-sinal);
+}
+
+.trilho {
+  height: var(--espacamento-16);
+  border: var(--borda-espessura) solid var(--borda-padrao);
+  background: var(--superficie-card);
+}
+
+.preenchimento {
+  display: block;
+  height: 100%;
+}
+
+.Verde {
+  background: var(--estado-sucesso-chip);
+}
+
+.Amarelo {
+  background: var(--estado-atencao-chip);
+}
+
+.Vermelho {
+  background: var(--estado-critico-chip);
+}

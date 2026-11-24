@@ -1,0 +1,34 @@
+@import '@fontsource/space-grotesk/400.css';
+@import '@fontsource/space-grotesk/700.css';
+@import '@fontsource/space-mono/400.css';
+@import '@fontsource/space-mono/700.css';
+@import '@fontsource/inter/400.css';
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--superficie-pagina);
+  color: var(--texto-primario);
+  font-family: var(--familia-texto);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+:focus-visible {
+  outline: var(--foco-anel-espessura) solid var(--foco-anel);
+  outline-offset: 2px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}

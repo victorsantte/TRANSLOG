@@ -1,0 +1,25 @@
+.vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espacamento-8);
+  padding: var(--espacamento-24);
+  background: var(--superficie-card);
+  color: var(--texto-primario);
+  border: var(--borda-espessura) solid var(--borda-padrao);
+  border-radius: var(--raio-8);
+  box-shadow: var(--sombra-card);
+}
+
+.vazio h3 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.vazio p {
+  margin: 0;
+  color: var(--texto-secundario);
+  font-size: 14px;
+  line-height: 20px;
+}

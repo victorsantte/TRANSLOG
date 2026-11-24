@@ -1,0 +1,58 @@
+.barra {
+  width: 264px;
+  min-height: 100%;
+  background: var(--superficie-menu);
+  border-right: var(--borda-espessura) solid var(--borda-padrao);
+  color: var(--texto-primario);
+}
+
+.marca {
+  display: flex;
+  gap: var(--espacamento-8);
+  align-items: center;
+  padding: var(--espacamento-16);
+  background: var(--acao-primaria);
+  color: var(--texto-sobre-acao);
+  font-weight: 700;
+}
+
+.grupo h2 {
+  margin: var(--espacamento-16) var(--espacamento-16) var(--espacamento-8);
+  font-family: var(--familia-mono);
+  font-size: 12px;
+  letter-spacing: var(--rotulo-espaco);
+}
+
+.item,
+.ativo {
+  display: flex;
+  align-items: center;
+  gap: var(--espacamento-8);
+  margin: 0 var(--espacamento-8) var(--espacamento-8);
+  padding: var(--espacamento-8);
+  color: inherit;
+  text-decoration: none;
+}
+
+.ativo {
+  background: var(--superficie-card);
+  border: var(--borda-espessura) solid var(--borda-padrao);
+  border-radius: var(--raio-6);
+}
+
+.migalhas {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.superior {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espacamento-16);
+  min-height: var(--campo-altura);
+  padding: var(--espacamento-16);
+  background: var(--superficie-card);
+  border-bottom: var(--borda-espessura) solid var(--borda-padrao);
+  color: var(--texto-primario);
+}

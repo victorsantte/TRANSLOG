@@ -1,0 +1,67 @@
+.botao,
+.icone,
+.link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacamento-8);
+  min-height: var(--campo-altura);
+  padding: 0 var(--espacamento-16);
+  border: var(--borda-espessura) solid var(--borda-padrao);
+  border-radius: var(--raio-6);
+  box-shadow: var(--sombra-botao);
+  font-family: var(--familia-texto);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.botao:focus-visible,
+.icone:focus-visible,
+.link:focus-visible {
+  outline: var(--foco-anel-espessura) solid var(--foco-anel);
+  outline-offset: 2px;
+}
+
+.botao:disabled,
+.icone:disabled {
+  cursor: not-allowed;
+  box-shadow: none;
+  background: var(--superficie-bloqueada);
+  color: var(--texto-secundario);
+}
+
+.grande {
+  min-height: var(--toque-motorista);
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.primario {
+  background: var(--acao-primaria);
+  color: var(--texto-sobre-acao);
+}
+
+.secundario,
+.fantasma {
+  background: var(--superficie-card);
+  color: var(--texto-primario);
+}
+
+.perigo {
+  background: var(--estado-critico-chip);
+  color: var(--texto-sobre-sinal);
+}
+
+.icone {
+  width: var(--campo-altura);
+  padding: 0;
+}
+
+.link {
+  background: transparent;
+  box-shadow: none;
+  color: var(--acao-primaria);
+}

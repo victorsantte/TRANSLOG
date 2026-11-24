@@ -1,0 +1,66 @@
+.base {
+  display: block;
+  width: 100%;
+  margin: 0;
+  box-sizing: border-box;
+  background: var(--superficie-neutra);
+  border-radius: var(--raio-4);
+  animation: pulso 1.2s ease-in-out infinite;
+}
+
+.h1 {
+  height: 40px;
+}
+.h2 {
+  height: 32px;
+}
+.h3 {
+  height: 24px;
+}
+.corpo,
+.linhaTabela {
+  height: 20px;
+}
+.corpoMobile,
+.motorista {
+  height: 24px;
+}
+.rotulo {
+  height: 16px;
+}
+.codigo,
+.botao {
+  height: 20px;
+}
+.kpi {
+  height: 44px;
+}
+
+.card {
+  /* 16 + 16 de espaçamento, 2 + 2 de borda e 24 da linha do H3 */
+  height: 60px;
+  padding: var(--espacamento-16);
+  border: var(--borda-espessura) solid var(--borda-padrao);
+  border-radius: var(--raio-8);
+  box-shadow: var(--sombra-card);
+}
+
+.card::before {
+  content: '';
+  display: block;
+  height: 24px;
+  border-radius: var(--raio-4);
+  background: var(--superficie-neutra);
+}
+
+@keyframes pulso {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .base {
+    animation: none;
+  }
+}

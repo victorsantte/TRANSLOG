@@ -1,0 +1,54 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacamento-8);
+  border: var(--borda-espessura) solid var(--borda-padrao);
+  border-radius: var(--raio-4);
+  padding: var(--espacamento-8);
+  font-family: var(--familia-mono);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: var(--rotulo-espaco);
+  text-transform: uppercase;
+  color: var(--texto-sobre-sinal);
+  background: var(--estado-neutro-chip);
+}
+
+.icone {
+  display: inline-flex;
+  color: var(--icone-traco);
+}
+
+.neutro {
+  background: var(--estado-neutro-chip);
+}
+
+.aco {
+  background: var(--estado-marca-chip);
+}
+
+.info {
+  background: var(--estado-info-chip);
+}
+
+.sucesso {
+  background: var(--estado-sucesso-chip);
+}
+
+.atencao {
+  background: var(--estado-atencao-chip);
+}
+
+.critico {
+  background: var(--estado-critico-chip);
+}
+
+.tinta {
+  background: var(--neutro-tinta);
+  color: var(--texto-sobre-acao);
+}
+
+.tinta .icone {
+  color: var(--texto-sobre-acao);
+}

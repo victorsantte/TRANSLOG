@@ -1,0 +1,192 @@
+.abas {
+  display: flex;
+  gap: var(--espacamento-8);
+}
+
+.aba,
+.abaAtiva {
+  min-height: var(--campo-altura);
+  padding: 0 var(--espacamento-16);
+  border: var(--borda-espessura) solid var(--borda-padrao);
+  background: var(--superficie-card);
+  font-family: var(--familia-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: var(--rotulo-espaco);
+}
+
+.abaAtiva {
+  background: var(--acao-primaria);
+  color: var(--texto-sobre-acao);
+}
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  border: var(--borda-espessura) solid var(--borda-padrao);
+  border-radius: 50%;
+  font-weight: 700;
+}
+
+.P {
+  width: var(--espacamento-24);
+  height: var(--espacamento-24);
+}
+.M {
+  width: var(--espacamento-32);
+  height: var(--espacamento-32);
+}
+.G {
+  width: var(--espacamento-48);
+  height: var(--espacamento-48);
+}
+
+.Concreto,
+.Neutro {
+  background: var(--superficie-neutra);
+}
+.Aço,
+.Marca {
+  background: var(--estado-marca-chip);
+}
+.Cobalto-claro {
+  background: var(--superficie-destaque-2);
+}
+.Concreto-escuro {
+  background: var(--superficie-menu);
+}
+.Crítico,
+.criticoFaixa {
+  background: var(--estado-critico-chip);
+}
+
+.card,
+.kpi {
+  border: var(--borda-espessura) solid var(--borda-padrao);
+  border-radius: var(--raio-8);
+  box-shadow: var(--sombra-card);
+  padding: var(--espacamento-16);
+  background: var(--superficie-card);
+}
+
+.Papel {
+  background: var(--superficie-card);
+}
+.Concreto {
+  background: var(--superficie-neutra);
+}
+.Aço {
+  background: var(--superficie-destaque-1);
+}
+.Cobalto-claro {
+  background: var(--superficie-destaque-2);
+}
+
+.rotulo {
+  font-family: var(--familia-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: var(--rotulo-espaco);
+}
+
+.valor {
+  font-family: var(--familia-mono);
+  font-size: 36px;
+  line-height: 44px;
+}
+
+.positiva {
+  color: var(--estado-sucesso-forte);
+}
+.negativa {
+  color: var(--estado-critico-forte);
+}
+
+.contador,
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--espacamento-24);
+  padding: 0 var(--espacamento-8);
+  border: var(--borda-espessura) solid var(--borda-padrao);
+  border-radius: var(--raio-4);
+  font-family: var(--familia-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.faixa {
+  margin: 0;
+  padding: var(--espacamento-16);
+  border: var(--borda-espessura) solid var(--borda-padrao);
+  color: var(--texto-sobre-sinal);
+}
+
+.Info {
+  background: var(--estado-info-chip);
+}
+.Atenção {
+  background: var(--estado-atencao-chip);
+}
+.Crítico {
+  background: var(--estado-critico-chip);
+}
+
+.linha,
+.item,
+.selecionado {
+  display: flex;
+  gap: var(--espacamento-16);
+  align-items: center;
+  padding: var(--espacamento-8);
+}
+
+.selecionado {
+  background: var(--superficie-selecionada);
+}
+
+.tempo {
+  display: flex;
+  gap: var(--espacamento-16);
+  align-items: flex-start;
+}
+
+.trilho {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacamento-8);
+}
+
+.marco {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--espacamento-24);
+  padding: 0 var(--espacamento-8);
+  border: var(--borda-espessura) solid var(--borda-padrao);
+  border-radius: var(--raio-4);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+}
+
+.marcoConcluido {
+  background: var(--estado-sucesso-chip);
+  color: var(--texto-sobre-sinal);
+}
+
+.marcoAtual {
+  background: var(--acao-primaria);
+  color: var(--texto-sobre-acao);
+}
+
+.marcoPendente {
+  background: var(--superficie-neutra);
+  color: var(--texto-primario);
+}
+
+.conector {
+  width: var(--borda-espessura);
+  min-height: var(--espacamento-24);
+  background: var(--borda-padrao);
+}

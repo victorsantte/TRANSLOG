@@ -1,0 +1,39 @@
+.pagina,
+.ativa {
+  min-width: var(--espacamento-32);
+  min-height: var(--espacamento-32);
+  border: var(--borda-espessura) solid var(--borda-padrao);
+  background: var(--superficie-card);
+}
+
+.ativa {
+  background: var(--acao-primaria);
+  color: var(--texto-sobre-acao);
+}
+
+.pagina:disabled {
+  background: var(--superficie-bloqueada);
+  color: var(--texto-secundario);
+}
+
+.estado {
+  padding: var(--espacamento-24);
+  text-align: center;
+}
+
+.skeleton {
+  display: block;
+  height: var(--espacamento-16);
+  margin-top: var(--espacamento-16);
+  background: var(--superficie-neutra);
+  border: var(--borda-espessura) solid var(--borda-padrao);
+}
+
+.selecionada {
+  background: var(--superficie-selecionada);
+}
+
+.paginacao {
+  display: flex;
+  gap: var(--espacamento-8);
+}
