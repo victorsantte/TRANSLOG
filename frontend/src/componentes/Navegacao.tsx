@@ -29,7 +29,11 @@ export function ItemMenu({
   estado?: 'Padrão' | 'Ativo';
 }) {
   return (
-    <a className={estado === 'Ativo' ? estilos.ativo : estilos.item} href={`#${rotulo}`}>
+    <a
+      className={estado === 'Ativo' ? estilos.ativo : estilos.item}
+      href={`#${rotulo}`}
+      data-acao={`menu.${rotulo}`}
+    >
       <Icone nome={icone} />
       <span>{rotulo}</span>
       {mostrarContador && contador ? <Contador numero={contador} tom="Marca" /> : null}

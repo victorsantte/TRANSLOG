@@ -8,5 +8,6 @@ export default defineConfig({
     setupFiles: './src/testes/setup.ts',
     css: true,
     globals: true,
+    include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
   },
 });

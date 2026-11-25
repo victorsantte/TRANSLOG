@@ -1,0 +1,25 @@
+.canto {
+  position: fixed;
+  right: var(--espacamento-16);
+  bottom: var(--espacamento-16);
+  z-index: 5;
+}
+
+.painel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacamento-8);
+  width: min(420px, calc(100vw - var(--espacamento-32)));
+  max-height: 50vh;
+  overflow: auto;
+  margin-bottom: var(--espacamento-8);
+  padding: var(--espacamento-16);
+  background: var(--superficie-card);
+  border: var(--borda-espessura) solid var(--borda-padrao);
+}
+
+.painel pre,
+.painel p {
+  margin: 0;
+  white-space: pre-wrap;
+}

@@ -1,0 +1,36 @@
+.pagina {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: var(--espacamento-24);
+}
+
+.cartao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacamento-16);
+  width: min(420px, 100%);
+  padding: var(--espacamento-24);
+  background: var(--superficie-card);
+  border: var(--borda-espessura) solid var(--borda-padrao);
+  border-radius: var(--raio-8);
+  box-shadow: var(--sombra-card);
+}
+
+.cartao label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacamento-8);
+}
+
+.cartao input {
+  min-height: var(--campo-altura);
+  padding: 0 var(--espacamento-16);
+  border: var(--borda-espessura) solid var(--borda-padrao);
+  border-radius: var(--raio-6);
+}
+
+.cartao p {
+  margin: 0;
+  color: var(--estado-critico-forte);
+}

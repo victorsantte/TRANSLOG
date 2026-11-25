@@ -1,0 +1,9 @@
+.casca {
+  display: flex;
+  min-height: 100vh;
+}
+
+.miolo {
+  flex: 1;
+  padding: var(--espacamento-24);
+}

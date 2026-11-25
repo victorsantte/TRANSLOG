@@ -79,3 +79,36 @@ if (faltas.length || estruturais !== totalEstruturais) {
   process.exit(1);
 }
 console.log('barra lateral: componente único Navegação / Barra lateral, não é set');
+
+const etapaArg = process.argv.indexOf('--etapa');
+const etapa = etapaArg >= 0 ? process.argv[etapaArg + 1] : '';
+if (etapa === 'F2') {
+  const indice = readFileSync(
+    new URL('../../docs/frontend/FIGMA_INDEX.md', import.meta.url),
+    'utf8',
+  );
+  let codigoTelas = '';
+  function lerTelas(diretorio) {
+    for (const nome of readdirSync(diretorio)) {
+      const caminho = join(diretorio, nome);
+      if (statSync(caminho).isDirectory()) lerTelas(caminho);
+      else if (nome.endsWith('.tsx') || nome.endsWith('.ts'))
+        codigoTelas += readFileSync(caminho, 'utf8');
+    }
+  }
+  lerTelas(new URL('../src', import.meta.url).pathname);
+  const pendencias = [];
+  for (const linha of indice.split('\n')) {
+    if (!linha.startsWith('|') || linha.includes('Etapa do front')) continue;
+    const colunas = linha.split('|').map((item) => item.trim());
+    if (colunas[6] !== 'F2' && !colunas[6]?.startsWith('F2 ')) continue;
+    if (colunas[6]?.includes('n/a')) continue;
+    const node = colunas[5]?.match(/node-id=([0-9]+-[0-9]+)/)?.[1];
+    if (!node || !codigoTelas.includes(node)) pendencias.push(colunas[1] || linha);
+  }
+  if (pendencias.length) {
+    pendencias.forEach((nome) => console.error(`F2 sem implementação nem n/a: ${nome}`));
+    process.exit(1);
+  }
+  console.log('frames F2: implementação ou n/a');
+}

@@ -1,36 +1,99 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { lazy, Suspense, useState } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router';
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import { AuthProvider } from '../auth/AuthProvider';
+import { useAuth } from '../auth/contexto';
+import { Guarda } from '../auth/Guarda';
+import { Casca } from '../casca/Casca';
+import { PainelDiagnostico } from '../diagnostico/Painel';
+import { Construcao } from '../paginas/Construcao';
+import { ErroDaRota, TelaErro } from '../paginas/Erro';
+import { Inicio } from '../paginas/Inicio';
+import { Login } from '../paginas/Login';
+import { SemPermissao } from '../paginas/SemPermissao';
+import { MENU, PERFIS, ROTA_INICIAL, type Perfil } from '../permissoes/menus';
 
 const FundacaoDev = import.meta.env.DEV
   ? lazy(() => import('../paginas/FundacaoDev').then((modulo) => ({ default: modulo.FundacaoDev })))
   : null;
 
 const cliente = new QueryClient();
+const rotas = [...new Set(MENU.map((item) => item.rota))].filter((rota) => rota !== '/inicio');
+
+function perfisDaRota(rota: string): Perfil[] {
+  const item = MENU.find((entrada) => entrada.rota === rota);
+  if (!item) return [];
+  return PERFIS.filter((perfil) => item.acesso[perfil]);
+}
+
+function Raiz() {
+  const { sessao, carregando } = useAuth();
+  if (carregando) return null;
+  if (!sessao) return <Navigate to="/login" replace />;
+  return <Navigate to={ROTA_INICIAL[sessao.perfil]} replace />;
+}
 
 export function App() {
   return (
     <QueryClientProvider client={cliente}>
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<InicioFundacao />} />
-          {FundacaoDev ? (
-            <Route
-              path="/_dev/componentes"
-              element={
-                <Suspense fallback={null}>
-                  <FundacaoDev />
-                </Suspense>
-              }
-            />
-          ) : null}
-        </Routes>
+        <AuthProvider>
+          <Routes>
+            <Route path="/login" element={<Login />} />
+            {FundacaoDev ? (
+              <Route
+                path="/_dev/componentes"
+                element={
+                  <Suspense fallback={null}>
+                    <FundacaoDev />
+                  </Suspense>
+                }
+              />
+            ) : null}
+            <Route element={<Casca />} errorElement={<ErroDaRota />}>
+              <Route path="/" element={<Raiz />} />
+              <Route
+                path="/inicio"
+                element={
+                  <Guarda perfis={['Operacional']}>
+                    <Inicio />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/sem-permissao"
+                element={
+                  <Guarda>
+                    <SemPermissao />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/erro"
+                element={
+                  <Guarda>
+                    <TelaErro />
+                  </Guarda>
+                }
+              />
+              {rotas.map((rota) => (
+                <Route
+                  key={rota}
+                  path={rota}
+                  element={
+                    <Guarda perfis={perfisDaRota(rota)}>
+                      <Construcao
+                        titulo={MENU.find((item) => item.rota === rota)?.rotulo ?? rota}
+                      />
+                    </Guarda>
+                  }
+                />
+              ))}
+            </Route>
+          </Routes>
+          <PainelDiagnostico />
+        </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>
   );
-}
-
-function InicioFundacao() {
-  const [nota] = useState('Fundação pronta. As telas de negócio começam nas próximas etapas.');
-  return <p>{nota}</p>;
 }
