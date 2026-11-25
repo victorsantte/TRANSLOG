@@ -221,6 +221,136 @@ Arquivo: \`inicio.png\`. Título Início e a lista Viagens por status, contada e
   writeFileSync(relatorioF5, textoF5);
   await navegador.close();
   console.log('visual F5: relatório em docs/frontend/visual/F5/RELATORIO.md');
+
+  const pastaF6 = new URL('../.visual/F6/', import.meta.url).pathname;
+  const relatorioF6 = new URL('../../docs/frontend/visual/F6/RELATORIO.md', import.meta.url)
+    .pathname;
+  mkdirSync(pastaF6, { recursive: true });
+  mkdirSync(new URL('../../docs/frontend/visual/F6/', import.meta.url).pathname, {
+    recursive: true,
+  });
+  async function tokenCom(email, senha) {
+    const resposta = await fetch('http://localhost:8080/api/v1/auth/login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email, senha }),
+    });
+    if (!resposta.ok) throw new Error(`login visual ${email} ${resposta.status}`);
+    return (await resposta.json()).accessToken;
+  }
+  const tokenAdmin = await tokenCom('admin@translog.local', 'Admin@12345');
+  const tokenFinanceiro = await tokenCom('financeiro@translog.local', 'Demo@12345');
+  const tokenGestao = await tokenCom('gestao@translog.local', 'Demo@12345');
+  const listaClientes = await fetch(
+    'http://localhost:8080/api/v1/clientes?page=0&size=1&sort=id,desc',
+    {
+      headers: { Authorization: `Bearer ${tokenFinanceiro}` },
+    },
+  );
+  let cliente = (await listaClientes.json()).content?.[0];
+  if (!cliente) {
+    const sufixo = Date.now();
+    const criado = await fetch('http://localhost:8080/api/v1/clientes', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${tokenFinanceiro}`,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({
+        cliente: {
+          razaoSocial: `visual ${sufixo}`,
+          nomeFantasia: `visual ${sufixo}`,
+          cnpj: `VIS${String(sufixo).slice(-9)}01`,
+          email: `visual-${sufixo}@translog.local`,
+          telefone: '8100000000',
+          ativo: true,
+        },
+        contrato: {
+          numeroContrato: `vis-${sufixo}`,
+          dataInicio: '2026-01-01',
+          prazoSlaHoras: 48,
+          percentualAlertaSla: 20,
+          percentualMultaAtraso: 0,
+          status: 'ATIVO',
+        },
+        tabelaFrete: {
+          nome: `visual ${sufixo}`,
+          vigenciaInicio: '2026-01-01',
+          ativa: true,
+          regras: [
+            {
+              tipoCalculo: 'FIXO',
+              ufOrigem: 'PE',
+              ufDestino: 'CE',
+              pesoMinKg: 0,
+              pesoMaxKg: 1000,
+              valorBase: 10,
+              valorPorKm: 0,
+              valorPorKg: 0,
+              percentualAdValorem: 0,
+            },
+          ],
+        },
+      }),
+    });
+    if (!criado.ok) throw new Error(`cliente visual ${criado.status}`);
+    cliente = await criado.json();
+  }
+  const detalhe = await fetch(`http://localhost:8080/api/v1/clientes/${cliente.id}`, {
+    headers: { Authorization: `Bearer ${tokenFinanceiro}` },
+  });
+  const completo = await detalhe.json();
+  const contrato = completo.contratos?.[0];
+  const tabela = contrato?.tabelasFrete?.[0];
+  if (!contrato || !tabela) throw new Error('cliente sem tabela para a captura');
+  const telaF6 = await chromium.launch();
+  const pagina = await telaF6.newPage({ viewport: { width: 1280, height: 800 } });
+  async function abrirCom(token, rota, titulo) {
+    await pagina.goto(`${origem}/login`);
+    await pagina.evaluate((valor) => sessionStorage.setItem('translog.token', valor), token);
+    await pagina.goto(`${origem}${rota}`);
+    await pagina.getByRole('heading', { name: titulo }).waitFor();
+  }
+  await abrirCom(tokenAdmin, '/usuarios', 'Usuários');
+  await pagina.screenshot({ path: `${pastaF6}usuarios.png` });
+  const tituloUsuarios = await pagina.locator('h1').first().textContent();
+  await abrirCom(tokenAdmin, '/auditoria', 'Auditoria');
+  await pagina.screenshot({ path: `${pastaF6}auditoria.png` });
+  const faixaAuditoria = await pagina
+    .getByText('Registros de auditoria não podem ser alterados.')
+    .count();
+  await abrirCom(
+    tokenGestao,
+    `/clientes/${cliente.id}/frete/${contrato.id}/${tabela.id}`,
+    'Tabela de frete',
+  );
+  await pagina.screenshot({ path: `${pastaF6}frete-leitura.png` });
+  const nota = await pagina
+    .getByText('Somente leitura: contratos e frete são alterados pelo Financeiro')
+    .count();
+  const salvar = await pagina.getByRole('button', { name: 'Salvar tabela' }).count();
+  const textoF6 = `# Relatório visual F6
+
+Captura em 1280×800, aberta em http://localhost:5173. Os PNG ficam em \`frontend/.visual/F6/\`.
+
+## usuários
+
+Arquivo: \`usuarios.png\`. Título: ${(tituloUsuarios ?? '').trim()}.
+Frame Usuários (47:1935): lista com nome, e-mail, perfil, estabelecimentos, status e as ações editar e inativar.
+
+## auditoria
+
+Arquivo: \`auditoria.png\`. Faixa de registros imutáveis: ${faixaAuditoria}.
+Frame Auditoria (48:3087): filtros, lista e o painel Antes × Depois.
+
+## tabela de frete somente leitura
+
+Arquivo: \`frete-leitura.png\`. Nota de somente leitura: ${nota}. Botão Salvar tabela: ${salvar}.
+Frame Cliente / Tabela de frete / Somente leitura (51:4500). A Gestão vê a nota e não vê Salvar. O cálculo aparece porque a permissão inclui a Gestão; o frame não o desenha.
+`;
+  writeFileSync(relatorioF6, textoF6);
+  await telaF6.close();
+  console.log('visual F6: relatório em docs/frontend/visual/F6/RELATORIO.md');
 } finally {
   servidor?.kill('SIGTERM');
 }

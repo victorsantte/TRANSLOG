@@ -1,11 +1,18 @@
 export class ErroApi extends Error {
   status: number;
   correlationId: string | null;
+  campos: Record<string, string>;
 
-  constructor(status: number, mensagem: string, correlationId: string | null) {
+  constructor(
+    status: number,
+    mensagem: string,
+    correlationId: string | null,
+    campos: Record<string, string> = {},
+  ) {
     super(mensagem);
     this.status = status;
     this.correlationId = correlationId;
+    this.campos = campos;
   }
 }
 
@@ -13,7 +20,28 @@ type Problema = {
   title?: string;
   detail?: string;
   status?: number;
+  erros?: Record<string, string>;
 };
+
+export function interpretarProblema(
+  texto: string,
+  reserva: string,
+): { mensagem: string; campos: Record<string, string> } {
+  if (!texto) return { mensagem: reserva || 'Erro na API', campos: {} };
+  try {
+    const corpo = JSON.parse(texto) as Problema;
+    const bruto = corpo.erros;
+    const campos =
+      bruto && typeof bruto === 'object' && !Array.isArray(bruto)
+        ? Object.fromEntries(
+            Object.entries(bruto).filter((entrada) => typeof entrada[1] === 'string'),
+          )
+        : {};
+    return { mensagem: corpo.detail || corpo.title || texto, campos };
+  } catch {
+    return { mensagem: texto, campos: {} };
+  }
+}
 
 const corposLidos = new WeakMap<Response, string>();
 
@@ -27,26 +55,18 @@ export function correlationDe(resposta: Response): string | null {
 
 export async function normalizarErro(resposta: Response): Promise<ErroApi> {
   const correlationId = correlationDe(resposta);
+  const reserva = resposta.statusText || 'Erro na API';
   const guardado = corposLidos.get(resposta);
-  let mensagem = resposta.statusText || 'Erro na API';
-  if (guardado) {
-    try {
-      const corpo = JSON.parse(guardado) as Problema;
-      mensagem = corpo.detail || corpo.title || guardado;
-    } catch {
-      mensagem = guardado || mensagem;
-    }
-    return new ErroApi(resposta.status, mensagem, correlationId);
+  if (guardado !== undefined) {
+    const lido = interpretarProblema(guardado, reserva);
+    return new ErroApi(resposta.status, lido.mensagem, correlationId, lido.campos);
   }
+  let texto = '';
   try {
-    const corpo = (await resposta.clone().json()) as Problema;
-    mensagem = corpo.detail || corpo.title || mensagem;
+    texto = await resposta.clone().text();
   } catch {
-    try {
-      mensagem = (await resposta.clone().text()) || mensagem;
-    } catch {
-      mensagem = resposta.statusText || mensagem;
-    }
+    texto = '';
   }
-  return new ErroApi(resposta.status, mensagem, correlationId);
+  const lido = interpretarProblema(texto, reserva);
+  return new ErroApi(resposta.status, lido.mensagem, correlationId, lido.campos);
 }

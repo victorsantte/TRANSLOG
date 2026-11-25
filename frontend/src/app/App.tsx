@@ -6,6 +6,9 @@ import { useAuth } from '../auth/contexto';
 import { Guarda } from '../auth/Guarda';
 import { Casca } from '../casca/Casca';
 import { PainelDiagnostico } from '../diagnostico/Painel';
+import { Auditoria } from '../paginas/Auditoria';
+import { ClienteDetalhe } from '../paginas/Cliente';
+import { Clientes, NovoCliente } from '../paginas/Clientes';
 import { Construcao } from '../paginas/Construcao';
 import { ErroDaRota, TelaErro } from '../paginas/Erro';
 import { ConfirmarSenha, RecuperarSenha } from '../paginas/RecuperarSenha';
@@ -15,6 +18,8 @@ import { Login } from '../paginas/Login';
 import { MinhaConta } from '../paginas/MinhaConta';
 import { Notificacoes } from '../paginas/Notificacoes';
 import { SemPermissao } from '../paginas/SemPermissao';
+import { TabelaFrete } from '../paginas/TabelaFrete';
+import { Usuarios } from '../paginas/Usuarios';
 import { MinhaViagem } from '../paginas/MinhaViagem';
 import { Viagens } from '../paginas/Viagens';
 import { frameDaRota } from '../permissoes/frames';
@@ -30,7 +35,10 @@ const rotas = [...new Set(MENU.map((item) => item.rota))].filter(
     rota !== '/inicio' &&
     rota !== '/viagens' &&
     rota !== '/motorista/viagem' &&
-    rota !== '/dashboard',
+    rota !== '/dashboard' &&
+    rota !== '/usuarios' &&
+    rota !== '/auditoria' &&
+    rota !== '/clientes',
 );
 
 function perfisDaRota(rota: string): Perfil[] {
@@ -118,6 +126,78 @@ export function App() {
                 element={
                   <Guarda>
                     <TelaErro />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/usuarios"
+                element={
+                  <Guarda perfis={['Administração']}>
+                    <Usuarios />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/auditoria"
+                element={
+                  <Guarda perfis={['Administração', 'Diretoria']}>
+                    <Auditoria />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/clientes"
+                element={
+                  <Guarda perfis={['Financeiro', 'Diretoria', 'Gestão']}>
+                    <Clientes />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/clientes/novo"
+                element={
+                  <Guarda perfis={['Financeiro', 'Diretoria', 'Gestão']}>
+                    <NovoCliente />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/clientes/:id"
+                element={
+                  <Guarda perfis={['Financeiro', 'Diretoria', 'Gestão']}>
+                    <ClienteDetalhe aba="dados" />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/clientes/:id/contatos"
+                element={
+                  <Guarda perfis={['Financeiro', 'Diretoria', 'Gestão']}>
+                    <ClienteDetalhe aba="contatos" />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/clientes/:id/contratos"
+                element={
+                  <Guarda perfis={['Financeiro', 'Diretoria', 'Gestão']}>
+                    <ClienteDetalhe aba="contratos" />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/clientes/:id/frete"
+                element={
+                  <Guarda perfis={['Financeiro', 'Diretoria', 'Gestão']}>
+                    <ClienteDetalhe aba="frete" />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/clientes/:id/frete/:idContrato/:idTabela"
+                element={
+                  <Guarda perfis={['Financeiro', 'Diretoria', 'Gestão']}>
+                    <TabelaFrete />
                   </Guarda>
                 }
               />
