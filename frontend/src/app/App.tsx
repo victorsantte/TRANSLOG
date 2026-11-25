@@ -11,6 +11,8 @@ import { ErroDaRota, TelaErro } from '../paginas/Erro';
 import { Inicio } from '../paginas/Inicio';
 import { Login } from '../paginas/Login';
 import { SemPermissao } from '../paginas/SemPermissao';
+import { Viagens } from '../paginas/Viagens';
+import { frameDaRota } from '../permissoes/frames';
 import { MENU, PERFIS, ROTA_INICIAL, type Perfil } from '../permissoes/menus';
 
 const FundacaoDev = import.meta.env.DEV
@@ -18,7 +20,9 @@ const FundacaoDev = import.meta.env.DEV
   : null;
 
 const cliente = new QueryClient();
-const rotas = [...new Set(MENU.map((item) => item.rota))].filter((rota) => rota !== '/inicio');
+const rotas = [...new Set(MENU.map((item) => item.rota))].filter(
+  (rota) => rota !== '/inicio' && rota !== '/viagens',
+);
 
 function perfisDaRota(rota: string): Perfil[] {
   const item = MENU.find((entrada) => entrada.rota === rota);
@@ -31,6 +35,12 @@ function Raiz() {
   if (carregando) return null;
   if (!sessao) return <Navigate to="/login" replace />;
   return <Navigate to={ROTA_INICIAL[sessao.perfil]} replace />;
+}
+
+function PaginaEmConstrucao({ rota }: { rota: string }) {
+  const { sessao } = useAuth();
+  const titulo = sessao ? frameDaRota(rota, sessao.perfil) : rota;
+  return <Construcao titulo={titulo} />;
 }
 
 export function App() {
@@ -76,15 +86,21 @@ export function App() {
                   </Guarda>
                 }
               />
+              <Route
+                path="/viagens"
+                element={
+                  <Guarda>
+                    <Viagens />
+                  </Guarda>
+                }
+              />
               {rotas.map((rota) => (
                 <Route
                   key={rota}
                   path={rota}
                   element={
                     <Guarda perfis={perfisDaRota(rota)}>
-                      <Construcao
-                        titulo={MENU.find((item) => item.rota === rota)?.rotulo ?? rota}
-                      />
+                      <PaginaEmConstrucao rota={rota} />
                     </Guarda>
                   }
                 />

@@ -82,7 +82,7 @@ console.log('barra lateral: componente único Navegação / Barra lateral, não 
 
 const etapaArg = process.argv.indexOf('--etapa');
 const etapa = etapaArg >= 0 ? process.argv[etapaArg + 1] : '';
-if (etapa === 'F2') {
+if (etapa === 'F2' || etapa === 'F3') {
   const indice = readFileSync(
     new URL('../../docs/frontend/FIGMA_INDEX.md', import.meta.url),
     'utf8',
@@ -101,14 +101,14 @@ if (etapa === 'F2') {
   for (const linha of indice.split('\n')) {
     if (!linha.startsWith('|') || linha.includes('Etapa do front')) continue;
     const colunas = linha.split('|').map((item) => item.trim());
-    if (colunas[6] !== 'F2' && !colunas[6]?.startsWith('F2 ')) continue;
+    if (colunas[6] !== etapa && !colunas[6]?.startsWith(`${etapa} `)) continue;
     if (colunas[6]?.includes('n/a')) continue;
     const node = colunas[5]?.match(/node-id=([0-9]+-[0-9]+)/)?.[1];
     if (!node || !codigoTelas.includes(node)) pendencias.push(colunas[1] || linha);
   }
   if (pendencias.length) {
-    pendencias.forEach((nome) => console.error(`F2 sem implementação nem n/a: ${nome}`));
+    pendencias.forEach((nome) => console.error(`${etapa} sem implementação nem n/a: ${nome}`));
     process.exit(1);
   }
-  console.log('frames F2: implementação ou n/a');
+  console.log(`frames ${etapa}: implementação ou n/a`);
 }

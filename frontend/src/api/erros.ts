@@ -26,7 +26,11 @@ export async function normalizarErro(resposta: Response): Promise<ErroApi> {
     const corpo = (await resposta.clone().json()) as Problema;
     mensagem = corpo.detail || corpo.title || mensagem;
   } catch {
-    mensagem = (await resposta.clone().text()) || mensagem;
+    try {
+      mensagem = (await resposta.clone().text()) || mensagem;
+    } catch {
+      mensagem = resposta.statusText || mensagem;
+    }
   }
   return new ErroApi(resposta.status, mensagem, correlationId);
 }

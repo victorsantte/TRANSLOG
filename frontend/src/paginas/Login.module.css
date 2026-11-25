@@ -1,6 +1,43 @@
 .pagina {
   display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(320px, 1fr);
   min-height: 100vh;
+  background: var(--superficie-pagina);
+}
+
+.painel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--espacamento-24);
+  padding: var(--espacamento-48);
+  background: var(--acao-primaria);
+  color: var(--texto-sobre-acao);
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: var(--espacamento-8);
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.painel h1 {
+  margin: 0 0 var(--espacamento-16);
+  font-size: 32px;
+  line-height: 40px;
+  text-transform: uppercase;
+}
+
+.painel p {
+  margin: 0;
+}
+
+.lado {
+  display: grid;
   place-items: center;
   padding: var(--espacamento-24);
 }
@@ -8,19 +45,40 @@
 .cartao {
   display: flex;
   flex-direction: column;
-  gap: var(--espacamento-16);
-  width: min(420px, 100%);
-  padding: var(--espacamento-24);
+  gap: var(--espacamento-24);
+  width: min(440px, 100%);
+  padding: var(--espacamento-32);
   background: var(--superficie-card);
   border: var(--borda-espessura) solid var(--borda-padrao);
   border-radius: var(--raio-8);
   box-shadow: var(--sombra-card);
 }
 
+.cartao h2 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 32px;
+}
+
+.cartao header p {
+  margin: var(--espacamento-8) 0 0;
+  color: var(--texto-secundario);
+}
+
+.falha {
+  margin: 0;
+  color: var(--estado-critico-forte);
+}
+
 .cartao label {
   display: flex;
   flex-direction: column;
   gap: var(--espacamento-8);
+  font-family: var(--familia-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: var(--rotulo-espaco);
+  text-transform: uppercase;
 }
 
 .cartao input {
@@ -28,9 +86,15 @@
   padding: 0 var(--espacamento-16);
   border: var(--borda-espessura) solid var(--borda-padrao);
   border-radius: var(--raio-6);
+  font-family: var(--familia-texto);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
-.cartao p {
-  margin: 0;
-  color: var(--estado-critico-forte);
+@media (max-width: 800px) {
+  .pagina {
+    grid-template-columns: 1fr;
+  }
 }

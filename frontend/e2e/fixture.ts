@@ -9,7 +9,11 @@ export const test = base.extend({
         .map((nota) => Number(nota.description)),
     );
     page.on('console', (msg) => {
-      if (msg.type() === 'error') problemas.push(`console: ${msg.text()}`);
+      if (msg.type() !== 'error') return;
+      const texto = msg.text();
+      const statusNaMensagem = texto.match(/\b(401|403|404)\b/);
+      if (statusNaMensagem && esperados.has(Number(statusNaMensagem[1]))) return;
+      problemas.push(`console: ${texto}`);
     });
     page.on('pageerror', (erro) => problemas.push(`pageerror: ${erro.message}`));
     page.on('requestfailed', (pedido) => {

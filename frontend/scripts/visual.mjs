@@ -3,9 +3,13 @@ import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
 
 const pastaPng = new URL('../.visual/F2/', import.meta.url).pathname;
+const pastaF3 = new URL('../.visual/F3/', import.meta.url).pathname;
 const relatorio = new URL('../../docs/frontend/visual/F2/RELATORIO.md', import.meta.url).pathname;
+const relatorioF3 = new URL('../../docs/frontend/visual/F3/RELATORIO.md', import.meta.url).pathname;
 mkdirSync(pastaPng, { recursive: true });
+mkdirSync(pastaF3, { recursive: true });
 mkdirSync(new URL('../../docs/frontend/visual/F2/', import.meta.url).pathname, { recursive: true });
+mkdirSync(new URL('../../docs/frontend/visual/F3/', import.meta.url).pathname, { recursive: true });
 
 const origem = 'http://localhost:5173';
 let servidor = null;
@@ -25,7 +29,7 @@ async function esperar() {
 try {
   await fetch(`${origem}/login`);
 } catch {
-  servidor = spawn('npm', ['run', 'dev', '--', '--host', '127.0.0.1', '--port', '5173'], {
+  servidor = spawn('npm', ['run', 'dev', '--', '--host', 'localhost', '--port', '5173'], {
     stdio: 'ignore',
   });
 }
@@ -58,6 +62,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   await page.goto(`${origem}/login`);
   await page.screenshot({ path: `${pastaPng}login.png` });
+  await page.screenshot({ path: `${pastaF3}login.png` });
   const login = await page.evaluate(caixa, 'form');
   const campo = await page.evaluate(caixa, 'input');
   const entrar = await page.evaluate(caixa, 'button');
@@ -75,6 +80,15 @@ try {
   await page.screenshot({ path: `${pastaPng}erro.png` });
   const erro = await page.evaluate(caixa, 'h1');
   const tentar = await page.evaluate(caixa, 'button[data-acao="erro.tentar"]');
+  await page.goto(`${origem}/inicio`);
+  await page.getByRole('heading', { name: 'Início (Operacional)' }).waitFor();
+  await page.screenshot({ path: `${pastaF3}shell.png` });
+  const barra = await page.evaluate(caixa, 'aside');
+  const topo = await page.evaluate(caixa, 'header');
+  await page.goto(`${origem}/viagens`);
+  await page.getByRole('heading', { name: 'Viagens' }).waitFor();
+  await page.screenshot({ path: `${pastaF3}viagens.png` });
+  const lista = await page.evaluate(caixa, 'table');
   await browser.close();
   const texto = `# Relatório visual F2
 
@@ -90,7 +104,7 @@ Tokens: superficie/card, borda/padrao (2 px), raio/8, sombra dura card 4/4, camp
 
 Arquivo: \`sem-permissao.png\`. Textos fixos: Sem permissão, Você não pode abrir esta tela., Voltar.
 Medidas lidas na captura: título ${sem?.largura ?? '—'}×${sem?.altura ?? '—'} px, link ${voltar?.largura ?? '—'}×${voltar?.altura ?? '—'} px.
-Tokens: texto/primario, espacamento/24 no miolo da casca.
+Tokens: texto/primario, espacamento/32 no miolo da casca.
 
 ## erro
 
@@ -99,7 +113,28 @@ Medidas lidas na captura: título ${erro?.largura ?? '—'}×${erro?.altura ?? '
 Tokens: texto/primario, borda/padrao, superficie/pagina.
 `;
   writeFileSync(relatorio, texto);
+  const textoF3 = `# Relatório visual F3
+
+Captura em 1280×800, aberta em http://localhost:5173. Os PNG ficam em \`frontend/.visual/F3/\`.
+
+## login
+
+Arquivo: \`login.png\`. Textos: TRANSLOG, Entrar, E-mail, Senha, Esqueci minha senha.
+Medidas do cartão: ${login?.largura ?? '—'}×${login?.altura ?? '—'} px.
+
+## shell
+
+Arquivo: \`shell.png\`. Perfil Operacional em /inicio.
+Barra lateral ${barra?.largura ?? '—'} px (esperado 264). Barra superior ${topo?.altura ?? '—'} px (esperado 72).
+
+## viagens
+
+Arquivo: \`viagens.png\`. Lista em consulta.
+Tabela ${lista?.largura ?? '—'}×${lista?.altura ?? '—'} px.
+`;
+  writeFileSync(relatorioF3, textoF3);
   console.log('visual F2: relatório em docs/frontend/visual/F2/RELATORIO.md');
+  console.log('visual F3: relatório em docs/frontend/visual/F3/RELATORIO.md');
 } finally {
   servidor?.kill('SIGTERM');
 }

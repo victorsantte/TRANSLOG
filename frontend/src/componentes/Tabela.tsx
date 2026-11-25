@@ -21,10 +21,12 @@ export function BotaoPagina({
   tipo,
   estado = 'Padrão',
   numero,
+  onClick,
 }: {
   tipo: 'Número' | 'Anterior' | 'Próxima';
   estado?: 'Padrão' | 'Ativa' | 'Desabilitada';
   numero?: string;
+  onClick?: () => void;
 }) {
   const rotulo = tipo === 'Número' ? (numero ?? '') : tipo;
   return (
@@ -34,6 +36,7 @@ export function BotaoPagina({
       className={estado === 'Ativa' ? estilos.ativa : estilos.pagina}
       disabled={estado === 'Desabilitada'}
       aria-current={estado === 'Ativa' ? 'page' : undefined}
+      onClick={onClick}
     >
       {rotulo}
     </button>
@@ -85,12 +88,28 @@ export function LinhaTabela({
   );
 }
 
-export function Paginacao({ pagina, total }: { pagina: number; total: number }) {
+export function Paginacao({
+  pagina,
+  total,
+  onIr,
+}: {
+  pagina: number;
+  total: number;
+  onIr?: (pagina: number) => void;
+}) {
   return (
     <nav aria-label="Paginação" className={estilos.paginacao}>
-      <BotaoPagina tipo="Anterior" estado={pagina <= 1 ? 'Desabilitada' : 'Padrão'} />
+      <BotaoPagina
+        tipo="Anterior"
+        estado={pagina <= 1 ? 'Desabilitada' : 'Padrão'}
+        onClick={onIr ? () => onIr(pagina - 1) : undefined}
+      />
       <BotaoPagina tipo="Número" numero={String(pagina)} estado="Ativa" />
-      <BotaoPagina tipo="Próxima" estado={pagina >= total ? 'Desabilitada' : 'Padrão'} />
+      <BotaoPagina
+        tipo="Próxima"
+        estado={pagina >= total ? 'Desabilitada' : 'Padrão'}
+        onClick={onIr ? () => onIr(pagina + 1) : undefined}
+      />
     </nav>
   );
 }

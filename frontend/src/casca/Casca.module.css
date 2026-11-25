@@ -3,7 +3,54 @@
   min-height: 100vh;
 }
 
+.coluna {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
 .miolo {
   flex: 1;
-  padding: var(--espacamento-24);
+  padding: var(--espacamento-32);
+}
+
+.sino {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacamento-8);
+}
+
+.conta {
+  position: relative;
+}
+
+.conta > button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + var(--espacamento-8));
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 160px;
+  background: var(--superficie-card);
+  border: var(--borda-espessura) solid var(--borda-padrao);
+  box-shadow: var(--sombra-card);
+}
+
+.menu button {
+  min-height: var(--campo-altura);
+  padding: 0 var(--espacamento-16);
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.menu button:disabled {
+  color: var(--texto-secundario);
 }

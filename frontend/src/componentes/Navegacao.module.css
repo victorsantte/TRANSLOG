@@ -50,8 +50,8 @@
   align-items: center;
   justify-content: flex-end;
   gap: var(--espacamento-16);
-  min-height: var(--campo-altura);
-  padding: var(--espacamento-16);
+  height: 72px;
+  padding: 0 var(--espacamento-16);
   background: var(--superficie-card);
   border-bottom: var(--borda-espessura) solid var(--borda-padrao);
   color: var(--texto-primario);
