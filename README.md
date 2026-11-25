@@ -11,6 +11,8 @@ Plataforma de gestão de transportes e logística (TCC). Versão base funcional 
 - JDK 25
 - Docker, para o `docker compose` e para os testes (Testcontainers)
 
+O backend em dev aceita CORS apenas de http://localhost:5173 e http://localhost:3000. Não use 127.0.0.1 para acessar o front em dev — a origem é tratada como diferente de localhost pelo navegador e o GET /me falha com erro de rede (não 401/403), causando sidebar vazia sem aviso claro até a correção do diagnóstico.
+
 ## Subir a infraestrutura
 
 ```bash
