@@ -12,6 +12,7 @@ const MENSAGEM_CREDENCIAL = 'E-mail ou senha incorretos';
 
 // @figma https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=35-1523
 // @figma https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=35-1581
+// @figma https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=91-1808
 export function Login() {
   const { sessao, entrar } = useAuth();
   const [email, setEmail] = useState('');

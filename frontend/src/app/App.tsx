@@ -11,6 +11,7 @@ import { ErroDaRota, TelaErro } from '../paginas/Erro';
 import { Inicio } from '../paginas/Inicio';
 import { Login } from '../paginas/Login';
 import { SemPermissao } from '../paginas/SemPermissao';
+import { MinhaViagem } from '../paginas/MinhaViagem';
 import { Viagens } from '../paginas/Viagens';
 import { frameDaRota } from '../permissoes/frames';
 import { MENU, PERFIS, ROTA_INICIAL, type Perfil } from '../permissoes/menus';
@@ -21,7 +22,7 @@ const FundacaoDev = import.meta.env.DEV
 
 const cliente = new QueryClient();
 const rotas = [...new Set(MENU.map((item) => item.rota))].filter(
-  (rota) => rota !== '/inicio' && rota !== '/viagens',
+  (rota) => rota !== '/inicio' && rota !== '/viagens' && rota !== '/motorista/viagem',
 );
 
 function perfisDaRota(rota: string): Perfil[] {
@@ -91,6 +92,14 @@ export function App() {
                 element={
                   <Guarda>
                     <Viagens />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/motorista/viagem"
+                element={
+                  <Guarda perfis={['Motorista']}>
+                    <MinhaViagem />
                   </Guarda>
                 }
               />

@@ -4,12 +4,16 @@ import { chromium } from 'playwright';
 
 const pastaPng = new URL('../.visual/F2/', import.meta.url).pathname;
 const pastaF3 = new URL('../.visual/F3/', import.meta.url).pathname;
+const pastaF4 = new URL('../.visual/F4/', import.meta.url).pathname;
 const relatorio = new URL('../../docs/frontend/visual/F2/RELATORIO.md', import.meta.url).pathname;
 const relatorioF3 = new URL('../../docs/frontend/visual/F3/RELATORIO.md', import.meta.url).pathname;
+const relatorioF4 = new URL('../../docs/frontend/visual/F4/RELATORIO.md', import.meta.url).pathname;
 mkdirSync(pastaPng, { recursive: true });
 mkdirSync(pastaF3, { recursive: true });
+mkdirSync(pastaF4, { recursive: true });
 mkdirSync(new URL('../../docs/frontend/visual/F2/', import.meta.url).pathname, { recursive: true });
 mkdirSync(new URL('../../docs/frontend/visual/F3/', import.meta.url).pathname, { recursive: true });
+mkdirSync(new URL('../../docs/frontend/visual/F4/', import.meta.url).pathname, { recursive: true });
 
 const origem = 'http://localhost:5173';
 let servidor = null;
@@ -89,7 +93,6 @@ try {
   await page.getByRole('heading', { name: 'Viagens' }).waitFor();
   await page.screenshot({ path: `${pastaF3}viagens.png` });
   const lista = await page.evaluate(caixa, 'table');
-  await browser.close();
   const texto = `# Relatório visual F2
 
 Captura por variante, com o viewport em 1280×800. Os PNG ficam em \`frontend/.visual/F2/\` e o git ignora essa pasta.
@@ -135,6 +138,46 @@ Tabela ${lista?.largura ?? '—'}×${lista?.altura ?? '—'} px.
   writeFileSync(relatorioF3, textoF3);
   console.log('visual F2: relatório em docs/frontend/visual/F2/RELATORIO.md');
   console.log('visual F3: relatório em docs/frontend/visual/F3/RELATORIO.md');
+  async function tokenDe(email) {
+    const resposta = await fetch('http://127.0.0.1:8080/api/v1/auth/login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email, senha: 'Demo@12345' }),
+    });
+    if (!resposta.ok) throw new Error(`login visual ${email} ${resposta.status}`);
+    return (await resposta.json()).accessToken;
+  }
+  const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const tokenMotorista = await tokenDe('motorista@translog.local');
+  await mobile.goto(`${origem}/login`);
+  await mobile.evaluate((token) => sessionStorage.setItem('translog.token', token), tokenMotorista);
+  await mobile.goto(`${origem}/motorista/viagem`);
+  await mobile.getByRole('heading', { name: 'Minha viagem' }).waitFor();
+  await mobile.screenshot({ path: `${pastaF4}minha-viagem.png` });
+  const tituloViagem = await mobile.locator('h1').first().textContent();
+  const tokenVazio = await tokenDe('motorista2@translog.local');
+  await mobile.evaluate((token) => sessionStorage.setItem('translog.token', token), tokenVazio);
+  await mobile.goto(`${origem}/motorista/viagem`);
+  await mobile.getByRole('heading', { name: 'Nenhuma viagem' }).waitFor();
+  await mobile.screenshot({ path: `${pastaF4}sem-viagem.png` });
+  const textoF4 = `# Relatório visual F4
+
+Captura em 390×844, aberta em http://localhost:5173. Os PNG ficam em \`frontend/.visual/F4/\`.
+
+## minha viagem
+
+Arquivo: \`minha-viagem.png\`. Título: ${(tituloViagem ?? '').trim()}.
+Frame Minha viagem (91:1837): código da viagem, chip de status e as ações Confirmar entrega e Registrar problema. Iniciar viagem permanece visível e desabilitado.
+
+## sem viagem
+
+Arquivo: \`sem-viagem.png\`. Título: Nenhuma viagem.
+Frame Minha viagem — Sem viagem (98:2152).
+`;
+  writeFileSync(relatorioF4, textoF4);
+  await mobile.close();
+  await browser.close();
+  console.log('visual F4: relatório em docs/frontend/visual/F4/RELATORIO.md');
 } finally {
   servidor?.kill('SIGTERM');
 }

@@ -57,9 +57,13 @@ test(
   },
 );
 
-test('motorista sem viagem vê lista vazia', async ({ page }) => {
-  await entrar(page, 'motorista2@translog.local', 'Demo@12345');
-  await page.goto('/viagens');
-  await expect(page.getByRole('heading', { name: 'Nenhuma viagem' })).toBeVisible();
-  await expect(page.getByRole('alert')).toHaveCount(0);
-});
+test(
+  'motorista sem viagem vê lista vazia',
+  { annotation: { type: 'http', description: '404' } },
+  async ({ page }) => {
+    await entrar(page, 'motorista2@translog.local', 'Demo@12345');
+    await page.goto('/viagens');
+    await expect(page.getByRole('heading', { name: 'Nenhuma viagem' })).toBeVisible();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+  },
+);

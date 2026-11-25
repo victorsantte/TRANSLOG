@@ -10,6 +10,7 @@ import { Avatar, Contador } from '../componentes/Pecas';
 import { Icone } from '../componentes/icones';
 import { registrarNavegacao } from '../diagnostico/eventos';
 import { itensDoPerfil } from '../permissoes/menus';
+import { AvisoSessao } from '../sessao/AvisoSessao';
 import estilos from './Casca.module.css';
 
 function iniciaisDe(nome: string): string {
@@ -39,7 +40,11 @@ export function Casca() {
   }, [local.pathname, local.search]);
 
   return (
-    <div className={estilos.casca}>
+    <div
+      className={
+        sessao?.perfil === 'Motorista' ? `${estilos.casca} ${estilos.motorista}` : estilos.casca
+      }
+    >
       {sessao ? (
         <BarraLateral>
           {grupos.map((grupo) => (
@@ -97,6 +102,7 @@ export function Casca() {
             </div>
           </header>
         ) : null}
+        {sessao ? <AvisoSessao token={sessao.token} onRelogar={sair} /> : null}
         <div className={estilos.miolo}>
           <Outlet />
         </div>

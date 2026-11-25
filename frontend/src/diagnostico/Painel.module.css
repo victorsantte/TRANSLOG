@@ -23,3 +23,13 @@
   margin: 0;
   white-space: pre-wrap;
 }
+
+@media (max-width: 768px) {
+  .canto {
+    left: var(--espacamento-16);
+  }
+
+  .painel {
+    width: 100%;
+  }
+}

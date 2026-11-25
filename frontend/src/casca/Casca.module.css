@@ -3,6 +3,12 @@
   min-height: 100vh;
 }
 
+@media (max-width: 768px) {
+  .motorista aside {
+    display: none;
+  }
+}
+
 .coluna {
   display: flex;
   flex: 1;

@@ -82,7 +82,7 @@ console.log('barra lateral: componente único Navegação / Barra lateral, não 
 
 const etapaArg = process.argv.indexOf('--etapa');
 const etapa = etapaArg >= 0 ? process.argv[etapaArg + 1] : '';
-if (etapa === 'F2' || etapa === 'F3') {
+if (etapa === 'F2' || etapa === 'F3' || etapa === 'F4') {
   const indice = readFileSync(
     new URL('../../docs/frontend/FIGMA_INDEX.md', import.meta.url),
     'utf8',

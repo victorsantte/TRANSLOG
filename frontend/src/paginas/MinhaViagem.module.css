@@ -1,0 +1,52 @@
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacamento-16);
+}
+
+.pagina h1,
+.pagina h2,
+.pagina p {
+  margin: 0;
+}
+
+.pagina button {
+  min-height: 56px;
+  padding: var(--espacamento-8) var(--espacamento-16);
+  border: var(--borda-espessura) solid var(--borda-padrao);
+  border-radius: var(--raio-6);
+  background: var(--acao-primaria);
+  color: var(--texto-sobre-acao);
+  font-size: 18px;
+}
+
+.pagina button:disabled {
+  background: var(--superficie-bloqueada);
+  color: var(--texto-secundario);
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacamento-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacamento-8);
+  padding: var(--espacamento-16);
+  background: var(--superficie-card);
+  border: var(--borda-espessura) solid var(--borda-padrao);
+  border-radius: var(--raio-8);
+}
+
+@media (max-width: 768px) {
+  .pagina {
+    font-size: 16px;
+    line-height: 24px;
+  }
+}

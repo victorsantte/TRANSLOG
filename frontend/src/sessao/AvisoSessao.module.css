@@ -1,0 +1,18 @@
+.aviso {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacamento-8);
+  align-items: center;
+  margin: 0;
+  padding: var(--espacamento-16);
+  background: var(--estado-atencao-fundo);
+  border-bottom: var(--borda-espessura) solid var(--borda-padrao);
+  color: var(--texto-primario);
+}
+
+.aviso button {
+  min-height: var(--campo-altura);
+  padding: 0 var(--espacamento-16);
+  border: var(--borda-espessura) solid var(--borda-padrao);
+  background: var(--superficie-card);
+}
