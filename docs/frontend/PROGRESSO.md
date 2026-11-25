@@ -7,6 +7,7 @@
 | F2 | núcleo | Sessão por `GET /me`, token em sessionStorage (some ao fechar a aba; XSS na aba ainda lê), menu dos 7 perfis, diagnóstico só em dev. |
 | F3 | esqueleto | Login real com faixa crítica, shell de 264×72, lista de viagens em consulta e percurso dos 7 perfis. |
 | F4 | motorista | Minha viagem pelo JWT, ações da API, sessão de 8 h sem refresh e diagnóstico no mobile. |
+| F5 | acesso | Recuperação de senha, dashboards, início do operacional, notificações e minha conta. |
 
 `npm run verificar` cobre lint, formatação, typecheck, testes e build.
 

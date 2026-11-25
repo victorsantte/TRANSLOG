@@ -6,14 +6,14 @@ Cópia das 103 linhas de dados de `docs/design/MAPA_DE_TELAS.md` (páginas 02–
 |---|---|---|---|---|---|
 | Login | 02 | `/login` | Todos | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=35-1523 | F2 |
 | Login (erro) | 02 | `/login` | Todos | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=35-1581 | F2 |
-| Recuperar senha (pedir código) | 02 | `/recuperar-senha` | Todos | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=35-1640 | a definir |
-| Recuperar senha (código e nova senha) | 02 | `/recuperar-senha/confirmar` | Todos | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=35-1679 | a definir |
-| Dashboard (Gestão) | 02 | `/dashboard` | Gestão | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=36-1628 | a definir |
+| Recuperar senha (pedir código) | 02 | `/recuperar-senha` | Todos | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=35-1640 | F5 |
+| Recuperar senha (código e nova senha) | 02 | `/recuperar-senha/confirmar` | Todos | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=35-1679 | F5 |
+| Dashboard (Gestão) | 02 | `/dashboard` | Gestão | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=36-1628 | F5 |
 | Início (Operacional) | 02 | `/inicio` | Operacional | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=36-3031 | F5 |
-| Notificações | 02 | `/notificacoes` | Todos | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=37-2197 | a definir |
-| Minha conta | 02 | `/minha-conta` | Todos | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=37-2651 | a definir |
-| Sino (menu aberto) | 02 | `/notificacoes` | Todos | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=37-2936 | a definir |
-| Dashboard (Diretoria) | 02 | `/dashboard` | Diretoria | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=42-3218 | a definir |
+| Notificações | 02 | `/notificacoes` | Todos | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=37-2197 | F5 |
+| Minha conta | 02 | `/minha-conta` | Todos | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=37-2651 | F5 |
+| Sino (menu aberto) | 02 | `/notificacoes` | Todos | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=37-2936 | F5 |
+| Dashboard (Diretoria) | 02 | `/dashboard` | Diretoria | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=42-3218 | F5 |
 | Usuários | 03 | `/usuarios` | Administração | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=47-1935 | a definir |
 | Usuário — Novo/Editar (modal) | 03 | `/usuarios` | Administração | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=48-2078 | a definir |
 | Confirmar inativação | 03 | `/usuarios` | Administração | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=48-2201 | a definir |
