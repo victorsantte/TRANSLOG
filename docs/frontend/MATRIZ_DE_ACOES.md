@@ -6,44 +6,44 @@ Linhas das telas do núcleo. Cada frame declara quantas instâncias interativas 
 
 Figma: 2 instâncias interativas
 
-| ID | Frame | Elemento | Perfis | Endpoint | Permissão | Estado | Teste |
-|---|---|---|---|---|---|---|---|
-| TL-LOGIN-ENTRAR | Login | Entrar | Todos | POST /api/v1/auth/login | pública | funciona | e2e/percurso.spec.ts |
-| TL-LOGIN-ESQUECI | Login (erro) | Esqueci minha senha | Todos | POST /api/v1/auth/senha/solicitar-redefinicao | pública | funciona | e2e/acesso.spec.ts |
+| ID               | Frame        | Elemento            | Perfis | Endpoint                                      | Permissão | Estado   | Teste                |
+| ---------------- | ------------ | ------------------- | ------ | --------------------------------------------- | --------- | -------- | -------------------- |
+| TL-LOGIN-ENTRAR  | Login        | Entrar              | Todos  | POST /api/v1/auth/login                       | pública   | funciona | e2e/percurso.spec.ts |
+| TL-LOGIN-ESQUECI | Login (erro) | Esqueci minha senha | Todos  | POST /api/v1/auth/senha/solicitar-redefinicao | pública   | funciona | e2e/acesso.spec.ts   |
 
 ## Sem permissão
 
 Figma: 1 instâncias interativas
 
-| ID | Frame | Elemento | Perfis | Endpoint | Permissão | Estado | Teste |
-|---|---|---|---|---|---|---|---|
-| TL-SEM-PERMISSAO-VOLTAR | Sem permissão | Voltar | Todos | — | autenticado | navega | e2e/botoes.spec.ts |
+| ID                      | Frame         | Elemento | Perfis | Endpoint | Permissão   | Estado | Teste              |
+| ----------------------- | ------------- | -------- | ------ | -------- | ----------- | ------ | ------------------ |
+| TL-SEM-PERMISSAO-VOLTAR | Sem permissão | Voltar   | Todos  | —        | autenticado | navega | e2e/botoes.spec.ts |
 
 ## Erro
 
 Figma: 0 instâncias interativas
 
-| ID | Frame | Elemento | Perfis | Endpoint | Permissão | Estado | Teste |
-|---|---|---|---|---|---|---|---|
-| TL-ERRO-TENTAR | Erro | Tentar de novo | Todos | — | autenticado | navega | e2e/botoes.spec.ts |
+| ID             | Frame | Elemento       | Perfis | Endpoint | Permissão   | Estado | Teste              |
+| -------------- | ----- | -------------- | ------ | -------- | ----------- | ------ | ------------------ |
+| TL-ERRO-TENTAR | Erro  | Tentar de novo | Todos  | —        | autenticado | navega | e2e/botoes.spec.ts |
 
 ## Início
 
 Figma: 0 instâncias interativas
 
-| ID | Frame | Elemento | Perfis | Endpoint | Permissão | Estado | Teste |
-|---|---|---|---|---|---|---|---|
-| TL-INICIO-CONSTRUCAO | Início | Em construção | Operacional | — | autenticado | em construção | src/testes/viagens.test.ts |
+| ID                   | Frame  | Elemento      | Perfis      | Endpoint | Permissão   | Estado        | Teste                      |
+| -------------------- | ------ | ------------- | ----------- | -------- | ----------- | ------------- | -------------------------- |
+| TL-INICIO-CONSTRUCAO | Início | Em construção | Operacional | —        | autenticado | em construção | src/testes/viagens.test.ts |
 
 ## Shell
 
 Figma: 3 instâncias interativas
 
-| ID | Frame | Elemento | Perfis | Endpoint | Permissão | Estado | Teste |
-|---|---|---|---|---|---|---|---|
-| TL-SHELL-SINO | Barra superior | Sino com contador, sem central | Todos | GET /api/v1/notificacoes/nao-lidas | NOTIFICACAO_CONSULTAR | mostra contador | e2e/percurso.spec.ts |
-| TL-SHELL-MINHA-CONTA | Barra superior | Minha conta | Todos | GET /api/v1/me | autenticado | funciona | e2e/acesso.spec.ts |
-| TL-SHELL-SAIR | Barra superior | Sair | Todos | — | autenticado | encerra sessão | e2e/percurso.spec.ts |
+| ID                   | Frame          | Elemento                       | Perfis | Endpoint                           | Permissão             | Estado          | Teste                |
+| -------------------- | -------------- | ------------------------------ | ------ | ---------------------------------- | --------------------- | --------------- | -------------------- |
+| TL-SHELL-SINO        | Barra superior | Sino com contador, sem central | Todos  | GET /api/v1/notificacoes/nao-lidas | NOTIFICACAO_CONSULTAR | mostra contador | e2e/percurso.spec.ts |
+| TL-SHELL-MINHA-CONTA | Barra superior | Minha conta                    | Todos  | GET /api/v1/me                     | autenticado           | funciona        | e2e/acesso.spec.ts   |
+| TL-SHELL-SAIR        | Barra superior | Sair                           | Todos  | —                                  | autenticado           | encerra sessão  | e2e/percurso.spec.ts |
 
 Esqueci minha senha abre a recuperação. O código de redefinição sai só no log do servidor, então o e2e cobre o erro de código inválido e a navegação, não a troca completa. Minha conta edita e-mail e telefone. Nome e perfil ficam só leitura porque PUT /me/contato não os aceita. A ajuda da senha diz só o tamanho de 8 a 72 caracteres.
 
@@ -51,9 +51,9 @@ Esqueci minha senha abre a recuperação. O código de redefinição sai só no 
 
 Figma: 2 instâncias interativas
 
-| ID | Frame | Elemento | Perfis | Endpoint | Permissão | Estado | Teste |
-|---|---|---|---|---|---|---|---|
-| TL-VIAGENS-LISTA | Viagens (consulta) | Lista | Diretoria, Financeiro, Gestão, Operacional, Motorista | GET /api/v1/viagens | VIAGEM_CONSULTAR ou VIAGEM_GERENCIAR | funciona | e2e/percurso.spec.ts |
+| ID                | Frame              | Elemento  | Perfis                                                | Endpoint            | Permissão                            | Estado   | Teste                |
+| ----------------- | ------------------ | --------- | ----------------------------------------------------- | ------------------- | ------------------------------------ | -------- | -------------------- |
+| TL-VIAGENS-LISTA  | Viagens (consulta) | Lista     | Diretoria, Financeiro, Gestão, Operacional, Motorista | GET /api/v1/viagens | VIAGEM_CONSULTAR ou VIAGEM_GERENCIAR | funciona | e2e/percurso.spec.ts |
 | TL-VIAGENS-PAGINA | Viagens (consulta) | Paginação | Diretoria, Financeiro, Gestão, Operacional, Motorista | GET /api/v1/viagens | VIAGEM_CONSULTAR ou VIAGEM_GERENCIAR | funciona | e2e/percurso.spec.ts |
 
 Administração não tem a permissão. O 403 da lista abre Sem permissão. O motorista recebe só as viagens dele; sem vínculo, a lista fica vazia.
@@ -62,13 +62,13 @@ Administração não tem a permissão. O 403 da lista abre Sem permissão. O mot
 
 Figma: 4 instâncias interativas
 
-| ID | Frame | Elemento | Perfis | Endpoint | Permissão | Estado | Teste |
-|---|---|---|---|---|---|---|---|
-| TL-MVIAGEM-VER | Minha viagem | Viagem atual | Motorista | GET /api/v1/motorista/minha-viagem | OCORRENCIA_REGISTRAR | funciona | e2e/motorista.spec.ts |
-| TL-MVIAGEM-INICIAR | Minha viagem | Iniciar viagem | Motorista | POST /api/v1/viagens/{id}/iniciar | VIAGEM_GERENCIAR | desabilitado | src/testes/minhaViagem.test.tsx |
-| TL-MVIAGEM-ENTREGAR | Entrega — Confirmar | Confirmar entrega | Motorista | POST /api/v1/motorista/minha-viagem/pedidos/{pedidoId}/entregar | OCORRENCIA_REGISTRAR | funciona | e2e/motorista.spec.ts |
-| TL-MVIAGEM-PROBLEMA | Registrar problema | Registrar problema | Motorista | POST /api/v1/pedidos/{pedidoId}/ocorrencias | OCORRENCIA_REGISTRAR | funciona | e2e/motorista.spec.ts |
-| TL-SESSAO-RELOGIN | Minha viagem | Entrar de novo | Todos | — | autenticado | relogin | e2e/motorista.spec.ts |
+| ID                  | Frame               | Elemento           | Perfis    | Endpoint                                                        | Permissão            | Estado       | Teste                           |
+| ------------------- | ------------------- | ------------------ | --------- | --------------------------------------------------------------- | -------------------- | ------------ | ------------------------------- |
+| TL-MVIAGEM-VER      | Minha viagem        | Viagem atual       | Motorista | GET /api/v1/motorista/minha-viagem                              | OCORRENCIA_REGISTRAR | funciona     | e2e/motorista.spec.ts           |
+| TL-MVIAGEM-INICIAR  | Minha viagem        | Iniciar viagem     | Motorista | POST /api/v1/viagens/{id}/iniciar                               | VIAGEM_GERENCIAR     | desabilitado | src/testes/minhaViagem.test.tsx |
+| TL-MVIAGEM-ENTREGAR | Entrega — Confirmar | Confirmar entrega  | Motorista | POST /api/v1/motorista/minha-viagem/pedidos/{pedidoId}/entregar | OCORRENCIA_REGISTRAR | funciona     | e2e/motorista.spec.ts           |
+| TL-MVIAGEM-PROBLEMA | Registrar problema  | Registrar problema | Motorista | POST /api/v1/pedidos/{pedidoId}/ocorrencias                     | OCORRENCIA_REGISTRAR | funciona     | e2e/motorista.spec.ts           |
+| TL-SESSAO-RELOGIN   | Minha viagem        | Entrar de novo     | Todos     | —                                                               | autenticado          | relogin      | e2e/motorista.spec.ts           |
 
 Iniciar fica visível e desabilitado: o endpoint existe, mas exige VIAGEM_GERENCIAR, que só o Operacional tem. Não há refresh token. Perto do fim das 8 horas o botão Entrar de novo apaga a sessão.
 
@@ -76,8 +76,8 @@ Iniciar fica visível e desabilitado: o endpoint existe, mas exige VIAGEM_GERENC
 
 Figma: 0 instâncias interativas
 
-| ID | Frame | Elemento | Perfis | Endpoint | Permissão | Estado | Teste |
-|---|---|---|---|---|---|---|---|
+| ID          | Frame     | Elemento    | Perfis            | Endpoint              | Permissão            | Estado   | Teste              |
+| ----------- | --------- | ----------- | ----------------- | --------------------- | -------------------- | -------- | ------------------ |
 | TL-DASH-VER | Dashboard | Indicadores | Gestão, Diretoria | GET /api/v1/dashboard | DASHBOARD_VISUALIZAR | funciona | e2e/acesso.spec.ts |
 
 Rentabilidade por rota só aparece para quem tem RELATORIO_FINANCEIRO e só se o payload trouxer a chave. Gestão não vê.
@@ -86,8 +86,8 @@ Rentabilidade por rota só aparece para quem tem RELATORIO_FINANCEIRO e só se o
 
 Figma: 0 instâncias interativas
 
-| ID | Frame | Elemento | Perfis | Endpoint | Permissão | Estado | Teste |
-|---|---|---|---|---|---|---|---|
+| ID               | Frame  | Elemento           | Perfis      | Endpoint            | Permissão                            | Estado   | Teste              |
+| ---------------- | ------ | ------------------ | ----------- | ------------------- | ------------------------------------ | -------- | ------------------ |
 | TL-INICIO-STATUS | Início | Viagens por status | Operacional | GET /api/v1/viagens | VIAGEM_CONSULTAR ou VIAGEM_GERENCIAR | funciona | e2e/acesso.spec.ts |
 
 O início não chama GET /dashboard. A contagem usa page.totalElements.
@@ -96,15 +96,79 @@ O início não chama GET /dashboard. A contagem usa page.totalElements.
 
 Figma: 1 instâncias interativas
 
-| ID | Frame | Elemento | Perfis | Endpoint | Permissão | Estado | Teste |
-|---|---|---|---|---|---|---|---|
-| TL-NOTIF-LIDA | Notificações | Marcar como lida | Todos | POST /api/v1/notificacoes/{id}/lida | NOTIFICACAO_CONSULTAR | funciona | e2e/acesso.spec.ts |
+| ID            | Frame        | Elemento         | Perfis | Endpoint                            | Permissão             | Estado   | Teste              |
+| ------------- | ------------ | ---------------- | ------ | ----------------------------------- | --------------------- | -------- | ------------------ |
+| TL-NOTIF-LIDA | Notificações | Marcar como lida | Todos  | POST /api/v1/notificacoes/{id}/lida | NOTIFICACAO_CONSULTAR | funciona | e2e/acesso.spec.ts |
 
 ## Minha conta
 
 Figma: 2 instâncias interativas
 
-| ID | Frame | Elemento | Perfis | Endpoint | Permissão | Estado | Teste |
-|---|---|---|---|---|---|---|---|
-| TL-CONTA-CONTATO | Minha conta | Salvar contato | Todos | PUT /api/v1/me/contato | autenticado | funciona | e2e/acesso.spec.ts |
-| TL-CONTA-SENHA | Minha conta | Alterar senha | Todos | PUT /api/v1/me/senha | autenticado | funciona | e2e/acesso.spec.ts |
+| ID               | Frame       | Elemento       | Perfis | Endpoint               | Permissão   | Estado   | Teste              |
+| ---------------- | ----------- | -------------- | ------ | ---------------------- | ----------- | -------- | ------------------ |
+| TL-CONTA-CONTATO | Minha conta | Salvar contato | Todos  | PUT /api/v1/me/contato | autenticado | funciona | e2e/acesso.spec.ts |
+| TL-CONTA-SENHA   | Minha conta | Alterar senha  | Todos  | PUT /api/v1/me/senha   | autenticado | funciona | e2e/acesso.spec.ts |
+
+## Usuários
+
+Figma: 6 instâncias interativas
+
+| ID                   | Frame    | Elemento                     | Perfis        | Endpoint                            | Permissão         | Estado          | Teste             |
+| -------------------- | -------- | ---------------------------- | ------------- | ----------------------------------- | ----------------- | --------------- | ----------------- |
+| TL-USUARIOS-NOVO     | Usuários | Novo usuário                 | Administração | POST /api/v1/usuarios               | USUARIO_GERENCIAR | funciona        | e2e/admin.spec.ts |
+| TL-USUARIOS-BUSCAR   | Usuários | Buscar                       | Administração | GET /api/v1/usuarios                | USUARIO_GERENCIAR | filtra a página | e2e/admin.spec.ts |
+| TL-USUARIOS-EDITAR   | Usuários | Editar                       | Administração | PUT /api/v1/usuarios/{id}           | USUARIO_GERENCIAR | funciona        | e2e/admin.spec.ts |
+| TL-USUARIOS-INATIVAR | Usuários | Inativar                     | Administração | POST /api/v1/usuarios/{id}/inativar | USUARIO_GERENCIAR | funciona        | e2e/admin.spec.ts |
+| TL-USUARIOS-INATIVO  | Usuários | Inativar de conta já inativa | Administração | POST /api/v1/usuarios/{id}/inativar | USUARIO_GERENCIAR | desabilitado    | e2e/admin.spec.ts |
+| TL-USUARIOS-PAGINA   | Usuários | Paginação                    | Administração | GET /api/v1/usuarios                | USUARIO_GERENCIAR | funciona        | e2e/admin.spec.ts |
+
+A confirmação diz "Esta ação não pode ser desfeita pelo sistema". `AtualizarUsuarioRequest` não tem `ativo` nem `status`. Busca, perfil e status filtram a página carregada.
+
+## Auditoria
+
+Figma: 4 instâncias interativas
+
+| ID                    | Frame     | Elemento       | Perfis                   | Endpoint              | Permissão           | Estado   | Teste             |
+| --------------------- | --------- | -------------- | ------------------------ | --------------------- | ------------------- | -------- | ----------------- |
+| TL-AUDITORIA-LISTA    | Auditoria | Lista          | Administração, Diretoria | GET /api/v1/auditoria | AUDITORIA_CONSULTAR | funciona | e2e/admin.spec.ts |
+| TL-AUDITORIA-ENTIDADE | Auditoria | Entidade       | Administração, Diretoria | GET /api/v1/auditoria | AUDITORIA_CONSULTAR | funciona | e2e/admin.spec.ts |
+| TL-AUDITORIA-USUARIO  | Auditoria | Usuário        | Administração            | GET /api/v1/usuarios  | USUARIO_GERENCIAR   | funciona | e2e/admin.spec.ts |
+| TL-AUDITORIA-DETALHE  | Auditoria | Antes × Depois | Administração, Diretoria | GET /api/v1/auditoria | AUDITORIA_CONSULTAR | funciona | e2e/admin.spec.ts |
+
+O nome de quem alterou só aparece para quem lista usuários. A Diretoria vê o id.
+
+## Clientes
+
+Figma: 5 instâncias interativas
+
+| ID                      | Frame    | Elemento     | Perfis                        | Endpoint                  | Permissão                                  | Estado          | Teste             |
+| ----------------------- | -------- | ------------ | ----------------------------- | ------------------------- | ------------------------------------------ | --------------- | ----------------- |
+| TL-CLIENTES-NOVO        | Clientes | Novo cliente | Financeiro, Diretoria         | POST /api/v1/clientes     | CLIENTE_GERENCIAR e PRECIFICACAO_GERENCIAR | funciona        | e2e/admin.spec.ts |
+| TL-CLIENTES-NOVO-GESTAO | Clientes | Novo cliente | Gestão                        | POST /api/v1/clientes     | CLIENTE_GERENCIAR e PRECIFICACAO_GERENCIAR | removido        | e2e/admin.spec.ts |
+| TL-CLIENTES-VER         | Clientes | Ver          | Financeiro, Diretoria, Gestão | GET /api/v1/clientes/{id} | autenticado                                | funciona        | e2e/admin.spec.ts |
+| TL-CLIENTES-EDITAR      | Clientes | Editar dados | Financeiro, Diretoria, Gestão | PUT /api/v1/clientes/{id} | CLIENTE_GERENCIAR                          | funciona        | e2e/admin.spec.ts |
+| TL-CLIENTES-BUSCAR      | Clientes | Buscar       | Financeiro, Diretoria, Gestão | GET /api/v1/clientes      | autenticado                                | filtra a página | e2e/admin.spec.ts |
+
+## Cliente — Dados e contatos
+
+Figma: 2 instâncias interativas
+
+| ID                  | Frame                        | Elemento        | Perfis                        | Endpoint                           | Permissão         | Estado   | Teste                        |
+| ------------------- | ---------------------------- | --------------- | ----------------------------- | ---------------------------------- | ----------------- | -------- | ---------------------------- |
+| TL-CLIENTE-DADOS    | Cliente — Detalhe — Dados    | Salvar dados    | Financeiro, Diretoria, Gestão | PUT /api/v1/clientes/{id}          | CLIENTE_GERENCIAR | funciona | e2e/admin.spec.ts            |
+| TL-CLIENTE-CONTATOS | Cliente — Detalhe — Contatos | Salvar contatos | Financeiro, Diretoria, Gestão | PUT /api/v1/clientes/{id}/contatos | CLIENTE_GERENCIAR | funciona | src/testes/comercial.test.ts |
+
+## Cliente — Contratos e frete
+
+Figma: 4 instâncias interativas
+
+| ID                  | Frame                                       | Elemento                                     | Perfis                        | Endpoint                                                                  | Permissão                                                       | Estado   | Teste                        |
+| ------------------- | ------------------------------------------- | -------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------- | -------- | ---------------------------- |
+| TL-CONTRATO-SALVAR  | Cliente — Detalhe — Contratos               | Salvar contrato                              | Financeiro, Diretoria         | PUT /api/v1/clientes/{id}/contratos/{idContrato}                          | PRECIFICACAO_GERENCIAR                                          | funciona | e2e/admin.spec.ts            |
+| TL-CONTRATO-LEITURA | Cliente — Detalhe — Contratos               | Salvar contrato                              | Gestão                        | PUT /api/v1/clientes/{id}/contratos/{idContrato}                          | PRECIFICACAO_GERENCIAR                                          | removido | e2e/admin.spec.ts            |
+| TL-FRETE-SALVAR     | Cliente — Tabela de frete                   | Salvar tabela                                | Financeiro, Diretoria         | PUT /api/v1/clientes/{id}/contratos/{idContrato}/tabelas-frete/{idTabela} | PRECIFICACAO_GERENCIAR                                          | funciona | e2e/admin.spec.ts            |
+| TL-FRETE-LEITURA    | Cliente / Tabela de frete / Somente leitura | Salvar tabela                                | Gestão                        | PUT /api/v1/clientes/{id}/contratos/{idContrato}/tabelas-frete/{idTabela} | PRECIFICACAO_GERENCIAR                                          | removido | e2e/admin.spec.ts            |
+| TL-FRETE-CALCULAR   | Cliente — Tabela de frete                   | Calcular                                     | Financeiro, Diretoria, Gestão | POST /api/v1/clientes/{id}/frete/calcular                                 | PRECIFICACAO_GERENCIAR, FATURAMENTO_EMITIR ou CLIENTE_GERENCIAR | funciona | e2e/admin.spec.ts            |
+| TL-FRETE-FAIXA      | Cliente — Detalhe — Tabelas de frete        | Cadastre ao menos uma tabela de frete válida | Financeiro, Diretoria         | POST /api/v1/clientes/{id}/contratos/{idContrato}/tabelas-frete           | PRECIFICACAO_GERENCIAR                                          | funciona | src/testes/comercial.test.ts |
+
+A faixa some para a Gestão. Contrato e tabela ficam desabilitados, com a nota "Somente leitura: contratos e frete são alterados pelo Financeiro". O 409 de e-mail ou CNPJ repetido aparece em faixa. O 400 vai para o campo do mapa `erros`.

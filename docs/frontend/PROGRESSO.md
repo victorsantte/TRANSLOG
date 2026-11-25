@@ -1,19 +1,20 @@
 # Progresso
 
-| Etapa | Estado | Nota |
-|---|---|---|
-| F0 | descoberta | Documentos desta pasta. Tag `front-F0-ok`. |
-| F1 | fundação | Scaffold, tokens, 37 sets e a barra lateral. Página `/_dev/componentes` só em dev. |
-| F2 | núcleo | Sessão por `GET /me`, token em sessionStorage (some ao fechar a aba; XSS na aba ainda lê), menu dos 7 perfis, diagnóstico só em dev. |
-| F3 | esqueleto | Login real com faixa crítica, shell de 264×72, lista de viagens em consulta e percurso dos 7 perfis. |
-| F4 | motorista | Minha viagem pelo JWT, ações da API, sessão de 8 h sem refresh e diagnóstico no mobile. |
-| F5 | acesso | Recuperação de senha, dashboards, início do operacional, notificações e minha conta. |
+| Etapa | Estado        | Nota                                                                                                                                 |
+| ----- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| F0    | descoberta    | Documentos desta pasta. Tag `front-F0-ok`.                                                                                           |
+| F1    | fundação      | Scaffold, tokens, 37 sets e a barra lateral. Página `/_dev/componentes` só em dev.                                                   |
+| F2    | núcleo        | Sessão por `GET /me`, token em sessionStorage (some ao fechar a aba; XSS na aba ainda lê), menu dos 7 perfis, diagnóstico só em dev. |
+| F3    | esqueleto     | Login real com faixa crítica, shell de 264×72, lista de viagens em consulta e percurso dos 7 perfis.                                 |
+| F4    | motorista     | Minha viagem pelo JWT, ações da API, sessão de 8 h sem refresh e diagnóstico no mobile.                                              |
+| F5    | acesso        | Recuperação de senha, dashboards, início do operacional, notificações e minha conta.                                                 |
+| F6    | administração | Usuários, auditoria, clientes, contratos e tabelas de frete.                                                                         |
 
 `npm run verificar` cobre lint, formatação, typecheck, testes e build.
 
 Scripts que existem e não ficam verdes porque ainda não cobrem o caso:
 
-| Script | O que não cobriu |
-|---|---|
-| `check:tokens` | compara o CSS com `TOKENS.md` e a escala de padding, margin e gap |
-| `check:figma-cobertura` | confere os 37 sets e, com `--etapa F2`, os frames marcados F2 |
+| Script                  | O que não cobriu                                                  |
+| ----------------------- | ----------------------------------------------------------------- |
+| `check:tokens`          | compara o CSS com `TOKENS.md` e a escala de padding, margin e gap |
+| `check:figma-cobertura` | confere os 37 sets e, com `--etapa F2`, os frames marcados F2     |
