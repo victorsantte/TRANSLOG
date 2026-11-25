@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, Outlet, useLocation } from 'react-router';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../auth/contexto';
 import { api } from '../api/cliente';
@@ -22,6 +22,7 @@ function iniciaisDe(nome: string): string {
 export function Casca() {
   const { sessao, sair } = useAuth();
   const local = useLocation();
+  const navegar = useNavigate();
   const [contaAberta, setContaAberta] = useState(false);
   const itens = sessao ? itensDoPerfil(sessao.perfil) : [];
   const grupos = [...new Set(itens.map((item) => item.grupo))];
@@ -70,10 +71,16 @@ export function Casca() {
         {sessao ? (
           <header className={estilosMenu.superior}>
             <Busca rotulo="Busca" placeholder="Buscar" />
-            <span className={estilos.sino} aria-label="Notificações não lidas">
+            <button
+              type="button"
+              className={estilos.sino}
+              data-acao="notificacoes.abrir"
+              aria-label="Notificações não lidas"
+              onClick={() => void navegar('/notificacoes')}
+            >
               <Icone nome="alerta" />
               <Contador numero={String(naoLidas.data ?? 0)} tom="Marca" />
-            </span>
+            </button>
             <div className={estilos.conta}>
               <button
                 type="button"
@@ -89,8 +96,7 @@ export function Casca() {
                   <button
                     type="button"
                     data-acao="sessao.minha-conta"
-                    disabled
-                    title="A tela Minha conta não entra na F3."
+                    onClick={() => void navegar('/minha-conta')}
                   >
                     Minha conta
                   </button>

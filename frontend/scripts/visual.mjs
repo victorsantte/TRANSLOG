@@ -85,7 +85,7 @@ try {
   const erro = await page.evaluate(caixa, 'h1');
   const tentar = await page.evaluate(caixa, 'button[data-acao="erro.tentar"]');
   await page.goto(`${origem}/inicio`);
-  await page.getByRole('heading', { name: 'Início (Operacional)' }).waitFor();
+  await page.getByRole('heading', { name: 'Início' }).waitFor();
   await page.screenshot({ path: `${pastaF3}shell.png` });
   const barra = await page.evaluate(caixa, 'aside');
   const topo = await page.evaluate(caixa, 'header');
@@ -178,6 +178,49 @@ Frame Minha viagem — Sem viagem (98:2152).
   await mobile.close();
   await browser.close();
   console.log('visual F4: relatório em docs/frontend/visual/F4/RELATORIO.md');
+  const pastaF5 = new URL('../.visual/F5/', import.meta.url).pathname;
+  const relatorioF5 = new URL('../../docs/frontend/visual/F5/RELATORIO.md', import.meta.url)
+    .pathname;
+  mkdirSync(pastaF5, { recursive: true });
+  mkdirSync(new URL('../../docs/frontend/visual/F5/', import.meta.url).pathname, {
+    recursive: true,
+  });
+  const navegador = await chromium.launch();
+  const tela = await navegador.newPage({ viewport: { width: 1280, height: 800 } });
+  async function abrir(email, rota, titulo) {
+    const acesso = await tokenDe(email);
+    await tela.goto(`${origem}/login`);
+    await tela.evaluate((token) => sessionStorage.setItem('translog.token', token), acesso);
+    await tela.goto(`${origem}${rota}`);
+    await tela.getByRole('heading', { name: titulo }).waitFor();
+  }
+  await abrir('gestao@translog.local', '/dashboard', 'Dashboard');
+  await tela.screenshot({ path: `${pastaF5}dashboard-gestao.png` });
+  const semRota = await tela.getByText('Rentabilidade por rota').count();
+  await abrir('diretoria@translog.local', '/dashboard', 'Dashboard');
+  await tela.screenshot({ path: `${pastaF5}dashboard-diretoria.png` });
+  const comRota = await tela.getByText('Rentabilidade por rota').count();
+  await abrir('operacional@translog.local', '/inicio', 'Início');
+  await tela.screenshot({ path: `${pastaF5}inicio.png` });
+  const textoF5 = `# Relatório visual F5
+
+Captura em 1280×800, aberta em http://localhost:5173. Os PNG ficam em \`frontend/.visual/F5/\`.
+
+## dashboard gestão
+
+Arquivo: \`dashboard-gestao.png\`. Rentabilidade por rota na tela: ${semRota}. O frame 36:1628 não mostra esse bloco para a Gestão.
+
+## dashboard diretoria
+
+Arquivo: \`dashboard-diretoria.png\`. Rentabilidade por rota na tela: ${comRota}. O frame 42:3218 mostra o bloco quando o payload traz a chave.
+
+## início
+
+Arquivo: \`inicio.png\`. Título Início e a lista Viagens por status, contada em GET /viagens. Frame 36:3031.
+`;
+  writeFileSync(relatorioF5, textoF5);
+  await navegador.close();
+  console.log('visual F5: relatório em docs/frontend/visual/F5/RELATORIO.md');
 } finally {
   servidor?.kill('SIGTERM');
 }

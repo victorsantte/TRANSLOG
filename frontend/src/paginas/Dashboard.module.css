@@ -1,0 +1,40 @@
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacamento-16);
+}
+
+.pagina h1,
+.pagina h2,
+.pagina p {
+  margin: 0;
+}
+
+.grades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacamento-16);
+}
+
+.barras {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacamento-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.barras li {
+  display: grid;
+  grid-template-columns: 120px 1fr auto;
+  gap: var(--espacamento-8);
+  align-items: center;
+}
+
+.barra {
+  display: block;
+  height: var(--espacamento-16);
+  min-width: var(--espacamento-8);
+  background: var(--acao-primaria);
+}

@@ -1,6 +1,6 @@
 import createClient from 'openapi-fetch';
 import type { paths } from './schema';
-import { correlationDe, normalizarErro } from './erros';
+import { correlationDe, lembrarCorpo, normalizarErro } from './erros';
 import { limparToken, lerToken } from './sessao';
 import { diagnosticoLigado, registrarHttp } from '../diagnostico/eventos';
 
@@ -19,14 +19,18 @@ api.use({
       limparToken();
       window.dispatchEvent(new Event('translog:sair'));
     }
-    if (response.status >= 400 && diagnosticoLigado()) {
-      registrarHttp({
-        metodo: request.method,
-        url: request.url,
-        status: response.status,
-        corpo: await response.clone().text(),
-        correlationId: correlationDe(response),
-      });
+    if (response.status >= 400) {
+      const corpo = await response.clone().text();
+      lembrarCorpo(response, corpo);
+      if (diagnosticoLigado()) {
+        registrarHttp({
+          metodo: request.method,
+          url: request.url,
+          status: response.status,
+          corpo,
+          correlationId: correlationDe(response),
+        });
+      }
     }
     return response;
   },

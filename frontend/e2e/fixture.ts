@@ -11,7 +11,7 @@ export const test = base.extend({
     page.on('console', (msg) => {
       if (msg.type() !== 'error') return;
       const texto = msg.text();
-      const statusNaMensagem = texto.match(/\b(401|403|404)\b/);
+      const statusNaMensagem = texto.match(/\b([45]\d{2})\b/);
       if (statusNaMensagem && esperados.has(Number(statusNaMensagem[1]))) return;
       problemas.push(`console: ${texto}`);
     });

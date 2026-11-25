@@ -8,8 +8,12 @@ import { Casca } from '../casca/Casca';
 import { PainelDiagnostico } from '../diagnostico/Painel';
 import { Construcao } from '../paginas/Construcao';
 import { ErroDaRota, TelaErro } from '../paginas/Erro';
+import { ConfirmarSenha, RecuperarSenha } from '../paginas/RecuperarSenha';
+import { Dashboard } from '../paginas/Dashboard';
 import { Inicio } from '../paginas/Inicio';
 import { Login } from '../paginas/Login';
+import { MinhaConta } from '../paginas/MinhaConta';
+import { Notificacoes } from '../paginas/Notificacoes';
 import { SemPermissao } from '../paginas/SemPermissao';
 import { MinhaViagem } from '../paginas/MinhaViagem';
 import { Viagens } from '../paginas/Viagens';
@@ -22,7 +26,11 @@ const FundacaoDev = import.meta.env.DEV
 
 const cliente = new QueryClient();
 const rotas = [...new Set(MENU.map((item) => item.rota))].filter(
-  (rota) => rota !== '/inicio' && rota !== '/viagens' && rota !== '/motorista/viagem',
+  (rota) =>
+    rota !== '/inicio' &&
+    rota !== '/viagens' &&
+    rota !== '/motorista/viagem' &&
+    rota !== '/dashboard',
 );
 
 function perfisDaRota(rota: string): Perfil[] {
@@ -51,6 +59,8 @@ export function App() {
         <AuthProvider>
           <Routes>
             <Route path="/login" element={<Login />} />
+            <Route path="/recuperar-senha" element={<RecuperarSenha />} />
+            <Route path="/recuperar-senha/confirmar" element={<ConfirmarSenha />} />
             {FundacaoDev ? (
               <Route
                 path="/_dev/componentes"
@@ -68,6 +78,30 @@ export function App() {
                 element={
                   <Guarda perfis={['Operacional']}>
                     <Inicio />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/dashboard"
+                element={
+                  <Guarda>
+                    <Dashboard />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/notificacoes"
+                element={
+                  <Guarda>
+                    <Notificacoes />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/minha-conta"
+                element={
+                  <Guarda>
+                    <MinhaConta />
                   </Guarda>
                 }
               />

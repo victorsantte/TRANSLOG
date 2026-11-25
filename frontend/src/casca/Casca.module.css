@@ -25,6 +25,10 @@
   display: inline-flex;
   align-items: center;
   gap: var(--espacamento-8);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
 }
 
 .conta {

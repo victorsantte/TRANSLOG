@@ -1,5 +1,5 @@
 import { useState, type SubmitEvent } from 'react';
-import { Navigate } from 'react-router';
+import { Navigate, useNavigate } from 'react-router';
 import { Botao } from '../componentes/Botao';
 import { FaixaAlerta } from '../componentes/Pecas';
 import { Icone } from '../componentes/icones';
@@ -15,6 +15,7 @@ const MENSAGEM_CREDENCIAL = 'E-mail ou senha incorretos';
 // @figma https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=91-1808
 export function Login() {
   const { sessao, entrar } = useAuth();
+  const navegar = useNavigate();
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState('');
@@ -85,8 +86,7 @@ export function Login() {
           <Botao
             acao="login.esqueci"
             tipo="Fantasma"
-            disabled
-            title="A tela de recuperar senha vem na F5."
+            onClick={() => void navegar('/recuperar-senha')}
           >
             Esqueci minha senha
           </Botao>
