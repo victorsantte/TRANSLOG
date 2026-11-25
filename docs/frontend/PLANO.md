@@ -36,6 +36,8 @@ Evidência: `README.md`, `backend/docker-compose.yml`, `application.yml`, `appli
 - No fechamento, nada escutava a 8080. Subiu a infra com `docker compose up -d` e a API com o comando acima. Tomcat abriu a 8080 e `Started TranslogBackendApplication` em 7,7 s. Não há Actuator no `pom.xml`: `GET /actuator/health` responde 401 (o filtro de segurança), não um health. O equivalente que respondeu foi `GET /v3/api-docs` com 200.
 - CORS no perfil `dev`: `http://localhost:5173` e `http://localhost:3000` (`ConfiguracaoWeb`, só `/api/**`). A origem padrão do Vite já está permitida. Proxy só faria falta se o dev server usar outra origem; não é preciso alterar o backend.
 
+O backend em dev aceita CORS apenas de http://localhost:5173 e http://localhost:3000. Não use 127.0.0.1 para acessar o front em dev — a origem é tratada como diferente de localhost pelo navegador e o GET /me falha com erro de rede (não 401/403), causando sidebar vazia sem aviso claro até a correção do diagnóstico.
+
 Seed `V100__demonstracao.sql` (senha no comentário da linha 1: admin `Admin@12345`; os demais `Demo@12345`) e `V101` (só janelas). Os 7 perfis têm usuário:
 
 | Perfil | E-mail |
@@ -104,6 +106,10 @@ Não há front para herdar. Stack confirmada: React, TypeScript, Vite, React Rou
 6. Stack da seção acima, confirmada. Referência do Figma em React + Tailwind; implementação em CSS variables e CSS Modules, sem Tailwind.
 7. TTL no perfil `dev`: opção (i). `jwt-expiracao-minutos` 480 só em `application-dev.yml`. Evidência: `expiresIn` 28800 e `exp − iat` = 480 minutos. Refresh token fica para depois do MVP.
 7. `GET /api/v1/motorista/minha-viagem` resolve a viagem pelo usuário do token (`AcessoDoMotorista.exigirMotoristaDoUsuario` chama `idPorUsuario`). O front não precisa de `motoristaId`. Prova: `motorista@translog.local` recebeu 200 com `codigo` `VG-DEMO-1` e `status` `EM_ROTA`; `motorista2@translog.local` recebeu 404, "Nenhuma viagem em andamento para o motorista".
+
+## Armazenamento do token
+
+O access token fica em `sessionStorage` (`frontend/src/api/sessao.ts`). Some ao fechar a aba. Um XSS na aba ainda lê o valor. Nunca entra em log.
 
 ## Decisões abertas
 

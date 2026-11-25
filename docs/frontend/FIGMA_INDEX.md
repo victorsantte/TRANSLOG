@@ -4,8 +4,8 @@ Cópia das 103 linhas de dados de `docs/design/MAPA_DE_TELAS.md` (páginas 02–
 
 | Frame | Página | Rota | Perfis | URL | Etapa do front |
 |---|---|---|---|---|---|
-| Login | 02 | `/login` | Todos | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=35-1523 | a definir |
-| Login (erro) | 02 | `/login` | Todos | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=35-1581 | a definir |
+| Login | 02 | `/login` | Todos | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=35-1523 | F2 |
+| Login (erro) | 02 | `/login` | Todos | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=35-1581 | F2 |
 | Recuperar senha (pedir código) | 02 | `/recuperar-senha` | Todos | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=35-1640 | a definir |
 | Recuperar senha (código e nova senha) | 02 | `/recuperar-senha/confirmar` | Todos | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=35-1679 | a definir |
 | Dashboard (Gestão) | 02 | `/dashboard` | Gestão | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=36-1628 | a definir |
@@ -76,7 +76,7 @@ Cópia das 103 linhas de dados de `docs/design/MAPA_DE_TELAS.md` (páginas 02–
 | CIOT e vale-pedágio | 07 | `/fiscal/ciot` | Financeiro, Diretoria | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=82-6567 | a definir |
 | Relatórios | 07 | `/relatorios` | Diretoria, Financeiro | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=82-6850 | a definir |
 | Relatórios (sem Financeiro) | 07 | `/relatorios` | Gestão | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=82-7152 | a definir |
-| Sem permissão | 07 | `/sem-permissao` | Todos | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=82-7727 | a definir |
+| Sem permissão | 07 | `/sem-permissao` | Todos | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=82-7727 | F2 |
 | Faturamento (Diretoria) | 07 | `/faturamento` | Diretoria | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=85-4176 | a definir |
 | Faturamento — Cancelar | 07 | `/faturamento/:id` | Financeiro, Diretoria | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=85-4759 | a definir |
 | Lançamentos — Confirmar recebimento | 07 | `/lancamentos` | Financeiro, Diretoria | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=85-4856 | a definir |
