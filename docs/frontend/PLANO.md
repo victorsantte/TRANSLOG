@@ -111,6 +111,14 @@ Não há front para herdar. Stack confirmada: React, TypeScript, Vite, React Rou
 
 O access token fica em `sessionStorage` (`frontend/src/api/sessao.ts`). Some ao fechar a aba. Um XSS na aba ainda lê o valor. Nunca entra em log.
 
+## Sessão de 8 horas
+
+Não existe `POST /api/v1/auth/refresh`. O perfil `dev` emite o access token por 480 minutos. O front lê o `exp` do JWT no cliente, sem validar a assinatura. Faltando 5 minutos ou menos, a casca mostra "Sua sessão acaba em breve" e o botão "Entrar de novo", que apaga o token e volta ao login. Se o `exp` já passou, o mesmo caminho ocorre sozinho. Um 401 da API também limpa a sessão. Não há renovação silenciosa.
+
+## Diagnóstico no mobile
+
+O painel continua no mobile, em dev. Abaixo de 768 px ele ocupa a largura da tela para o relatório poder ser copiado. Não há um segundo formato de dados: o relatório é o mesmo. Esconder o painel no telefone perderia o rastro justamente no fluxo do motorista.
+
 ## Decisões abertas
 
 Nenhuma pendência bloqueia a F4. A opção (i) do TTL foi aplicada só no perfil `dev`.

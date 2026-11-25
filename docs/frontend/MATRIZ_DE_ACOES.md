@@ -57,3 +57,17 @@ Figma: 2 instâncias interativas
 | TL-VIAGENS-PAGINA | Viagens (consulta) | Paginação | Diretoria, Financeiro, Gestão, Operacional, Motorista | GET /api/v1/viagens | VIAGEM_CONSULTAR ou VIAGEM_GERENCIAR | funciona | e2e/percurso.spec.ts |
 
 Administração não tem a permissão. O 403 da lista abre Sem permissão. O motorista recebe só as viagens dele; sem vínculo, a lista fica vazia.
+
+## Minha viagem
+
+Figma: 4 instâncias interativas
+
+| ID | Frame | Elemento | Perfis | Endpoint | Permissão | Estado | Teste |
+|---|---|---|---|---|---|---|---|
+| TL-MVIAGEM-VER | Minha viagem | Viagem atual | Motorista | GET /api/v1/motorista/minha-viagem | OCORRENCIA_REGISTRAR | funciona | e2e/motorista.spec.ts |
+| TL-MVIAGEM-INICIAR | Minha viagem | Iniciar viagem | Motorista | POST /api/v1/viagens/{id}/iniciar | VIAGEM_GERENCIAR | desabilitado | src/testes/minhaViagem.test.tsx |
+| TL-MVIAGEM-ENTREGAR | Entrega — Confirmar | Confirmar entrega | Motorista | POST /api/v1/motorista/minha-viagem/pedidos/{pedidoId}/entregar | OCORRENCIA_REGISTRAR | funciona | e2e/motorista.spec.ts |
+| TL-MVIAGEM-PROBLEMA | Registrar problema | Registrar problema | Motorista | POST /api/v1/pedidos/{pedidoId}/ocorrencias | OCORRENCIA_REGISTRAR | funciona | e2e/motorista.spec.ts |
+| TL-SESSAO-RELOGIN | Minha viagem | Entrar de novo | Todos | — | autenticado | relogin | e2e/motorista.spec.ts |
+
+Iniciar fica visível e desabilitado: o endpoint existe, mas exige VIAGEM_GERENCIAR, que só o Operacional tem. Não há refresh token. Perto do fim das 8 horas o botão Entrar de novo apaga a sessão.
