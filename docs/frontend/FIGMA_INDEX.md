@@ -49,8 +49,8 @@ Cópia das 103 linhas de dados de `docs/design/MAPA_DE_TELAS.md` (páginas 02–
 | Armazém — Avarias | 05 | `/armazem/avarias` | Operacional | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=70-3873 | a definir |
 | Armazém — Lotes (Gestão, somente leitura) | 05 | `/armazem/lotes` | Gestão | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=75-3940 | a definir |
 | Armazém — Avarias (Gestão, somente leitura) | 05 | `/armazem/avarias` | Gestão | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=75-4227 | a definir |
-| Viagens | 06 | `/viagens` | Operacional | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=76-1808 | a definir |
-| Viagens (Gestão, somente leitura) | 06 | `/viagens` | Gestão | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=76-2501 | a definir |
+| Viagens | 06 | `/viagens` | Operacional | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=76-1808 | F3 |
+| Viagens (Gestão, somente leitura) | 06 | `/viagens` | Gestão | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=76-2501 | F3 |
 | Montar viagem | 06 | `/viagens/montar` | Operacional | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=76-2893 | a definir |
 | Montar viagem — Perto do limite | 06 | `/viagens/montar` | Operacional | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=76-3165 | a definir |
 | Montar viagem — Excedido | 06 | `/viagens/montar` | Operacional | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=76-3322 | a definir |
@@ -60,7 +60,7 @@ Cópia das 103 linhas de dados de `docs/design/MAPA_DE_TELAS.md` (páginas 02–
 | Viagem — Detalhe — Planejada | 06 | `/viagens/:id` | Operacional | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=76-4303 | a definir |
 | Viagem — Detalhe — Concluída | 06 | `/viagens/:id` | Operacional | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=76-4653 | a definir |
 | SLA e ocorrências | 06 | `/sla` | Operacional, Gestão | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=76-4954 | a definir |
-| Viagens (Diretoria, somente leitura) | 06 | `/viagens` | Diretoria | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=80-3371 | a definir |
+| Viagens (Diretoria, somente leitura) | 06 | `/viagens` | Diretoria | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=80-3371 | F3 |
 | Viagem — Roteiro (Consulta) | 06 | `/viagens/:id/roteiro` | Gestão, Diretoria | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=80-4095 | a definir |
 | Viagem — Detalhe (Consulta) | 06 | `/viagens/:id` | Gestão | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=80-4349 | a definir |
 | Viagem — Detalhe (Consulta, Diretoria) | 06 | `/viagens/:id` | Diretoria | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=80-4627 | a definir |
@@ -86,7 +86,7 @@ Cópia das 103 linhas de dados de `docs/design/MAPA_DE_TELAS.md` (páginas 02–
 | Custos — Registrar | 07 | `/financeiro/custos` | Financeiro, Diretoria | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=85-5174 | a definir |
 | Custos — Calcular diesel | 07 | `/financeiro/custos` | Financeiro, Diretoria | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=85-5246 | a definir |
 | Custos — Informar realizado | 07 | `/financeiro/custos` | Financeiro, Diretoria | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=88-3838 | a definir |
-| Viagens (Financeiro, somente leitura) | 07 | `/viagens` | Financeiro | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz/TransLog-UI?node-id=124-4039 | a definir |
+| Viagens (Financeiro, somente leitura) | 07 | `/viagens` | Financeiro | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz/TransLog-UI?node-id=124-4039 | F3 |
 | Viagem — Detalhe (Consulta, Financeiro) | 07 | `/viagens/:id` | Financeiro | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz/TransLog-UI?node-id=124-4141 | a definir |
 | Login (mobile) | 08 | `/login` | Motorista | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=91-1808 | a definir |
 | Minha viagem | 08 | `/motorista/viagem` | Motorista | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=91-1837 | a definir |

@@ -11,6 +11,7 @@ O backend não será alterado. A tela degrada quando o campo ou a coleção não
 | `/financeiro/custos`, `/fiscal/espelho`, `/fiscal/documentos`, `/fiscal/ciot` | Custos e fiscal | Endpoints por `viagemId` (custos, espelho, documentos, CIOT, vale-pedágio) | Só depois de escolher a viagem em `GET /api/v1/viagens`. Não há fila global. |
 | `/motorista/viagem`, `/motorista/entrega/:id` | Entrega do motorista | `GET /api/v1/motorista/minha-viagem` resolve pelo token. `motorista@translog.local` → 200, `VG-DEMO-1`, `EM_ROTA`. `motorista2@translog.local` → 404 | Sim para a viagem, sem `motoristaId`. `GET /api/v1/motoristas/meu` também responde 200 e traz `id` (public_id) e `idUsuario`. Endereço, destinatário e janela continuam opcionais. Telefone não é enviado. |
 | `/sem-permissao`, `/menu` | Estado de navegação | Nenhum | Sim. Não pedem API. |
+| `/viagens` | Colunas Cliente, origem → destino e SLA do frame de consulta | `ViagemResumo` traz código, status, veículo, motorista, quantidade de pedidos, capacidade, distância e datas. O nó do SLA no frame já se chama agregado ausente em `ViagemResumo` | Não para essas três colunas. A lista mostra o que o resumo traz e não inventa o resto. |
 
 As outras rotas do `FIGMA_INDEX.md` têm o método correspondente entre os 142 endpoints da matriz, todos presentes no YAML e no `/v3/api-docs`.
 
