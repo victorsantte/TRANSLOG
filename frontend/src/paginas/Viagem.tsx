@@ -7,10 +7,12 @@ import { serializarConsulta } from '../api/pagina';
 import { ehErroApi, usePode } from '../auth/pode';
 import { Botao } from '../componentes/Botao';
 import { ChipEstado } from '../componentes/ChipEstado';
+import { FaixaAlerta } from '../componentes/Pecas';
 import { EstadoTabela } from '../componentes/Tabela';
 import { formatarMoeda } from './financeiro';
 import { paraIso } from './operacao';
 import { formatarSaida, rotuloStatus } from './statusViagem';
+import { estadoDaMontagem, TEXTO_EXCEDIDO, TEXTO_INCOMPATIVEL } from './regrasMontagem';
 import { motivoDaAcao, type AcaoViagem, type StatusViagem } from './regrasViagem';
 import { SemPermissao } from './SemPermissao';
 import { TelaErro } from './Erro';
@@ -25,9 +27,12 @@ function falha(erro: unknown, reserva: string) {
 }
 
 // @figma https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=76-2893
+// @figma https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=76-3165
+// @figma https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=76-3322
+// @figma https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=76-3501
 export function MontarViagem() {
   const navegar = useNavigate();
-  const [pedidoId, setPedidoId] = useState('');
+  const [selecionados, setSelecionados] = useState<string[]>([]);
   const [veiculoId, setVeiculoId] = useState('');
   const [motoristaId, setMotoristaId] = useState('');
   const [saida, setSaida] = useState('');
@@ -65,6 +70,17 @@ export function MontarViagem() {
       return data;
     },
   });
+  const veiculo = useQuery({
+    queryKey: ['veiculo', veiculoId],
+    enabled: veiculoId.length > 0,
+    queryFn: async () => {
+      const { data, response } = await api.GET('/api/v1/veiculos/{id}', {
+        params: { path: { id: veiculoId } },
+      });
+      if (!response.ok || !data) throw new Error('veículo');
+      return data;
+    },
+  });
 
   if (pedidos.isPending || veiculos.isPending || motoristas.isPending) {
     return <EstadoTabela estado="Carregando" titulo="Carregando" mensagem="Buscando a montagem." />;
@@ -74,14 +90,34 @@ export function MontarViagem() {
     return <TelaErro mensagem="Não foi possível listar veículo ou motorista apto." />;
   }
 
-  const pedido = pedidos.data.find((item) => item.id === pedidoId);
+  const escolhidos = pedidos.data.filter(
+    (item) => item.id != null && selecionados.includes(item.id),
+  );
+  const pedido = escolhidos.length === 0 ? undefined : escolhidos[0];
+  const estado = estadoDaMontagem(
+    escolhidos.map((item) => ({
+      tipo: item.tipoCarga,
+      pesoKg: item.pesoTotalKg,
+      volumeM3: item.volumeTotalM3,
+    })),
+    veiculo.data ? { kg: veiculo.data.capacidadeMaxKg, m3: veiculo.data.capacidadeMaxM3 } : null,
+  );
+  const bloqueado = estado === 'excedido' || estado === 'incompativel';
+
+  function alternar(id: string) {
+    setSelecionados((atual) =>
+      atual.includes(id) ? atual.filter((item) => item !== id) : [...atual, id],
+    );
+  }
 
   async function criar() {
-    if (!pedido?.id || pedido.idCd == null || !veiculoId || !motoristaId || !saida) return;
+    if (!pedido?.id || pedido.idCd == null || !veiculoId || !motoristaId || !saida || bloqueado) {
+      return;
+    }
     setErro('');
     const { data, response } = await api.POST('/api/v1/viagens', {
       body: {
-        pedidos: [pedido.id],
+        pedidos: escolhidos.map((item) => item.id).filter((id) => id != null),
         veiculoId,
         motoristaId,
         idCd: pedido.idCd,
@@ -106,21 +142,20 @@ export function MontarViagem() {
         </div>
       </header>
       <div className={estilos.grade}>
-        <label>
-          Pedido
-          <select
-            value={pedidoId}
-            data-acao="viagem.pedido"
-            onChange={(evento) => setPedidoId(evento.target.value)}
-          >
-            <option value="">Selecione</option>
-            {pedidos.data.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.numeroPedido}
-              </option>
-            ))}
-          </select>
-        </label>
+        <fieldset>
+          <legend>Pedidos</legend>
+          {pedidos.data.map((item) => (
+            <label key={item.id}>
+              <input
+                type="checkbox"
+                checked={item.id != null && selecionados.includes(item.id)}
+                data-acao={`viagem.pedido.${item.id}`}
+                onChange={() => item.id && alternar(item.id)}
+              />
+              {item.numeroPedido}
+            </label>
+          ))}
+        </fieldset>
         <label>
           Veículo
           <select
@@ -162,9 +197,22 @@ export function MontarViagem() {
         </label>
       </div>
       <p>CD do pedido: {pedido?.idCd ?? '—'}.</p>
+      {estado === 'perto' ? <p>Perto do limite</p> : null}
+      {estado === 'excedido' ? (
+        <>
+          <p>Excedido</p>
+          <FaixaAlerta nivel="Crítico" mostrarTitulo={false} mensagem={TEXTO_EXCEDIDO} />
+        </>
+      ) : null}
+      {estado === 'incompativel' ? (
+        <>
+          <p>Incompatibilidade</p>
+          <FaixaAlerta nivel="Atenção" mostrarTitulo={false} mensagem={TEXTO_INCOMPATIVEL} />
+        </>
+      ) : null}
       <Botao
         acao="viagem.criar"
-        disabled={!pedido?.id || !veiculoId || !motoristaId || !saida}
+        disabled={!pedido?.id || !veiculoId || !motoristaId || !saida || bloqueado}
         onClick={() => void criar()}
       >
         Criar viagem

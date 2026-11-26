@@ -701,6 +701,490 @@ Frame Custos da viagem (82:3722), na rota da viagem. Registrar, diesel e realiza
     }
     await telaF10.close();
   }
+
+  const pastaF11 = new URL('../.visual/F11/', import.meta.url).pathname;
+  const relatorioF11 = new URL('../../docs/frontend/visual/F11/RELATORIO.md', import.meta.url)
+    .pathname;
+  mkdirSync(pastaF11, { recursive: true });
+  mkdirSync(new URL('../../docs/frontend/visual/F11/', import.meta.url).pathname, {
+    recursive: true,
+  });
+  let viagemVisual = '';
+  const telaF11 = await chromium.launch();
+  const paginaF11 = await telaF11.newPage({ viewport: { width: 390, height: 844 } });
+  const tokenAdminF11 = await tokenCom('admin@translog.local', 'Admin@12345');
+  const hAdmin = { Authorization: `Bearer ${tokenAdminF11}` };
+  const hOp = { Authorization: `Bearer ${tokenOperacional}` };
+  const hFin = { Authorization: `Bearer ${tokenFinanceiro}` };
+  const hManut = {
+    Authorization: `Bearer ${await tokenCom('manutencao@translog.local', 'Demo@12345')}`,
+  };
+  const emailVisual = 'e2e.visual.entrega@translog.local';
+  const usuariosVisual = await fetch('http://localhost:8080/api/v1/usuarios?page=0&size=100', {
+    headers: hAdmin,
+  });
+  let idUsuarioVisual = ((await usuariosVisual.json()).content ?? []).find(
+    (item) => item.email === emailVisual,
+  )?.id;
+  if (!idUsuarioVisual) {
+    const perfis = await (
+      await fetch('http://localhost:8080/api/v1/perfis', { headers: hAdmin })
+    ).json();
+    const setores = await (
+      await fetch('http://localhost:8080/api/v1/setores', { headers: hAdmin })
+    ).json();
+    const criadoUsuario = await fetch('http://localhost:8080/api/v1/usuarios', {
+      method: 'POST',
+      headers: { ...hAdmin, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        nome: 'Motorista E2E Visual',
+        email: emailVisual,
+        telefone: '81999990000',
+        senha: 'Demo@12345',
+        idPerfil: perfis.find((item) => item.nome === 'Motorista')?.id,
+        idSetor: setores[0]?.id,
+        estabelecimentoIds: [1],
+      }),
+    });
+    if (!criadoUsuario.ok) throw new Error(`usuário visual ${criadoUsuario.status}`);
+    idUsuarioVisual = (await criadoUsuario.json()).id;
+  }
+  const motoristasVisual = await fetch('http://localhost:8080/api/v1/motoristas?page=0&size=100', {
+    headers: hOp,
+  });
+  let motoristaVisual = ((await motoristasVisual.json()).content ?? []).find(
+    (item) => item.nome === 'Motorista E2E Visual',
+  )?.id;
+  if (!motoristaVisual) {
+    const regras = await (
+      await fetch('http://localhost:8080/api/v1/regras-jornada', { headers: hOp })
+    ).json();
+    const criadoMotorista = await fetch('http://localhost:8080/api/v1/motoristas', {
+      method: 'POST',
+      headers: { ...hOp, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        idUsuario: idUsuarioVisual,
+        nome: 'Motorista E2E Visual',
+        cpf: '62345678941',
+        telefone: '81999990000',
+        email: emailVisual,
+        tipoVinculo: 'TERCEIRIZADO',
+        empresaTerceirizada: 'E2E',
+        idRegraJornada: regras[0]?.id,
+      }),
+    });
+    if (!criadoMotorista.ok) throw new Error(`motorista visual ${criadoMotorista.status}`);
+    motoristaVisual = (await criadoMotorista.json()).id;
+    for (const documento of [
+      {
+        tipo: 'CNH',
+        numero: 'E2EVISUAL1',
+        categoria: 'E',
+        dataEmissao: '2026-01-01',
+        dataValidade: '2028-01-01',
+      },
+      {
+        tipo: 'EXAME_TOXICOLOGICO',
+        numero: 'E2EVISUAL2',
+        dataEmissao: '2026-01-01',
+        dataValidade: '2028-01-01',
+      },
+    ]) {
+      const gravado = await fetch(
+        `http://localhost:8080/api/v1/motoristas/${motoristaVisual}/documentos`,
+        {
+          method: 'POST',
+          headers: { ...hOp, 'content-type': 'application/json' },
+          body: JSON.stringify(documento),
+        },
+      );
+      if (!gravado.ok) throw new Error(`documento visual ${gravado.status}`);
+    }
+  }
+  const presasVisual = await fetch(
+    `http://localhost:8080/api/v1/viagens?page=0&size=5&status=EM_ROTA&motoristaId=${motoristaVisual}`,
+    { headers: hOp },
+  );
+  for (const presa of (await presasVisual.json()).content ?? []) {
+    if (!presa.id || presa.codigoViagem === 'VG-DEMO-1') continue;
+    const detalhePresa = await fetch(`http://localhost:8080/api/v1/viagens/${presa.id}`, {
+      headers: hOp,
+    });
+    const corpoPresa = await detalhePresa.json();
+    for (const pedido of corpoPresa.pedidos ?? []) {
+      if (!pedido.id) continue;
+      const avarias = await fetch(`http://localhost:8080/api/v1/pedidos/${pedido.id}/avarias`, {
+        headers: hOp,
+      });
+      if (avarias.ok) {
+        for (const avaria of await avarias.json()) {
+          if (!avaria.id || avaria.status === 'ENCERRADA') continue;
+          await fetch(`http://localhost:8080/api/v1/avarias/${avaria.id}/encerrar`, {
+            method: 'POST',
+            headers: { ...hOp, 'content-type': 'application/json' },
+            body: JSON.stringify({ justificativa: 'Encerramento da captura' }),
+          });
+        }
+      }
+      await fetch(`http://localhost:8080/api/v1/pedidos/${pedido.id}/ocorrencias`, {
+        method: 'POST',
+        headers: { ...hOp, 'content-type': 'application/json' },
+        body: JSON.stringify({ tipo: 'ENTREGUE', descricao: 'Encerramento da captura' }),
+      });
+    }
+    await fetch(`http://localhost:8080/api/v1/viagens/${presa.id}/finalizar`, {
+      method: 'POST',
+      headers: hOp,
+    });
+  }
+  const nVisual = Date.now() % 1000000;
+  const veiculoVisual = await fetch('http://localhost:8080/api/v1/veiculos', {
+    method: 'POST',
+    headers: { ...hManut, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      placa: `VIS${String(nVisual % 10000).padStart(4, '0')}`,
+      renavam: `5${String(nVisual).padStart(9, '0')}0`,
+      chassi: `9BWZZZ377VS${String(nVisual).padStart(6, '0')}`,
+      marca: 'Volvo',
+      modelo: 'FH',
+      anoFabricacao: 2022,
+      tipo: 'CAVALO_TRATOR',
+      origemFrota: 'PROPRIA',
+      capacidadeMaxKg: 1000,
+      capacidadeMaxM3: 10,
+      kmAtual: 1000,
+      taraKg: 900,
+      ufLicenciamento: 'PE',
+    }),
+  });
+  if (!veiculoVisual.ok) throw new Error(`veículo visual ${veiculoVisual.status}`);
+  const veiculoVisualId = (await veiculoVisual.json()).id;
+  const consultaVisual = await fetch(
+    `http://localhost:8080/api/v1/veiculos/${veiculoVisualId}/documentos/consultar`,
+    { method: 'POST', headers: hManut },
+  );
+  if (!consultaVisual.ok) throw new Error(`consulta visual ${consultaVisual.status}`);
+  const enderecoVisual = {
+    logradouro: 'Rua da Captura',
+    numero: '10',
+    bairro: 'Centro',
+    cidade: 'Recife',
+    uf: 'PE',
+    cep: '50010000',
+    latitude: -8.05,
+    longitude: -34.9,
+    codigoIbge: '2611606',
+  };
+  const idClienteVisual = (
+    await (
+      await fetch('http://localhost:8080/api/v1/clientes?page=0&size=1', { headers: hOp })
+    ).json()
+  ).content[0].id;
+  const idCdVisual = (
+    await (
+      await fetch('http://localhost:8080/api/v1/centros-distribuicao?page=0&size=1', {
+        headers: hOp,
+      })
+    ).json()
+  ).content[0].id;
+  const pedidosVisual = [];
+  for (const nome of ['Destino Visual 1', 'Destino Visual 2', 'Destino Visual 3']) {
+    const pedido = await fetch('http://localhost:8080/api/v1/pedidos', {
+      method: 'POST',
+      headers: { ...hOp, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        idCliente: idClienteVisual,
+        idCd: idCdVisual,
+        tipoCarga: 'SECA',
+        janelaEntregaInicio: '2026-12-20T11:00:00Z',
+        janelaEntregaFim: '2026-12-21T18:00:00Z',
+        tomador: 'REMETENTE',
+        origem: enderecoVisual,
+        destino: enderecoVisual,
+        remetente: {
+          tipoPessoa: 'J',
+          documento: '12345678000195',
+          nome: 'Remetente Visual',
+          endereco: enderecoVisual,
+        },
+        destinatario: {
+          tipoPessoa: 'J',
+          documento: '12345678000195',
+          nome,
+          endereco: enderecoVisual,
+        },
+        itens: [
+          { descricao: 'Volume', quantidade: 1, pesoKg: 10, volumeM3: 1, valorDeclarado: 10 },
+        ],
+      }),
+    });
+    if (!pedido.ok) throw new Error(`pedido visual ${pedido.status}`);
+    pedidosVisual.push((await pedido.json()).id);
+  }
+  const criadaVisual = await fetch('http://localhost:8080/api/v1/viagens', {
+    method: 'POST',
+    headers: { ...hOp, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      pedidos: pedidosVisual,
+      veiculoId: veiculoVisualId,
+      motoristaId: motoristaVisual,
+      idCd: idCdVisual,
+      dataSaidaPrevista: '2026-12-23T12:00:00Z',
+    }),
+  });
+  if (!criadaVisual.ok)
+    throw new Error(`viagem visual ${criadaVisual.status} ${await criadaVisual.text()}`);
+  const corpoVisual = await criadaVisual.json();
+  if (corpoVisual.codigoViagem === 'VG-DEMO-1') throw new Error('captura caiu na viagem demo');
+  viagemVisual = corpoVisual.id;
+  function chaveVisual(modelo) {
+    const entropia = `${Date.now()}${Math.floor(Math.random() * 1e9)}`.replace(/\D/g, '');
+    const base = Array.from(
+      { length: 43 },
+      (_, indice) => entropia[indice % entropia.length] || '0',
+    );
+    base[20] = modelo[0];
+    base[21] = modelo[1];
+    const corpo = base.join('');
+    let soma = 0;
+    let peso = 2;
+    for (let indice = corpo.length - 1; indice >= 0; indice -= 1) {
+      soma += Number(corpo[indice]) * peso;
+      peso = peso === 9 ? 2 : peso + 1;
+    }
+    const resto = soma % 11;
+    return corpo + String(resto < 2 ? 0 : 11 - resto);
+  }
+  const agoraVisual = new Date().toISOString();
+  const docsVisual = [
+    {
+      tipo: 'MDFE',
+      serie: '1',
+      numero: (Date.now() % 100000) + 3,
+      chaveAcesso: chaveVisual('58'),
+      protocolo: 'PROTMDFE',
+      dataEmissao: agoraVisual,
+      valorTotal: 1000,
+    },
+    ...pedidosVisual.map((pedidoId, indice) => ({
+      tipo: 'CTE',
+      serie: '1',
+      numero: indice + 1,
+      chaveAcesso: chaveVisual('57'),
+      protocolo: 'PROTCTE',
+      dataEmissao: agoraVisual,
+      valorTotal: 800,
+      pedidoId,
+    })),
+  ];
+  for (const dados of docsVisual) {
+    const limite = `----visual${Date.now()}`;
+    const corpo = Buffer.concat([
+      Buffer.from(
+        `--${limite}\r\nContent-Disposition: form-data; name="dados"; filename="dados.json"\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(dados)}\r\n`,
+      ),
+      Buffer.from(
+        `--${limite}\r\nContent-Disposition: form-data; name="xml"; filename="doc.xml"\r\nContent-Type: application/xml\r\n\r\n<doc/>\r\n--${limite}--\r\n`,
+      ),
+    ]);
+    const doc = await fetch(
+      `http://localhost:8080/api/v1/viagens/${viagemVisual}/documentos-fiscais`,
+      {
+        method: 'POST',
+        headers: { ...hFin, 'content-type': `multipart/form-data; boundary=${limite}` },
+        body: corpo,
+      },
+    );
+    if (!doc.ok) throw new Error(`documento visual ${doc.status} ${await doc.text()}`);
+  }
+  const iniciadaVisual = await fetch(
+    `http://localhost:8080/api/v1/viagens/${viagemVisual}/iniciar`,
+    { method: 'POST', headers: hOp },
+  );
+  if (!iniciadaVisual.ok)
+    throw new Error(`iniciar visual ${iniciadaVisual.status} ${await iniciadaVisual.text()}`);
+  const tokenVisual = await tokenCom(emailVisual, 'Demo@12345');
+  let detalheF11 = 0;
+  let caminhoF11 = 0;
+  let erroF11 = 0;
+  let erroFotoF11 = 0;
+  let concluidaF11 = 0;
+  let ultimaF11 = 0;
+  let problemaFotoF11 = 0;
+  if (tokenVisual) {
+    await paginaF11.goto(`${origem}/login`);
+    await paginaF11.evaluate(
+      (valor) => sessionStorage.setItem('translog.token', valor),
+      tokenVisual,
+    );
+    await paginaF11.goto(`${origem}/motorista/viagem`);
+    await paginaF11.getByRole('heading', { level: 1 }).waitFor();
+    const verEntrega = paginaF11.getByRole('button', { name: 'Ver entrega' });
+    if (!(await verEntrega.count())) {
+      throw new Error(`captura sem entrega: ${await paginaF11.locator('body').innerText()}`);
+    }
+    {
+      await paginaF11.screenshot({ path: `${pastaF11}caminho.png` });
+      caminhoF11 = 1;
+      await paginaF11.getByRole('button', { name: 'Ver entrega' }).first().click();
+      await paginaF11.getByRole('heading', { name: 'Entrega' }).waitFor();
+      await paginaF11.screenshot({ path: `${pastaF11}detalhe.png` });
+      detalheF11 = 1;
+      await paginaF11.getByRole('link', { name: 'Marcar como entregue' }).click();
+      await paginaF11.getByRole('heading', { name: 'Confirmar entrega' }).waitFor();
+      await paginaF11.route('**/entregar**', (rota) =>
+        rota.fulfill({
+          status: 422,
+          contentType: 'application/json',
+          body: '{"detail":"falhou"}',
+        }),
+      );
+      await paginaF11.getByRole('button', { name: 'Confirmar entrega' }).click();
+      await paginaF11.getByRole('button', { name: 'Tentar de novo' }).waitFor();
+      await paginaF11.screenshot({ path: `${pastaF11}erro.png` });
+      erroF11 = 1;
+      await paginaF11.unroute('**/entregar**');
+      await paginaF11.route('**/comprovantes**', (rota) =>
+        rota.fulfill({
+          status: 422,
+          contentType: 'application/json',
+          body: '{"detail":"foto recusada"}',
+        }),
+      );
+      await paginaF11.getByLabel('Nome de quem recebeu').fill('Recebedor Visual');
+      await paginaF11.getByLabel('Documento de quem recebeu').fill('123');
+      await paginaF11.getByLabel('Adicionar foto').setInputFiles({
+        name: 'foto.png',
+        mimeType: 'image/png',
+        buffer: Buffer.from(
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+          'base64',
+        ),
+      });
+      await paginaF11.getByRole('button', { name: 'Confirmar entrega' }).click();
+      await paginaF11.getByRole('button', { name: 'Continuar sem foto' }).waitFor();
+      await paginaF11.screenshot({ path: `${pastaF11}erro-foto.png` });
+      erroFotoF11 = 1;
+      await paginaF11.unroute('**/comprovantes**');
+      await paginaF11.getByRole('button', { name: 'Continuar sem foto' }).click();
+      await paginaF11.getByRole('heading', { name: 'Entrega concluída' }).waitFor();
+      if (await paginaF11.getByRole('link', { name: 'Próxima entrega' }).count()) {
+        await paginaF11.screenshot({ path: `${pastaF11}concluida.png` });
+        concluidaF11 = 1;
+        await paginaF11.goto(`${origem}/motorista/viagem`);
+        await paginaF11.getByRole('button', { name: 'Registrar problema' }).last().click();
+        await paginaF11.getByLabel('Descrição').fill('Avaria da captura');
+        await paginaF11.getByLabel('Adicionar foto').setInputFiles({
+          name: 'foto.png',
+          mimeType: 'image/png',
+          buffer: Buffer.from(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+            'base64',
+          ),
+        });
+        await paginaF11.getByLabel('Nome de quem recebeu').fill('Recebedor Visual');
+        await paginaF11.getByLabel('Documento de quem recebeu').fill('123');
+        await paginaF11.route('**/comprovantes**', (rota) =>
+          rota.fulfill({
+            status: 422,
+            contentType: 'application/json',
+            body: '{"detail":"foto recusada"}',
+          }),
+        );
+        await paginaF11.getByRole('button', { name: 'Enviar problema' }).click();
+        await paginaF11.getByText('Ocorrência registrada. A foto não foi enviada.').waitFor();
+        await paginaF11.screenshot({ path: `${pastaF11}problema-foto.png` });
+        problemaFotoF11 = 1;
+        await paginaF11.unroute('**/comprovantes**');
+        await paginaF11.getByRole('button', { name: 'Continuar sem foto' }).click();
+        await paginaF11.getByRole('button', { name: 'Confirmar entrega', disabled: false }).click();
+        await paginaF11.getByRole('heading', { name: 'Confirmar entrega' }).waitFor();
+        await paginaF11.getByRole('button', { name: 'Confirmar entrega' }).click();
+        await paginaF11.getByRole('link', { name: 'Voltar para minha viagem' }).waitFor();
+        await paginaF11.screenshot({ path: `${pastaF11}ultima.png` });
+        ultimaF11 = 1;
+      } else {
+        await paginaF11.screenshot({ path: `${pastaF11}ultima.png` });
+        ultimaF11 = await paginaF11.getByRole('link', { name: 'Voltar para minha viagem' }).count();
+      }
+    }
+  }
+  const textoF11 = `# Relatório visual F11
+
+Captura em 390×844, aberta em http://localhost:5173. Os PNG ficam em \`frontend/.visual/F11/\`.
+
+Viagem própria do motorista exclusivo da captura. page.route só nos erros. F2–F10 não são regravados.
+
+## caminho
+
+Arquivo: \`caminho.png\`. Lista aberta: ${caminhoF11}.
+Frame Caminho em 3 toques (92:2015). Os toques seguintes são o detalhe e o confirmar, fotografados à parte.
+
+## detalhe
+
+Arquivo: \`detalhe.png\`. Tela aberta: ${detalheF11}.
+Frame Entrega — Detalhe (91:1928).
+
+## erro
+
+Arquivo: \`erro.png\`. Tentar de novo: ${erroF11}.
+Frame Erro ao enviar (92:1966). O POST de entrega foi recusado por page.route.
+
+## erro da foto
+
+Arquivo: \`erro-foto.png\`. Faixa da foto: ${erroFotoF11}.
+Frame Erro ao enviar — Foto (98:2174). O comprovante foi recusado por page.route. A entrega permanece.
+
+## concluída
+
+Arquivo: \`concluida.png\`. Próxima entrega: ${concluidaF11}.
+Frame Entrega concluída (92:1997).
+
+## última
+
+Arquivo: \`ultima.png\`. Voltar para minha viagem: ${ultimaF11}.
+Frame Entrega concluída — Última entrega (98:2139).
+
+## foto do problema
+
+Arquivo: \`problema-foto.png\`. Faixa da ocorrência: ${problemaFotoF11}.
+Frame Registrar problema — Foto pendente (98:2218). O comprovante foi recusado por page.route. A ocorrência permanece.
+`;
+  gravarRelatorio('F11', relatorioF11, textoF11);
+  if (viagemVisual) {
+    const detalhe = await fetch(`http://localhost:8080/api/v1/viagens/${viagemVisual}`, {
+      headers: hOp,
+    });
+    const corpo = await detalhe.json();
+    if (corpo.status === 'EM_ROTA') {
+      for (const pedido of corpo.pedidos ?? []) {
+        if (!pedido.id) continue;
+        const avarias = await fetch(`http://localhost:8080/api/v1/pedidos/${pedido.id}/avarias`, {
+          headers: hOp,
+        });
+        if (avarias.ok) {
+          for (const avaria of await avarias.json()) {
+            if (!avaria.id || avaria.status === 'ENCERRADA') continue;
+            await fetch(`http://localhost:8080/api/v1/avarias/${avaria.id}/encerrar`, {
+              method: 'POST',
+              headers: { ...hOp, 'content-type': 'application/json' },
+              body: JSON.stringify({ justificativa: 'Encerramento da captura' }),
+            });
+          }
+        }
+        await fetch(`http://localhost:8080/api/v1/pedidos/${pedido.id}/ocorrencias`, {
+          method: 'POST',
+          headers: { ...hOp, 'content-type': 'application/json' },
+          body: JSON.stringify({ tipo: 'ENTREGUE', descricao: 'Encerramento da captura' }),
+        });
+      }
+      await fetch(`http://localhost:8080/api/v1/viagens/${viagemVisual}/finalizar`, {
+        method: 'POST',
+        headers: hOp,
+      });
+    }
+  }
+  await telaF11.close();
 } finally {
   servidor?.kill('SIGTERM');
 }

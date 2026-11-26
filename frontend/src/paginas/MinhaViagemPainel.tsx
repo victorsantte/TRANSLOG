@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ChipEstado } from '../componentes/ChipEstado';
+import { FaixaAlerta } from '../componentes/Pecas';
 import { EstadoVazio } from '../componentes/EstadoVazio';
 import { EstadoTabela } from '../componentes/Tabela';
 import { TelaErro } from './Erro';
@@ -25,8 +26,17 @@ export type ModeloViagem =
       status: string;
       entregas: EntregaVista[];
       onConfirmar: (pedidoId: string) => void;
-      onProblema: (pedidoId: string, descricao: string) => void;
+      onAbrir?: (pedidoId: string) => void;
+      onProblema: (pedidoId: string, descricao: string) => Promise<number>;
+      onFotoProblema: (
+        ocorrenciaId: number,
+        arquivo: File,
+        nome: string,
+        documento: string,
+      ) => Promise<void>;
     };
+
+const TEXTO_FOTO_PROBLEMA = 'Ocorrência registrada. A foto não foi enviada.';
 
 const MOTIVO_INICIAR =
   'Iniciar a viagem usa POST /viagens/{id}/iniciar, que exige VIAGEM_GERENCIAR. Só o Operacional tem essa permissão.';
@@ -42,6 +52,48 @@ function motivoAcao(status: string): string {
 export function MinhaViagemPainel({ modelo }: { modelo: ModeloViagem }) {
   const [problemaDe, setProblemaDe] = useState<string | null>(null);
   const [descricao, setDescricao] = useState('');
+  const [arquivo, setArquivo] = useState<File | null>(null);
+  const [nome, setNome] = useState('');
+  const [documento, setDocumento] = useState('');
+  const [ocorrenciaId, setOcorrenciaId] = useState<number | null>(null);
+  const [falhaRegistro, setFalhaRegistro] = useState(false);
+  const [falhaFoto, setFalhaFoto] = useState(false);
+
+  function abrirProblema(pedidoId: string) {
+    setProblemaDe(pedidoId);
+    setDescricao('');
+    setArquivo(null);
+    setNome('');
+    setDocumento('');
+    setOcorrenciaId(null);
+    setFalhaRegistro(false);
+    setFalhaFoto(false);
+  }
+
+  async function enviarProblema(pedidoId: string) {
+    if (modelo.tipo !== 'viagem') return;
+    setFalhaRegistro(false);
+    setFalhaFoto(false);
+    let id = ocorrenciaId;
+    if (id == null) {
+      try {
+        id = await modelo.onProblema(pedidoId, descricao);
+        setOcorrenciaId(id);
+      } catch {
+        setFalhaRegistro(true);
+        return;
+      }
+    }
+    if (arquivo) {
+      try {
+        await modelo.onFotoProblema(id, arquivo, nome, documento);
+      } catch {
+        setFalhaFoto(true);
+        return;
+      }
+    }
+    setProblemaDe(null);
+  }
 
   if (modelo.tipo === 'carregando') {
     return (
@@ -92,6 +144,15 @@ export function MinhaViagemPainel({ modelo }: { modelo: ModeloViagem }) {
             <h2>{entrega.numero}</h2>
             <p>{entrega.destinatario}</p>
             <p>{entrega.endereco}</p>
+            {modelo.onAbrir ? (
+              <button
+                type="button"
+                data-acao={`entrega.abrir.${entrega.pedidoId}`}
+                onClick={() => modelo.onAbrir?.(entrega.pedidoId)}
+              >
+                Ver entrega
+              </button>
+            ) : null}
             <button
               type="button"
               data-acao={`entrega.confirmar.${entrega.pedidoId}`}
@@ -106,10 +167,7 @@ export function MinhaViagemPainel({ modelo }: { modelo: ModeloViagem }) {
               data-acao={`entrega.problema.${entrega.pedidoId}`}
               disabled={!emRota || !entrega.pendente}
               title={motivo || undefined}
-              onClick={() => {
-                setProblemaDe(entrega.pedidoId);
-                setDescricao('');
-              }}
+              onClick={() => abrirProblema(entrega.pedidoId)}
             >
               Registrar problema
             </button>
@@ -117,8 +175,7 @@ export function MinhaViagemPainel({ modelo }: { modelo: ModeloViagem }) {
               <form
                 onSubmit={(evento) => {
                   evento.preventDefault();
-                  modelo.onProblema(entrega.pedidoId, descricao);
-                  setProblemaDe(null);
+                  void enviarProblema(entrega.pedidoId);
                 }}
               >
                 <label>
@@ -129,6 +186,76 @@ export function MinhaViagemPainel({ modelo }: { modelo: ModeloViagem }) {
                     required
                   />
                 </label>
+                <label>
+                  Adicionar foto
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,application/pdf"
+                    data-acao={`entrega.problema.foto.${entrega.pedidoId}`}
+                    onChange={(evento) => setArquivo(evento.target.files?.[0] ?? null)}
+                  />
+                </label>
+                {arquivo ? (
+                  <>
+                    <label>
+                      Nome de quem recebeu
+                      <input
+                        value={nome}
+                        required
+                        data-acao={`entrega.problema.nome.${entrega.pedidoId}`}
+                        onChange={(evento) => setNome(evento.target.value)}
+                      />
+                    </label>
+                    <label>
+                      Documento de quem recebeu
+                      <input
+                        value={documento}
+                        required
+                        data-acao={`entrega.problema.documento.${entrega.pedidoId}`}
+                        onChange={(evento) => setDocumento(evento.target.value)}
+                      />
+                    </label>
+                  </>
+                ) : null}
+                {falhaRegistro ? (
+                  <>
+                    <FaixaAlerta
+                      nivel="Crítico"
+                      titulo="Nada foi enviado"
+                      mensagem="O registro do problema falhou."
+                    />
+                    <button
+                      type="button"
+                      data-acao={`entrega.problema.tentar.${entrega.pedidoId}`}
+                      onClick={() => void enviarProblema(entrega.pedidoId)}
+                    >
+                      Tentar de novo
+                    </button>
+                  </>
+                ) : null}
+                {falhaFoto ? (
+                  <>
+                    <FaixaAlerta
+                      nivel="Atenção"
+                      mostrarTitulo={false}
+                      mensagem={TEXTO_FOTO_PROBLEMA}
+                    />
+                    <button
+                      type="button"
+                      data-acao={`entrega.problema.foto.novamente.${entrega.pedidoId}`}
+                      onClick={() => void enviarProblema(entrega.pedidoId)}
+                    >
+                      Enviar foto de novo
+                    </button>
+                    <button
+                      type="button"
+                      data-acao={`entrega.problema.foto.pular.${entrega.pedidoId}`}
+                      onClick={() => setProblemaDe(null)}
+                    >
+                      Continuar sem foto
+                    </button>
+                  </>
+                ) : null}
                 <button type="submit" data-acao={`entrega.problema.enviar.${entrega.pedidoId}`}>
                   Enviar problema
                 </button>

@@ -30,6 +30,7 @@ import { TabelaFrete } from '../paginas/TabelaFrete';
 import { Usuarios } from '../paginas/Usuarios';
 import { Veiculo } from '../paginas/Veiculo';
 import { Veiculos } from '../paginas/Veiculos';
+import { EntregaConcluida, EntregaConfirmar, EntregaDetalhe } from '../paginas/Entrega';
 import { MinhaViagem } from '../paginas/MinhaViagem';
 import { CustosViagem, MontarViagem, ViagemDetalhe, ViagemRoteiro } from '../paginas/Viagem';
 import { Viagens } from '../paginas/Viagens';
@@ -433,6 +434,30 @@ export function App() {
                 element={
                   <Guarda perfis={['Motorista']}>
                     <MinhaViagem />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/motorista/entrega/:id"
+                element={
+                  <Guarda perfis={['Motorista']}>
+                    <EntregaDetalhe />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/motorista/entrega/:id/confirmar"
+                element={
+                  <Guarda perfis={['Motorista']}>
+                    <EntregaConfirmar />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/motorista/entrega/:id/concluida"
+                element={
+                  <Guarda perfis={['Motorista']}>
+                    <EntregaConcluida />
                   </Guarda>
                 }
               />

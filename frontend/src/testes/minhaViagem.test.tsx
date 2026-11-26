@@ -18,7 +18,8 @@ function viagem(status: string) {
         status,
         entregas: [entrega],
         onConfirmar: () => undefined,
-        onProblema: () => undefined,
+        onProblema: () => Promise.resolve(1),
+        onFotoProblema: () => Promise.resolve(),
       }}
     />,
   );

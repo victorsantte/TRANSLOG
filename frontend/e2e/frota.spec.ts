@@ -133,5 +133,5 @@ test('motorista abre os próprios dados sem a lista de motivos', async ({ page }
   await page.goto('/meus-dados');
   await expect(page.getByRole('heading', { name: 'Meus dados' })).toBeVisible();
   await expect(page.getByText('Motivos')).toHaveCount(0);
-  await expect(page.getByText(/APTO|INAPTO/)).toBeVisible();
+  await expect(page.getByText(/Apto|Inapto/)).toBeVisible();
 });

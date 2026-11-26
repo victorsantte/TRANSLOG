@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from 'react-router';
 import { api, URL_API } from '../api/cliente';
 import { lerToken } from '../api/sessao';
 import { MinhaViagemPainel, type EntregaVista, type ModeloViagem } from './MinhaViagemPainel';
@@ -6,6 +7,7 @@ import { MinhaViagemPainel, type EntregaVista, type ModeloViagem } from './Minha
 // @figma https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=91-1837
 // @figma https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=91-1996
 // @figma https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=92-1896
+// @figma https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=98-2218
 // @figma https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=92-1935
 // @figma https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=98-2152
 
@@ -21,6 +23,7 @@ function enderecoDe(entrega: {
 
 export function MinhaViagem() {
   const cliente = useQueryClient();
+  const navegar = useNavigate();
   const consulta = useQuery({
     queryKey: ['minha-viagem'],
     queryFn: async () => {
@@ -35,23 +38,41 @@ export function MinhaViagem() {
     },
   });
 
-  async function confirmar(pedidoId: string) {
+  async function problema(pedidoId: string, descricao: string): Promise<number> {
     const token = lerToken();
-    if (!token) return;
-    const resposta = await fetch(
-      `${URL_API}/api/v1/motorista/minha-viagem/pedidos/${pedidoId}/entregar?descricao=Entrega%20confirmada`,
-      { method: 'POST', headers: { authorization: `Bearer ${token}` } },
-    );
-    if (!resposta.ok) throw new Error('entrega');
+    if (!token) throw new Error('sessão');
+    const resposta = await fetch(`${URL_API}/api/v1/pedidos/${pedidoId}/ocorrencias`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ tipo: 'AVARIA', descricao }),
+    });
+    if (!resposta.ok) throw new Error('problema');
+    const corpo = (await resposta.json()) as { id?: number };
+    if (corpo.id == null) throw new Error('problema');
     await cliente.invalidateQueries({ queryKey: ['minha-viagem'] });
+    return corpo.id;
   }
 
-  async function problema(pedidoId: string, descricao: string) {
-    const { response } = await api.POST('/api/v1/pedidos/{pedidoId}/ocorrencias', {
-      params: { path: { pedidoId } },
-      body: { tipo: 'AVARIA', descricao },
+  async function fotoDoProblema(
+    ocorrenciaId: number,
+    arquivo: File,
+    nome: string,
+    documento: string,
+  ) {
+    const token = lerToken();
+    if (!token) throw new Error('sessão');
+    const params = new URLSearchParams({
+      tipo: 'FOTO',
+      nomeRecebedor: nome,
+      documentoRecebedor: documento,
     });
-    if (!response.ok) throw new Error('problema');
+    const corpo = new FormData();
+    corpo.append('arquivo', arquivo);
+    const resposta = await fetch(
+      `${URL_API}/api/v1/ocorrencias/${ocorrenciaId}/comprovantes?${params.toString()}`,
+      { method: 'POST', headers: { authorization: `Bearer ${token}` }, body: corpo },
+    );
+    if (!resposta.ok) throw new Error('foto');
     await cliente.invalidateQueries({ queryKey: ['minha-viagem'] });
   }
 
@@ -77,8 +98,10 @@ export function MinhaViagem() {
     codigo: dados.codigo ?? 'Viagem',
     status: dados.status ?? '',
     entregas,
-    onConfirmar: (pedidoId) => void confirmar(pedidoId),
-    onProblema: (pedidoId, descricao) => void problema(pedidoId, descricao),
+    onAbrir: (pedidoId) => void navegar(`/motorista/entrega/${pedidoId}`),
+    onConfirmar: (pedidoId) => void navegar(`/motorista/entrega/${pedidoId}/confirmar`),
+    onProblema: problema,
+    onFotoProblema: fotoDoProblema,
   };
   return <MinhaViagemPainel modelo={modelo} />;
 }
