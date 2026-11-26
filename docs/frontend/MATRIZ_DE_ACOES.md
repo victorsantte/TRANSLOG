@@ -209,3 +209,34 @@ Figma: 3 instâncias interativas
 | TL-MOTORISTA-MOTIVOS | Motorista — Detalhe           | Motivos            | Administração, Operacional | GET /api/v1/motoristas/{id}/aptidao    | MOTORISTA_GERENCIAR | funciona | e2e/frota.spec.ts |
 | TL-MOTORISTA-CHIP    | Motorista — Visão do próprio  | Chip de aptidão    | Motorista                  | GET /api/v1/motoristas/meu             | autenticado         | funciona | e2e/frota.spec.ts |
 | TL-MOTORISTA-LISTA   | Motorista — Visão do próprio  | Lista de motivos   | Motorista                  | GET /api/v1/motoristas/{id}/aptidao    | MOTORISTA_GERENCIAR | removido | e2e/frota.spec.ts |
+
+## Pedidos
+
+Figma: 4 instâncias interativas
+
+| ID                 | Frame          | Elemento     | Perfis                | Endpoint                       | Permissão        | Estado       | Teste                        |
+| ------------------ | -------------- | ------------ | --------------------- | ------------------------------ | ---------------- | ------------ | ---------------------------- |
+| TL-PEDIDO-NOVO     | Pedidos        | Novo pedido  | Gestão, Operacional   | POST /api/v1/pedidos           | PEDIDO_GERENCIAR | funciona     | e2e/operacao.spec.ts         |
+| TL-PEDIDO-CANCELAR | Pedido         | Cancelar     | Gestão, Operacional   | POST /api/v1/pedidos/{id}/cancelar | PEDIDO_GERENCIAR | funciona     | e2e/operacao.spec.ts         |
+| TL-PEDIDO-EDITAR   | Pedido em rota | Editar       | Gestão, Operacional   | PUT /api/v1/pedidos/{id}       | PEDIDO_GERENCIAR | desabilitado | e2e/operacao.spec.ts         |
+| TL-PEDIDO-JANELA   | Pedido — Novo  | Fim da janela | Gestão, Operacional  | POST /api/v1/pedidos           | PEDIDO_GERENCIAR | desabilitado | src/testes/operacao.test.ts  |
+| TL-PEDIDO-PERIODO  | Pedidos        | Período      | Gestão, Operacional   | GET /api/v1/pedidos            | PEDIDO_GERENCIAR | removido     | src/testes/operacao.test.ts  |
+
+Editar e cancelar ficam desabilitados quando o status não é anterior a EM_ROTA. O período não existe na consulta.
+
+## Armazém
+
+Figma: 4 instâncias interativas
+
+| ID                  | Frame                         | Elemento         | Perfis      | Endpoint                                      | Permissão         | Estado   | Teste                        |
+| ------------------- | ----------------------------- | ---------------- | ----------- | --------------------------------------------- | ----------------- | -------- | ---------------------------- |
+| TL-LOTE-RECEBER     | Lotes e movimentação          | Receber lote     | Operacional | POST /api/v1/lotes                            | ARMAZEM_GERENCIAR | funciona | e2e/operacao.spec.ts         |
+| TL-LOTE-MOVER       | Lotes e movimentação          | Movimentar lote  | Operacional | POST /api/v1/lotes/{id}/movimentacoes         | ARMAZEM_GERENCIAR | funciona | e2e/operacao.spec.ts         |
+| TL-LOTE-GESTAO      | Lotes (Gestão, somente leitura) | Movimentar lote | Gestão     | POST /api/v1/lotes/{id}/movimentacoes         | ARMAZEM_GERENCIAR | removido | e2e/operacao.spec.ts         |
+| TL-AVARIA-REGISTRAR | Avarias                       | Registrar avaria | Operacional | POST /api/v1/pedidos/{pedidoId}/avarias       | ARMAZEM_GERENCIAR | funciona | e2e/operacao.spec.ts         |
+| TL-AVARIA-JUSTIFICAR | Avarias                      | Justificar       | Operacional | POST /api/v1/avarias/{id}/justificar          | ARMAZEM_GERENCIAR | funciona | e2e/operacao.spec.ts         |
+| TL-AVARIA-ENCERRAR  | Avarias                       | Encerrar avaria  | Operacional | POST /api/v1/avarias/{id}/encerrar            | ARMAZEM_GERENCIAR | funciona | e2e/operacao.spec.ts         |
+| TL-AVARIA-GESTAO    | Avarias (Gestão, somente leitura) | Ações        | Gestão      | POST /api/v1/avarias/{id}/justificar          | ARMAZEM_GERENCIAR | removido | e2e/operacao.spec.ts         |
+| TL-AVARIA-FIM       | Avarias                       | Ação encerrada   | Operacional | POST /api/v1/avarias/{id}/encerrar            | ARMAZEM_GERENCIAR | removido | src/testes/operacao.test.ts  |
+
+A Gestão vê a nota de somente leitura. Encerrada não tem ação. Pendente justifica; justificada encerra.
