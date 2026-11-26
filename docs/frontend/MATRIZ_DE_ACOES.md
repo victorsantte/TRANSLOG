@@ -240,3 +240,38 @@ Figma: 4 instâncias interativas
 | TL-AVARIA-FIM       | Avarias                       | Ação encerrada   | Operacional | POST /api/v1/avarias/{id}/encerrar            | ARMAZEM_GERENCIAR | removido | src/testes/operacao.test.ts  |
 
 A Gestão vê a nota de somente leitura. Encerrada não tem ação. Pendente justifica; justificada encerra.
+
+## Faturamento
+
+Figma: 2 instâncias interativas
+
+| ID                 | Frame         | Elemento | Perfis                | Endpoint                              | Permissão          | Estado   | Teste                     |
+| ------------------ | ------------- | -------- | --------------------- | ------------------------------------- | ------------------ | -------- | ------------------------- |
+| TL-FATURA-ABRIR    | Faturamento   | Abrir    | Diretoria, Financeiro | GET /api/v1/faturamentos/{id}         | RELATORIO_FINANCEIRO | funciona | e2e/financeiro.spec.ts    |
+| TL-FATURA-CANCELAR | Faturamento   | Cancelar | Diretoria, Financeiro | POST /api/v1/faturamentos/{id}/cancelar | FATURAMENTO_EMITIR | funciona | src/testes/financeiro.test.ts |
+| TL-FATURA-NOVA     | Faturamento   | Nova fatura | Diretoria, Financeiro | —                                   | FATURAMENTO_EMITIR | removido | e2e/financeiro.spec.ts    |
+
+Não há POST de fatura nem lista de pedidos elegíveis. A tela não desenha Nova fatura.
+
+## Lançamentos
+
+Figma: 3 instâncias interativas
+
+| ID                    | Frame        | Elemento              | Perfis                | Endpoint                               | Permissão        | Estado   | Teste                  |
+| --------------------- | ------------ | --------------------- | --------------------- | -------------------------------------- | ---------------- | -------- | ---------------------- |
+| TL-LANCAMENTO-LIQUIDAR | Lançamentos | Marcar como pago      | Diretoria, Financeiro | PUT /api/v1/lancamentos/{id}/liquidar  | CONTAS_CONSULTAR | funciona | e2e/financeiro.spec.ts |
+| TL-LANCAMENTO-GESTAO  | Lançamentos  | Liquidar              | Gestão                | PUT /api/v1/lancamentos/{id}/liquidar  | CONTAS_CONSULTAR | removido | e2e/financeiro.spec.ts |
+| TL-LANCAMENTO-DIAS    | Lançamentos  | Dias de atraso        | Diretoria, Financeiro | GET /api/v1/lancamentos                | CONTAS_CONSULTAR | indisponível | e2e/financeiro.spec.ts |
+
+O status aparece com o texto da API. Não há Conciliado. Dias de atraso não vêm no payload.
+
+## Relatórios
+
+Figma: 2 instâncias interativas
+
+| ID                | Frame      | Elemento | Perfis                | Endpoint                         | Permissão            | Estado   | Teste                     |
+| ----------------- | ---------- | -------- | --------------------- | -------------------------------- | -------------------- | -------- | ------------------------- |
+| TL-RELATORIO-GERAR | Relatórios | Gerar    | Diretoria, Financeiro | POST /api/v1/relatorios          | RELATORIO_FINANCEIRO | funciona | src/testes/financeiro.test.ts |
+| TL-RELATORIO-BAIXAR | Relatórios | Baixar   | Diretoria, Financeiro | GET /api/v1/relatorios/{id}/arquivo | RELATORIO_FINANCEIRO | funciona | src/testes/financeiro.test.ts |
+
+A Gestão não vê o tipo FINANCEIRO. A lista histórica do frame não existe.

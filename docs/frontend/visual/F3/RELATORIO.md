@@ -15,4 +15,4 @@ Barra lateral 264 px (esperado 264). Barra superior 72 px (esperado 72).
 ## viagens
 
 Arquivo: `viagens.png`. Lista em consulta.
-Tabela 952×126 px.
+Tabela 952×406 px.

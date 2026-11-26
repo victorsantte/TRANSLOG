@@ -11,6 +11,7 @@
 | F6    | administração | Usuários, auditoria, clientes, contratos e tabelas de frete.                                                                         |
 | F7    | frota         | Veículos, manutenção, motoristas, jornada e a visão do próprio motorista.                                                            |
 | F8    | operação      | Pedidos, pedido em rota, armazém, lotes, movimentação e avarias.                                                                     |
+| F9    | financeiro    | Faturamento, lançamentos, liquidação e relatório da sessão. Nova fatura e dias de atraso ficam pendentes.                            |
 
 `npm run verificar` cobre lint, formatação, typecheck, testes e build.
 
