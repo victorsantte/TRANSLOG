@@ -427,6 +427,94 @@ Frame Manutenção — Ordens de serviço (62:4621).
   writeFileSync(relatorioF7, textoF7);
   await telaF7.close();
   console.log('visual F7: relatório em docs/frontend/visual/F7/RELATORIO.md');
+
+  const pastaF8 = new URL('../.visual/F8/', import.meta.url).pathname;
+  const relatorioF8 = new URL('../../docs/frontend/visual/F8/RELATORIO.md', import.meta.url)
+    .pathname;
+  mkdirSync(pastaF8, { recursive: true });
+  mkdirSync(new URL('../../docs/frontend/visual/F8/', import.meta.url).pathname, {
+    recursive: true,
+  });
+  const telaF8 = await chromium.launch();
+  const paginaF8 = await telaF8.newPage({ viewport: { width: 1280, height: 800 } });
+  await paginaF8.goto(`${origem}/login`);
+  await paginaF8.evaluate(
+    (valor) => sessionStorage.setItem('translog.token', valor),
+    tokenOperacional,
+  );
+  await paginaF8.goto(`${origem}/pedidos/novo`);
+  await paginaF8.getByRole('heading', { name: 'Novo pedido' }).waitFor();
+  await paginaF8.getByLabel('Início').fill('2026-11-28T10:00');
+  await paginaF8.getByLabel('Fim').fill('2026-11-27T10:00');
+  await paginaF8.getByRole('button', { name: 'Criar pedido' }).click();
+  await paginaF8.getByText('A data final é anterior à inicial.').waitFor();
+  await paginaF8.screenshot({ path: `${pastaF8}novo.png` });
+  const erroJanela = await paginaF8.getByText('A data final é anterior à inicial.').count();
+  await paginaF8.route('**/api/v1/centros-distribuicao/*/posicoes**', (rota) =>
+    rota.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        content: [
+          { id: 9001, codigo: 'P-01', ocupada: false, idCd: 1 },
+          { id: 9002, codigo: 'P-02', ocupada: true, idCd: 1 },
+        ],
+        page: { size: 100, number: 0, totalElements: 2, totalPages: 1 },
+      }),
+    }),
+  );
+  await paginaF8.route('**/api/v1/lotes**', (rota) => {
+    if (rota.request().method() !== 'GET') return rota.continue();
+    return rota.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        content: [
+          {
+            id: 1,
+            codigoLote: 'LT-CAPTURA',
+            status: 'ARMAZENADO',
+            pedidoId: '00000000-0000-0000-0000-000000000000',
+            posicaoAtualId: 9002,
+          },
+        ],
+        page: { size: 100, number: 0, totalElements: 1, totalPages: 1 },
+      }),
+    });
+  });
+  await paginaF8.goto(`${origem}/armazem/posicoes`);
+  await paginaF8.getByText('LT-CAPTURA').waitFor();
+  await paginaF8.screenshot({ path: `${pastaF8}posicoes.png` });
+  const livres = await paginaF8.getByText('Livre', { exact: true }).count();
+  const loteCaptura = await paginaF8.getByText('LT-CAPTURA').count();
+  await paginaF8.unroute('**/api/v1/centros-distribuicao/*/posicoes**');
+  await paginaF8.unroute('**/api/v1/lotes**');
+  await paginaF8.goto(`${origem}/armazem/avarias`);
+  await paginaF8.getByText('Mostrando avarias dos pedidos carregados nesta página.').waitFor();
+  await paginaF8.screenshot({ path: `${pastaF8}avarias.png` });
+  const registrar = await paginaF8.getByRole('button', { name: 'Registrar avaria' }).count();
+  const textoF8 = `# Relatório visual F8
+
+Captura em 1280×800, aberta em http://localhost:5173. Os PNG ficam em \`frontend/.visual/F8/\`.
+
+## novo pedido
+
+Arquivo: \`novo.png\`. Erro de janela na tela: ${erroJanela}.
+Frame Pedido — Novo (70:2188), comparado nesta captura. O fim foi preenchido antes do início e o campo mostrou "A data final é anterior à inicial." Nenhum pedido foi gravado.
+
+## posições
+
+Arquivo: \`posicoes.png\`. Células Livre: ${livres}. Célula com lote: ${loteCaptura}.
+Frame Armazém — Posições (70:3307). O GET de posições e o de lotes foram respondidos por page.route. P-01 está livre e P-02 mostra LT-CAPTURA. O cadastro real não tem posições. Bloqueada não entrou: PosicaoView não tem esse estado.
+
+## avarias
+
+Arquivo: \`avarias.png\`. Botão Registrar avaria: ${registrar}.
+Frame Armazém — Avarias (70:3873). A lista é a da API, por pedido da página.
+`;
+  writeFileSync(relatorioF8, textoF8);
+  await telaF8.close();
+  console.log('visual F8: relatório em docs/frontend/visual/F8/RELATORIO.md');
 } finally {
   servidor?.kill('SIGTERM');
 }

@@ -247,6 +247,43 @@
   background: var(--superficie-selecionada);
 }
 
+.tipos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacamento-8);
+}
+
+.posicoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--espacamento-16);
+}
+
+.posicao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacamento-8);
+  min-height: 88px;
+  padding: var(--espacamento-16);
+  border: var(--borda-espessura) solid var(--borda-padrao);
+  border-radius: var(--raio-6);
+  background: var(--superficie-card);
+}
+
+.ocupada {
+  background: var(--superficie-destaque-1);
+}
+
+.bloqueada {
+  background: var(--superficie-bloqueada);
+}
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacamento-16);
+}
+
 @media (max-width: 720px) {
   .grade,
   .par,

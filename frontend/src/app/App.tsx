@@ -15,7 +15,10 @@ import { ConfirmarSenha, RecuperarSenha } from '../paginas/RecuperarSenha';
 import { Dashboard } from '../paginas/Dashboard';
 import { Inicio } from '../paginas/Inicio';
 import { Login } from '../paginas/Login';
+import { Armazem } from '../paginas/Armazem';
 import { Ordens, NovaOrdem, Pecas, PlanosManutencao } from '../paginas/Manutencao';
+import { Pedido } from '../paginas/Pedido';
+import { NovoPedido, Pedidos } from '../paginas/Pedidos';
 import { MeusDados, Motorista, Motoristas } from '../paginas/Motoristas';
 import { MinhaConta } from '../paginas/MinhaConta';
 import { Notificacoes } from '../paginas/Notificacoes';
@@ -45,7 +48,9 @@ const rotas = [...new Set(MENU.map((item) => item.rota))].filter(
     rota !== '/clientes' &&
     rota !== '/veiculos' &&
     rota !== '/manutencao/ordens' &&
-    rota !== '/motoristas',
+    rota !== '/motoristas' &&
+    rota !== '/pedidos' &&
+    rota !== '/armazem/posicoes',
 );
 
 function perfisDaRota(rota: string): Perfil[] {
@@ -293,6 +298,54 @@ export function App() {
                 element={
                   <Guarda perfis={['Motorista']}>
                     <MeusDados />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/pedidos"
+                element={
+                  <Guarda perfis={['Operacional', 'Gestão']}>
+                    <Pedidos />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/pedidos/novo"
+                element={
+                  <Guarda perfis={['Operacional', 'Gestão']}>
+                    <NovoPedido />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/pedidos/:id"
+                element={
+                  <Guarda perfis={['Operacional', 'Gestão']}>
+                    <Pedido />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/armazem/posicoes"
+                element={
+                  <Guarda perfis={['Operacional', 'Gestão']}>
+                    <Armazem aba="posicoes" />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/armazem/lotes"
+                element={
+                  <Guarda perfis={['Operacional', 'Gestão']}>
+                    <Armazem aba="lotes" />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/armazem/avarias"
+                element={
+                  <Guarda perfis={['Operacional', 'Gestão']}>
+                    <Armazem aba="avarias" />
                   </Guarda>
                 }
               />
