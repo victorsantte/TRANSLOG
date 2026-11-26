@@ -7,6 +7,9 @@ import { Guarda } from '../auth/Guarda';
 import { Casca } from '../casca/Casca';
 import { PainelDiagnostico } from '../diagnostico/Painel';
 import { Auditoria } from '../paginas/Auditoria';
+import { Faturamento, Faturamentos } from '../paginas/Faturamento';
+import { Lancamentos } from '../paginas/Lancamentos';
+import { Relatorios } from '../paginas/Relatorios';
 import { ClienteDetalhe } from '../paginas/Cliente';
 import { Clientes, NovoCliente } from '../paginas/Clientes';
 import { Construcao } from '../paginas/Construcao';
@@ -50,7 +53,10 @@ const rotas = [...new Set(MENU.map((item) => item.rota))].filter(
     rota !== '/manutencao/ordens' &&
     rota !== '/motoristas' &&
     rota !== '/pedidos' &&
-    rota !== '/armazem/posicoes',
+    rota !== '/armazem/posicoes' &&
+    rota !== '/faturamento' &&
+    rota !== '/lancamentos' &&
+    rota !== '/relatorios',
 );
 
 function perfisDaRota(rota: string): Perfil[] {
@@ -346,6 +352,38 @@ export function App() {
                 element={
                   <Guarda perfis={['Operacional', 'Gestão']}>
                     <Armazem aba="avarias" />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/faturamento"
+                element={
+                  <Guarda perfis={['Financeiro', 'Diretoria']}>
+                    <Faturamentos />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/faturamento/:id"
+                element={
+                  <Guarda perfis={['Financeiro', 'Diretoria']}>
+                    <Faturamento />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/lancamentos"
+                element={
+                  <Guarda perfis={['Financeiro', 'Diretoria']}>
+                    <Lancamentos />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/relatorios"
+                element={
+                  <Guarda perfis={['Financeiro', 'Diretoria', 'Gestão']}>
+                    <Relatorios />
                   </Guarda>
                 }
               />

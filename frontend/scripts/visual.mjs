@@ -515,6 +515,59 @@ Frame Armazém — Avarias (70:3873). A lista é a da API, por pedido da página
   writeFileSync(relatorioF8, textoF8);
   await telaF8.close();
   console.log('visual F8: relatório em docs/frontend/visual/F8/RELATORIO.md');
+
+  const pastaF9 = new URL('../.visual/F9/', import.meta.url).pathname;
+  const relatorioF9 = new URL('../../docs/frontend/visual/F9/RELATORIO.md', import.meta.url)
+    .pathname;
+  mkdirSync(pastaF9, { recursive: true });
+  mkdirSync(new URL('../../docs/frontend/visual/F9/', import.meta.url).pathname, {
+    recursive: true,
+  });
+  const telaF9 = await chromium.launch();
+  const paginaF9 = await telaF9.newPage({ viewport: { width: 1280, height: 800 } });
+  async function abrirF9(rota, titulo) {
+    await paginaF9.goto(`${origem}/login`);
+    await paginaF9.evaluate(
+      (valor) => sessionStorage.setItem('translog.token', valor),
+      tokenFinanceiro,
+    );
+    await paginaF9.goto(`${origem}${rota}`);
+    await paginaF9.getByRole('heading', { level: 1, name: titulo }).waitFor();
+  }
+  await abrirF9('/faturamento', 'Faturamento');
+  await paginaF9.screenshot({ path: `${pastaF9}faturamento.png` });
+  const semNova = await paginaF9.getByRole('button', { name: 'Nova fatura' }).count();
+  await abrirF9('/lancamentos', 'Lançamentos');
+  await paginaF9.getByText('Dias de atraso indisponíveis.').waitFor();
+  await paginaF9.screenshot({ path: `${pastaF9}lancamentos.png` });
+  const avisos = await paginaF9.getByText('Dias de atraso indisponíveis.').count();
+  await abrirF9('/relatorios', 'Relatórios');
+  await paginaF9.screenshot({ path: `${pastaF9}relatorio.png` });
+  const gerar = await paginaF9.getByRole('button', { name: 'Gerar' }).count();
+  const textoF9 = `# Relatório visual F9
+
+Captura em 1280×800, aberta em http://localhost:5173. Os PNG ficam em \`frontend/.visual/F9/\`.
+
+Os frames Nova fatura, Conciliação e Inadimplência não estão no arquivo. A comparação usa Faturamento, Lançamentos e Relatórios.
+
+## faturamento
+
+Arquivo: \`faturamento.png\`. Botão Nova fatura: ${semNova}.
+Frame Faturamento (82:3984). Não há POST de fatura nem lista de pedidos elegíveis. O texto da tela diz que o faturamento nasce da viagem concluída.
+
+## lançamentos
+
+Arquivo: \`lancamentos.png\`. Aviso de dias de atraso: ${avisos}.
+Frame Lançamentos (82:4975). O status sai com o texto da API. Não há status Conciliado nem campo de dias de atraso.
+
+## relatório
+
+Arquivo: \`relatorio.png\`. Botão Gerar: ${gerar}.
+Frame Relatórios (82:6850). O arquivo da sessão pode ser baixado. A lista histórica do frame não existe na API.
+`;
+  writeFileSync(relatorioF9, textoF9);
+  await telaF9.close();
+  console.log('visual F9: relatório em docs/frontend/visual/F9/RELATORIO.md');
 } finally {
   servidor?.kill('SIGTERM');
 }
