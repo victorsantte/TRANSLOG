@@ -115,6 +115,94 @@ async function motoristaExclusivo(request: APIRequestContext) {
   return id;
 }
 
+async function pedidoExclusivo(request: APIRequestContext, token: string) {
+  const cabecalho = { Authorization: `Bearer ${token}` };
+  const clientes = await request.get('http://localhost:8080/api/v1/clientes?page=0&size=1', {
+    headers: cabecalho,
+  });
+  const centros = await request.get(
+    'http://localhost:8080/api/v1/centros-distribuicao?page=0&size=1',
+    { headers: cabecalho },
+  );
+  expect(clientes.ok() && centros.ok()).toBeTruthy();
+  const idCliente = ((await clientes.json()) as { content: Array<{ id?: number }> }).content[0]?.id;
+  const idCd = ((await centros.json()) as { content: Array<{ id?: number }> }).content[0]?.id;
+  const endereco = {
+    logradouro: 'Rua do Teste',
+    numero: '100',
+    bairro: 'Centro',
+    cidade: 'Recife',
+    uf: 'PE',
+    cep: '50010000',
+    latitude: -8.05,
+    longitude: -34.9,
+    codigoIbge: '2611606',
+  };
+  const criado = await request.post('http://localhost:8080/api/v1/pedidos', {
+    headers: cabecalho,
+    data: {
+      idCliente,
+      idCd,
+      tipoCarga: 'SECA',
+      janelaEntregaInicio: '2026-12-20T11:00:00Z',
+      janelaEntregaFim: '2026-12-21T18:00:00Z',
+      tomador: 'REMETENTE',
+      origem: endereco,
+      destino: endereco,
+      remetente: { tipoPessoa: 'J', documento: '12345678000195', nome: 'Remetente E2E', endereco },
+      destinatario: {
+        tipoPessoa: 'J',
+        documento: '12345678000195',
+        nome: 'Destino E2E',
+        endereco,
+      },
+      itens: [
+        {
+          descricao: 'Volume de teste',
+          quantidade: 1,
+          pesoKg: 10,
+          volumeM3: 1,
+          valorDeclarado: 10,
+        },
+      ],
+    },
+  });
+  if (!criado.ok()) expect(criado.ok(), await criado.text()).toBeTruthy();
+  return (await criado.json()) as { id?: string; idCd?: number };
+}
+
+async function veiculoExclusivo(request: APIRequestContext) {
+  const token = await tokenDe(request, 'manutencao@translog.local', 'Demo@12345');
+  const cabecalho = { Authorization: `Bearer ${token}` };
+  const n = Date.now() % 1000000;
+  const criado = await request.post('http://localhost:8080/api/v1/veiculos', {
+    headers: cabecalho,
+    data: {
+      placa: `FIN${String(n % 10000).padStart(4, '0')}`,
+      renavam: `1${String(n).padStart(9, '0')}0`,
+      chassi: `9BWZZZ377VF${String(n).padStart(6, '0')}`,
+      marca: 'Volvo',
+      modelo: 'FH',
+      anoFabricacao: 2022,
+      tipo: 'CAVALO_TRATOR',
+      origemFrota: 'PROPRIA',
+      capacidadeMaxKg: 1000,
+      capacidadeMaxM3: 10,
+      kmAtual: 1000,
+      taraKg: 900,
+      ufLicenciamento: 'PE',
+    },
+  });
+  if (!criado.ok()) expect(criado.ok(), await criado.text()).toBeTruthy();
+  const id = ((await criado.json()) as { id?: string }).id ?? '';
+  const consulta = await request.post(
+    `http://localhost:8080/api/v1/veiculos/${id}/documentos/consultar`,
+    { headers: cabecalho },
+  );
+  if (!consulta.ok()) expect(consulta.ok(), await consulta.text()).toBeTruthy();
+  return id;
+}
+
 test('financeiro registra um pagamento e o status muda', async ({ page, request }) => {
   let viagemId = '';
   let tokenOp = '';
@@ -125,35 +213,35 @@ test('financeiro registra um pagamento e o status muda', async ({ page, request 
     expect(loginOp.ok()).toBeTruthy();
     tokenOp = ((await loginOp.json()) as { accessToken?: string }).accessToken ?? '';
     const cabecalho = { Authorization: `Bearer ${tokenOp}` };
-    const pedidos = await request.get(
-      'http://localhost:8080/api/v1/pedidos?page=0&size=5&status=AGUARDANDO_CONSOLIDACAO',
+    const pedido = await pedidoExclusivo(request, tokenOp);
+    const veiculoId = await veiculoExclusivo(request);
+    const motoristaId = await motoristaExclusivo(request);
+    expect(pedido?.id && pedido.idCd && motoristaId && veiculoId).toBeTruthy();
+    const presas = await request.get(
+      `http://localhost:8080/api/v1/viagens?page=0&size=20&status=PLANEJADA&motoristaId=${motoristaId}`,
       { headers: cabecalho },
     );
-    expect(pedidos.ok()).toBeTruthy();
-    const pedido = ((await pedidos.json()) as { content: Array<{ id?: string; idCd?: number }> })
-      .content[0];
-    const veiculos = await request.get('http://localhost:8080/api/v1/veiculos/aptos', {
-      headers: cabecalho,
-    });
-    expect(veiculos.ok()).toBeTruthy();
-    const listaVeiculos = (await veiculos.json()) as Array<{ id?: string }>;
-    const motoristaId = await motoristaExclusivo(request);
-    expect(pedido?.id && pedido.idCd && motoristaId).toBeTruthy();
-    for (const veiculo of listaVeiculos) {
-      const criada = await request.post('http://localhost:8080/api/v1/viagens', {
+    expect(presas.ok()).toBeTruthy();
+    for (const presa of (
+      (await presas.json()) as { content: Array<{ id?: string; codigoViagem?: string }> }
+    ).content) {
+      if (!presa.id || presa.codigoViagem === 'VG-DEMO-1') continue;
+      await request.post(`http://localhost:8080/api/v1/viagens/${presa.id}/cancelar`, {
         headers: cabecalho,
-        data: {
-          pedidos: [pedido?.id],
-          veiculoId: veiculo.id,
-          motoristaId,
-          idCd: pedido?.idCd,
-          dataSaidaPrevista: '2026-12-20T12:00:00Z',
-        },
       });
-      if (!criada.ok()) continue;
-      viagemId = ((await criada.json()) as { id?: string }).id ?? '';
-      break;
     }
+    const criada = await request.post('http://localhost:8080/api/v1/viagens', {
+      headers: cabecalho,
+      data: {
+        pedidos: [pedido?.id],
+        veiculoId,
+        motoristaId,
+        idCd: pedido?.idCd,
+        dataSaidaPrevista: '2026-12-20T12:00:00Z',
+      },
+    });
+    if (!criada.ok()) expect(criada.ok(), await criada.text()).toBeTruthy();
+    viagemId = ((await criada.json()) as { id?: string }).id ?? '';
     expect(viagemId).toBeTruthy();
 
     await entrar(page, 'financeiro@translog.local');

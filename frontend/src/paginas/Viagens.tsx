@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api/cliente';
+import { usePode } from '../auth/pode';
 import { ChipEstado } from '../componentes/ChipEstado';
 import { EstadoVazio } from '../componentes/EstadoVazio';
 import { EstadoTabela, Paginacao } from '../componentes/Tabela';
@@ -17,6 +19,7 @@ const TAMANHO = 20;
 // @figma https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=124-4039
 export function Viagens() {
   const [pagina, setPagina] = useState(0);
+  const podeGerir = usePode('VIAGEM_GERENCIAR');
   const consulta = useQuery({
     queryKey: ['viagens', pagina],
     queryFn: async () => {
@@ -47,9 +50,16 @@ export function Viagens() {
 
   return (
     <section className={estilos.pagina}>
-      <header>
-        <h1>Viagens</h1>
-        <p>Somente leitura. Cliente, origem e SLA não vêm no resumo da viagem.</p>
+      <header className={estilos.cabeca}>
+        <div>
+          <h1>Viagens</h1>
+          <p>Cliente, origem e SLA não vêm no resumo da viagem.</p>
+        </div>
+        {podeGerir ? (
+          <Link to="/viagens/montar" data-acao="viagem.montar">
+            Montar viagem
+          </Link>
+        ) : null}
       </header>
       {lista.length === 0 ? (
         <EstadoVazio
@@ -72,7 +82,15 @@ export function Viagens() {
           <tbody>
             {lista.map((viagem) => (
               <tr key={viagem.id ?? viagem.codigoViagem}>
-                <td>{viagem.codigoViagem ?? '—'}</td>
+                <td>
+                  {viagem.id ? (
+                    <Link to={`/viagens/${viagem.id}`} data-acao="viagem.abrir">
+                      {viagem.codigoViagem ?? '—'}
+                    </Link>
+                  ) : (
+                    (viagem.codigoViagem ?? '—')
+                  )}
+                </td>
                 <td>{viagem.veiculo?.placa ?? '—'}</td>
                 <td>{viagem.motorista?.nome ?? '—'}</td>
                 <td>{formatarSaida(viagem.dataSaidaPrevista)}</td>

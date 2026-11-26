@@ -572,6 +572,135 @@ Frame Relatórios (82:6850). O arquivo da sessão pode ser baixado. A lista hist
 `;
   gravarRelatorio('F9', relatorioF9, textoF9);
   await telaF9.close();
+
+  const pastaF10 = new URL('../.visual/F10/', import.meta.url).pathname;
+  const relatorioF10 = new URL('../../docs/frontend/visual/F10/RELATORIO.md', import.meta.url)
+    .pathname;
+  mkdirSync(pastaF10, { recursive: true });
+  mkdirSync(new URL('../../docs/frontend/visual/F10/', import.meta.url).pathname, {
+    recursive: true,
+  });
+  const telaF10 = await chromium.launch();
+  const paginaF10 = await telaF10.newPage({ viewport: { width: 1280, height: 800 } });
+  async function abrirF10(token, rota, titulo) {
+    await paginaF10.goto(`${origem}/login`);
+    await paginaF10.evaluate((valor) => sessionStorage.setItem('translog.token', valor), token);
+    await paginaF10.goto(`${origem}${rota}`);
+    await paginaF10.getByRole('heading', { level: 1, name: titulo }).waitFor();
+  }
+  const cabecalhoOp = { Authorization: `Bearer ${tokenOperacional}` };
+  const motoristasF10 = await fetch('http://localhost:8080/api/v1/motoristas?page=0&size=100', {
+    headers: cabecalhoOp,
+  });
+  const motoristaF10 = ((await motoristasF10.json()).content ?? []).find(
+    (item) => item.nome === 'Motorista E2E Viagem',
+  );
+  const pedidosF10 = await fetch(
+    'http://localhost:8080/api/v1/pedidos?page=0&size=5&status=AGUARDANDO_CONSOLIDACAO',
+    { headers: cabecalhoOp },
+  );
+  const pedidoF10 = (await pedidosF10.json()).content?.[0];
+  const veiculosF10 = await fetch('http://localhost:8080/api/v1/veiculos/aptos', {
+    headers: cabecalhoOp,
+  });
+  let viagemF10 = '';
+  let codigoF10 = '';
+  for (const veiculo of await veiculosF10.json()) {
+    const criada = await fetch('http://localhost:8080/api/v1/viagens', {
+      method: 'POST',
+      headers: { ...cabecalhoOp, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        pedidos: [pedidoF10?.id],
+        veiculoId: veiculo.id,
+        motoristaId: motoristaF10?.id,
+        idCd: pedidoF10?.idCd,
+        dataSaidaPrevista: '2026-12-22T12:00:00Z',
+      }),
+    });
+    if (!criada.ok) continue;
+    const corpo = await criada.json();
+    if (corpo.codigoViagem === 'VG-DEMO-1') continue;
+    viagemF10 = corpo.id;
+    codigoF10 = corpo.codigoViagem;
+    break;
+  }
+  if (!viagemF10) throw new Error('visual F10 não criou viagem exclusiva');
+  try {
+    await abrirF10(tokenOperacional, '/viagens', 'Viagens');
+    await paginaF10.screenshot({ path: `${pastaF10}lista.png` });
+    const montar = await paginaF10.getByRole('link', { name: 'Montar viagem' }).count();
+    await abrirF10(tokenOperacional, '/viagens/montar', 'Montar viagem');
+    await paginaF10.screenshot({ path: `${pastaF10}montar.png` });
+    await abrirF10(tokenOperacional, `/viagens/${viagemF10}`, codigoF10);
+    await paginaF10.screenshot({ path: `${pastaF10}planejada.png` });
+    const coordenadas = await paginaF10.getByText('Coordenadas indisponíveis.').count();
+    const finalizar = await paginaF10.getByRole('button', { name: 'Finalizar' }).count();
+    await abrirF10(tokenFinanceiro, `/viagens/${viagemF10}/custos`, 'Custos da viagem');
+    await paginaF10.screenshot({ path: `${pastaF10}custos.png` });
+    const registrar = await paginaF10.getByRole('button', { name: 'Registrar custo' }).count();
+    await fetch(`http://localhost:8080/api/v1/viagens/${viagemF10}/cancelar`, {
+      method: 'POST',
+      headers: cabecalhoOp,
+    });
+    await abrirF10(tokenOperacional, `/viagens/${viagemF10}`, codigoF10);
+    await paginaF10.getByText('Cancelada', { exact: true }).waitFor();
+    await paginaF10.screenshot({ path: `${pastaF10}cancelada.png` });
+    const emRota = await fetch(
+      'http://localhost:8080/api/v1/viagens?page=0&size=20&status=EM_ROTA',
+      {
+        headers: cabecalhoOp,
+      },
+    );
+    const demo = ((await emRota.json()).content ?? []).find(
+      (item) => item.codigoViagem === 'VG-DEMO-1',
+    );
+    await abrirF10(tokenOperacional, `/viagens/${demo.id}`, 'VG-DEMO-1');
+    await paginaF10.screenshot({ path: `${pastaF10}em-rota.png` });
+    const textoF10 = `# Relatório visual F10
+
+Captura em 1280×800, aberta em http://localhost:5173. Os PNG ficam em \`frontend/.visual/F10/\`.
+
+A página 06 não tem frame Viagem — Nova nem variante Cancelada. A montagem é o frame Montar viagem. O detalhe em rota é o VG-DEMO-1, só leitura. A viagem de teste foi cancelada e não é a VG-DEMO-1.
+
+## lista
+
+Arquivo: \`lista.png\`. Link Montar viagem: ${montar}.
+Frame Viagens (76:1808).
+
+## montar
+
+Arquivo: \`montar.png\`. Título Montar viagem.
+Frame Montar viagem (76:2893). Os frames Perto do limite, Excedido e Incompatibilidade não têm tela própria: o POST mostra o texto da API.
+
+## planejada
+
+Arquivo: \`planejada.png\`. Aviso de coordenadas: ${coordenadas}. Botão Finalizar: ${finalizar}.
+Frame Viagem — Detalhe — Planejada (76:4303). O percurso lista as paradas. Não há latitude nem longitude para desenhar o mapa.
+
+## em rota
+
+Arquivo: \`em-rota.png\`. Título VG-DEMO-1.
+Frame Viagem — Detalhe (76:3969). Nenhuma ação foi disparada nessa viagem.
+
+## cancelada
+
+Arquivo: \`cancelada.png\`. A viagem de teste ficou Cancelada. Não há frame com esse nome.
+
+## custos
+
+Arquivo: \`custos.png\`. Botão Registrar custo: ${registrar}.
+Frame Custos da viagem (82:3722), na rota da viagem. Registrar, diesel e realizado estão na mesma tela.
+`;
+    gravarRelatorio('F10', relatorioF10, textoF10);
+  } finally {
+    if (viagemF10) {
+      await fetch(`http://localhost:8080/api/v1/viagens/${viagemF10}/cancelar`, {
+        method: 'POST',
+        headers: cabecalhoOp,
+      });
+    }
+    await telaF10.close();
+  }
 } finally {
   servidor?.kill('SIGTERM');
 }

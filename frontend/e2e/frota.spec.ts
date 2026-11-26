@@ -1,5 +1,5 @@
 import { expect, test } from './fixture';
-import type { Page } from 'playwright';
+import type { APIRequestContext, Page } from 'playwright';
 
 async function entrar(page: Page, email: string) {
   await page.goto('/login');
@@ -9,14 +9,49 @@ async function entrar(page: Page, email: string) {
   await expect(page).not.toHaveURL(/\/login$/);
 }
 
-test('manutenção bloqueia e libera; gestão vê o bloqueio e não abre ordem', async ({ page }) => {
+async function veiculoDaFrota(request: APIRequestContext) {
+  const login = await request.post('http://localhost:8080/api/v1/auth/login', {
+    data: { email: 'manutencao@translog.local', senha: 'Demo@12345' },
+  });
+  expect(login.ok()).toBeTruthy();
+  const token = ((await login.json()) as { accessToken?: string }).accessToken ?? '';
+  const cabecalho = { Authorization: `Bearer ${token}` };
+  const n = Date.now() % 1000000;
+  const criado = await request.post('http://localhost:8080/api/v1/veiculos', {
+    headers: cabecalho,
+    data: {
+      placa: `FRT${String(n % 10000).padStart(4, '0')}`,
+      renavam: `3${String(n).padStart(9, '0')}0`,
+      chassi: `9BWZZZ377FR${String(n).padStart(6, '0')}`,
+      marca: 'Volvo',
+      modelo: 'FH',
+      anoFabricacao: 2022,
+      tipo: 'CAVALO_TRATOR',
+      origemFrota: 'PROPRIA',
+      capacidadeMaxKg: 1000,
+      capacidadeMaxM3: 10,
+      kmAtual: 1000,
+      taraKg: 900,
+      ufLicenciamento: 'PE',
+    },
+  });
+  if (!criado.ok()) expect(criado.ok(), await criado.text()).toBeTruthy();
+  const id = ((await criado.json()) as { id?: string }).id ?? '';
+  const consulta = await request.post(
+    `http://localhost:8080/api/v1/veiculos/${id}/documentos/consultar`,
+    { headers: cabecalho },
+  );
+  if (!consulta.ok()) expect(consulta.ok(), await consulta.text()).toBeTruthy();
+  return id;
+}
+
+test('manutenção bloqueia e libera; gestão vê o bloqueio e não abre ordem', async ({
+  page,
+  request,
+}) => {
+  const veiculoId = await veiculoDaFrota(request);
   await entrar(page, 'manutencao@translog.local');
-  await page.goto('/veiculos');
-  await page
-    .getByRole('row', { name: /DISPONIVEL/ })
-    .first()
-    .getByRole('button', { name: 'Abrir' })
-    .click();
+  await page.goto(`/veiculos/${veiculoId}`);
   await expect(page.getByRole('heading', { name: 'Veículo' })).toBeVisible();
   const liberar = page.getByRole('button', { name: 'Liberar veículo' });
   if (await liberar.count()) {

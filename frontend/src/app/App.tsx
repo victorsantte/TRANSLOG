@@ -31,6 +31,7 @@ import { Usuarios } from '../paginas/Usuarios';
 import { Veiculo } from '../paginas/Veiculo';
 import { Veiculos } from '../paginas/Veiculos';
 import { MinhaViagem } from '../paginas/MinhaViagem';
+import { CustosViagem, MontarViagem, ViagemDetalhe, ViagemRoteiro } from '../paginas/Viagem';
 import { Viagens } from '../paginas/Viagens';
 import { frameDaRota } from '../permissoes/frames';
 import { MENU, PERFIS, ROTA_INICIAL, type Perfil } from '../permissoes/menus';
@@ -392,6 +393,38 @@ export function App() {
                 element={
                   <Guarda>
                     <Viagens />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/viagens/montar"
+                element={
+                  <Guarda perfis={['Operacional']}>
+                    <MontarViagem />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/viagens/:id"
+                element={
+                  <Guarda>
+                    <ViagemDetalhe />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/viagens/:id/roteiro"
+                element={
+                  <Guarda>
+                    <ViagemRoteiro />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/viagens/:id/custos"
+                element={
+                  <Guarda perfis={['Financeiro', 'Diretoria']}>
+                    <CustosViagem />
                   </Guarda>
                 }
               />

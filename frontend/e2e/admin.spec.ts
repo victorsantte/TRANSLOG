@@ -55,7 +55,14 @@ test(
       await page.getByRole('button', { name: `Editar ${nome}` }).click();
       const edicao = page.getByRole('dialog');
       await edicao.getByLabel('Telefone').fill('81988880000');
+      const salvo = page.waitForResponse(
+        (resposta) =>
+          resposta.url().includes(`/api/v1/usuarios/${id}`) &&
+          resposta.request().method() === 'PUT' &&
+          resposta.ok(),
+      );
       await edicao.getByRole('button', { name: 'Salvar usuário' }).click();
+      await salvo;
       await page.goto(`/auditoria?entidade=usuario&idRegistro=${id}`);
       await expect(page.getByRole('region', { name: 'Antes × Depois' })).toContainText(
         '81988880000',
