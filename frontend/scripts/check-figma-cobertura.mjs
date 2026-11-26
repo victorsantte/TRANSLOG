@@ -85,7 +85,14 @@ const etapa =
   etapaArg >= 0
     ? process.argv[etapaArg + 1]
     : (process.argv.find((item) => /^F\d+$/.test(item)) ?? '');
-if (etapa === 'F2' || etapa === 'F3' || etapa === 'F4' || etapa === 'F5' || etapa === 'F6') {
+if (
+  etapa === 'F2' ||
+  etapa === 'F3' ||
+  etapa === 'F4' ||
+  etapa === 'F5' ||
+  etapa === 'F6' ||
+  etapa === 'F7'
+) {
   const indice = readFileSync(
     new URL('../../docs/frontend/FIGMA_INDEX.md', import.meta.url),
     'utf8',

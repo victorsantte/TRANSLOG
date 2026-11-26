@@ -93,6 +93,15 @@ export function Casca() {
               </button>
               {contaAberta ? (
                 <div className={estilos.menu}>
+                  {sessao.perfil === 'Motorista' ? (
+                    <button
+                      type="button"
+                      data-acao="sessao.meus-dados"
+                      onClick={() => void navegar('/meus-dados')}
+                    >
+                      Meus dados
+                    </button>
+                  ) : null}
                   <button
                     type="button"
                     data-acao="sessao.minha-conta"

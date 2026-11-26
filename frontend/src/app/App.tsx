@@ -15,11 +15,15 @@ import { ConfirmarSenha, RecuperarSenha } from '../paginas/RecuperarSenha';
 import { Dashboard } from '../paginas/Dashboard';
 import { Inicio } from '../paginas/Inicio';
 import { Login } from '../paginas/Login';
+import { Ordens, NovaOrdem, Pecas, PlanosManutencao } from '../paginas/Manutencao';
+import { MeusDados, Motorista, Motoristas } from '../paginas/Motoristas';
 import { MinhaConta } from '../paginas/MinhaConta';
 import { Notificacoes } from '../paginas/Notificacoes';
 import { SemPermissao } from '../paginas/SemPermissao';
 import { TabelaFrete } from '../paginas/TabelaFrete';
 import { Usuarios } from '../paginas/Usuarios';
+import { Veiculo } from '../paginas/Veiculo';
+import { Veiculos } from '../paginas/Veiculos';
 import { MinhaViagem } from '../paginas/MinhaViagem';
 import { Viagens } from '../paginas/Viagens';
 import { frameDaRota } from '../permissoes/frames';
@@ -38,7 +42,10 @@ const rotas = [...new Set(MENU.map((item) => item.rota))].filter(
     rota !== '/dashboard' &&
     rota !== '/usuarios' &&
     rota !== '/auditoria' &&
-    rota !== '/clientes',
+    rota !== '/clientes' &&
+    rota !== '/veiculos' &&
+    rota !== '/manutencao/ordens' &&
+    rota !== '/motoristas',
 );
 
 function perfisDaRota(rota: string): Perfil[] {
@@ -198,6 +205,94 @@ export function App() {
                 element={
                   <Guarda perfis={['Financeiro', 'Diretoria', 'Gestão']}>
                     <TabelaFrete />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/veiculos"
+                element={
+                  <Guarda perfis={['Gestão', 'Manutenção']}>
+                    <Veiculos />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/veiculos/:id"
+                element={
+                  <Guarda perfis={['Gestão', 'Manutenção']}>
+                    <Veiculo aba="documentos" />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/veiculos/:id/manutencao"
+                element={
+                  <Guarda perfis={['Gestão', 'Manutenção']}>
+                    <Veiculo aba="manutencao" />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/manutencao/planos"
+                element={
+                  <Guarda perfis={['Manutenção']}>
+                    <PlanosManutencao />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/manutencao/ordens"
+                element={
+                  <Guarda perfis={['Manutenção']}>
+                    <Ordens />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/manutencao/ordens/nova"
+                element={
+                  <Guarda perfis={['Manutenção']}>
+                    <NovaOrdem />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/manutencao/pecas"
+                element={
+                  <Guarda perfis={['Manutenção']}>
+                    <Pecas />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/motoristas"
+                element={
+                  <Guarda perfis={['Operacional', 'Administração']}>
+                    <Motoristas />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/motoristas/:id"
+                element={
+                  <Guarda perfis={['Operacional', 'Administração']}>
+                    <Motorista aba="dados" />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/motoristas/:id/jornada"
+                element={
+                  <Guarda perfis={['Operacional', 'Administração']}>
+                    <Motorista aba="jornada" />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/meus-dados"
+                element={
+                  <Guarda perfis={['Motorista']}>
+                    <MeusDados />
                   </Guarda>
                 }
               />

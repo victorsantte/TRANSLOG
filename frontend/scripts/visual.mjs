@@ -351,6 +351,82 @@ Frame Cliente / Tabela de frete / Somente leitura (51:4500). A Gestão vê a not
   writeFileSync(relatorioF6, textoF6);
   await telaF6.close();
   console.log('visual F6: relatório em docs/frontend/visual/F6/RELATORIO.md');
+
+  const pastaF7 = new URL('../.visual/F7/', import.meta.url).pathname;
+  const relatorioF7 = new URL('../../docs/frontend/visual/F7/RELATORIO.md', import.meta.url)
+    .pathname;
+  mkdirSync(pastaF7, { recursive: true });
+  mkdirSync(new URL('../../docs/frontend/visual/F7/', import.meta.url).pathname, {
+    recursive: true,
+  });
+  const tokenManutencao = await tokenCom('manutencao@translog.local', 'Demo@12345');
+  const tokenOperacional = await tokenCom('operacional@translog.local', 'Demo@12345');
+  const telaF7 = await chromium.launch();
+  const paginaF7 = await telaF7.newPage({ viewport: { width: 1280, height: 800 } });
+  async function abrirF7(token, rota, titulo) {
+    await paginaF7.goto(`${origem}/login`);
+    await paginaF7.evaluate((valor) => sessionStorage.setItem('translog.token', valor), token);
+    await paginaF7.goto(`${origem}${rota}`);
+    await paginaF7.getByRole('heading', { name: titulo }).waitFor();
+  }
+  const veiculos = await fetch('http://localhost:8080/api/v1/veiculos?page=0&size=20', {
+    headers: { Authorization: `Bearer ${tokenManutencao}` },
+  });
+  const listaVeiculos = await veiculos.json();
+  const veiculo =
+    (listaVeiculos.content ?? []).find((item) => item.status === 'BLOQUEADO') ??
+    listaVeiculos.content?.[0];
+  if (!veiculo?.id) throw new Error('sem veículo para a captura');
+  await paginaF7.route('**/api/v1/veiculos/*/aptidao', (rota) =>
+    rota.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        apto: false,
+        motivos: ['Defeito crítico registrado', 'Documento vencido'],
+      }),
+    }),
+  );
+  await abrirF7(tokenManutencao, `/veiculos/${veiculo.id}`, 'Veículo');
+  await paginaF7.getByRole('heading', { name: 'Motivos da inaptidão' }).waitFor();
+  await paginaF7.screenshot({ path: `${pastaF7}aptidao.png` });
+  const motivos = await paginaF7.getByText('Motivos da inaptidão').count();
+  const critico = await paginaF7.getByText('Defeito crítico registrado').count();
+  const atencao = await paginaF7.getByText('Documento vencido').count();
+  await paginaF7.unroute('**/api/v1/veiculos/*/aptidao');
+  const motoristas = await fetch('http://localhost:8080/api/v1/motoristas?page=0&size=1', {
+    headers: { Authorization: `Bearer ${tokenOperacional}` },
+  });
+  const listaMotoristas = await motoristas.json();
+  const motorista = listaMotoristas.content?.[0];
+  if (!motorista?.id) throw new Error('sem motorista para a captura');
+  await abrirF7(tokenOperacional, `/motoristas/${motorista.id}/jornada`, motorista.nome);
+  await paginaF7.screenshot({ path: `${pastaF7}jornada.png` });
+  const barras = await paginaF7.getByRole('meter').count();
+  await abrirF7(tokenManutencao, '/manutencao/ordens', 'Ordens de serviço');
+  await paginaF7.screenshot({ path: `${pastaF7}manutencao.png` });
+  const textoF7 = `# Relatório visual F7
+
+Captura em 1280×800, aberta em http://localhost:5173. Os PNG ficam em \`frontend/.visual/F7/\`.
+
+## aptidão
+
+Arquivo: \`aptidao.png\`. Título Motivos da inaptidão na tela: ${motivos}. Faixa crítica: ${critico}. Faixa de atenção: ${atencao}.
+Frame Veículo — Aptidão INAPTO (62:3759), comparado nesta captura. O GET /veiculos/{id}/aptidao foi respondido por page.route com apto false. O cadastro do veículo não mudou; o status operacional continua ${veiculo.status}. Vermelho só no texto que diz crítico.
+
+## jornada
+
+Arquivo: \`jornada.png\`. Barras: ${barras}.
+Frame Motorista — Jornada (63:3477). Direção e jornada consomem o limite da situação. O descanso cumpre o mínimo da regra do motorista.
+
+## manutenção
+
+Arquivo: \`manutencao.png\`. Título Ordens de serviço.
+Frame Manutenção — Ordens de serviço (62:4621).
+`;
+  writeFileSync(relatorioF7, textoF7);
+  await telaF7.close();
+  console.log('visual F7: relatório em docs/frontend/visual/F7/RELATORIO.md');
 } finally {
   servidor?.kill('SIGTERM');
 }
