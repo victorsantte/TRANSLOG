@@ -6,7 +6,8 @@
 | F1    | fundação      | Scaffold, tokens, 37 sets e a barra lateral. Página `/_dev/componentes` só em dev.                                                   |
 | F2    | núcleo        | Sessão por `GET /me`, token em sessionStorage (some ao fechar a aba; XSS na aba ainda lê), menu dos 7 perfis, diagnóstico só em dev. |
 | F3    | esqueleto     | Login real com faixa crítica, shell de 264×72, lista de viagens em consulta e percurso dos 7 perfis.                                 |
-| F4    | motorista     | Minha viagem pelo JWT, ações da API, sessão de 8 h sem refresh e diagnóstico no mobile.                                              |
+| F4    | motorista     | Minha viagem pelo JWT, ações da API, sessão de 8 h sem refresh e diagnóstico no mobile. A entrega completa ficou para a F11 local. |
+| F11   | pendente      | Conclusão da F4 do plano original, renumerada F11 para a cobertura. Entrega e problema em dois passos, com a faixa da foto do problema. O mapa sem coordenada continua de fora. |
 | F5    | acesso        | Recuperação de senha, dashboards, início do operacional, notificações e minha conta.                                                 |
 | F6    | administração | Usuários, auditoria, clientes, contratos e tabelas de frete.                                                                         |
 | F7    | frota         | Veículos, manutenção, motoristas, jornada e a visão do próprio motorista.                                                            |

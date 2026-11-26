@@ -79,7 +79,7 @@ Os valores usam `formatarMoeda`. A rota é `/viagens/:id/custos` porque o contra
 
 ## Minha viagem
 
-Figma: 4 instâncias interativas
+Figma: 8 instâncias interativas
 
 | ID                  | Frame               | Elemento           | Perfis    | Endpoint                                                        | Permissão            | Estado       | Teste                           |
 | ------------------- | ------------------- | ------------------ | --------- | --------------------------------------------------------------- | -------------------- | ------------ | ------------------------------- |
@@ -87,6 +87,11 @@ Figma: 4 instâncias interativas
 | TL-MVIAGEM-INICIAR  | Minha viagem        | Iniciar viagem     | Motorista | POST /api/v1/viagens/{id}/iniciar                               | VIAGEM_GERENCIAR     | desabilitado | src/testes/minhaViagem.test.tsx |
 | TL-MVIAGEM-ENTREGAR | Entrega — Confirmar | Confirmar entrega  | Motorista | POST /api/v1/motorista/minha-viagem/pedidos/{pedidoId}/entregar | OCORRENCIA_REGISTRAR | funciona     | e2e/motorista.spec.ts           |
 | TL-MVIAGEM-PROBLEMA | Registrar problema  | Registrar problema | Motorista | POST /api/v1/pedidos/{pedidoId}/ocorrencias                     | OCORRENCIA_REGISTRAR | funciona     | e2e/motorista.spec.ts           |
+| TL-ENTREGA-ABRIR    | Entrega — Detalhe   | Ver entrega        | Motorista | GET /api/v1/motorista/minha-viagem                              | OCORRENCIA_REGISTRAR | funciona     | e2e/entrega.spec.ts             |
+| TL-ENTREGA-REGISTRO | Entrega — Confirmar | Confirmar entrega  | Motorista | POST /api/v1/motorista/minha-viagem/pedidos/{pedidoId}/entregar | OCORRENCIA_REGISTRAR | funciona     | e2e/entrega.spec.ts             |
+| TL-ENTREGA-FOTO     | Erro ao enviar — Foto | Enviar foto de novo | Motorista | POST /api/v1/ocorrencias/{id}/comprovantes                   | OCORRENCIA_REGISTRAR | funciona     | e2e/entrega.spec.ts             |
+| TL-ENTREGA-ULTIMA   | Entrega concluída — Última entrega | Voltar para minha viagem | Motorista | GET /api/v1/motorista/minha-viagem                 | OCORRENCIA_REGISTRAR | funciona     | e2e/entrega.spec.ts             |
+| TL-PROBLEMA-FOTO    | Registrar problema — Foto pendente | Enviar foto de novo | Motorista | POST /api/v1/ocorrencias/{id}/comprovantes                      | OCORRENCIA_REGISTRAR | funciona     | e2e/entrega.spec.ts             |
 | TL-SESSAO-RELOGIN   | Minha viagem        | Entrar de novo     | Todos     | —                                                               | autenticado          | relogin      | e2e/motorista.spec.ts           |
 
 Iniciar fica visível e desabilitado: o endpoint existe, mas exige VIAGEM_GERENCIAR, que só o Operacional tem. Não há refresh token. Perto do fim das 8 horas o botão Entrar de novo apaga a sessão.
