@@ -48,7 +48,12 @@ test(
     await page.getByLabel('E-mail').fill('operacional@translog.local');
     await page.getByLabel('Código').fill('codigo-invalido');
     await page.getByLabel('Nova senha').fill('Demo@12345');
+    const resposta = page.waitForResponse(
+      (item) =>
+        item.url().includes('/api/v1/auth/senha/redefinir') && item.request().method() === 'POST',
+    );
     await page.getByRole('button', { name: 'Redefinir' }).click();
+    expect((await resposta).status()).toBe(422);
     await expect(page.getByText('Código inválido ou expirado')).toBeVisible();
   },
 );
