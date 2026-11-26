@@ -5,6 +5,8 @@ Débito conhecido do front. Não é lacuna de API nem divergência de frame. Bai
 | ID      | Frame                                   | Perfil    | Causa classificada                                              | Teste de regressão                                      | Arquivos alterados                          |
 | ------- | --------------------------------------- | --------- | --------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------- |
 | BUG-01  | Registrar problema (92:1896) | Motorista | front confunde erro de validação do servidor com falha de rede | e2e/entrega.spec.ts, comprovante com nome e documento vazios | frontend/src/paginas/MinhaViagemPainel.tsx |
-| BUG-02  | Montar viagem (76:3165, 76:3322, 76:3501) | Operacional | três estados próprios foram tratados como o 422 genérico do POST | src/testes/montarViagem.test.tsx | frontend/src/paginas/Viagem.tsx, frontend/src/paginas/regrasMontagem.ts |
+| BUG-02  | Montar viagem (76:3165, 76:3322, 76:3501) | Operacional | três estados próprios foram tratados como o 422 genérico do POST | src/testes/montarViagem.test.tsx | 4cd2ec1: frontend/src/paginas/Viagem.tsx, frontend/src/paginas/regrasMontagem.ts |
+
+BUG-02 está em `4cd2ec1`, o mesmo commit do comprovante. Os dois ficaram juntos porque o `git add` usou o caminho `MontarViagem*`, que não existe.
 | BUG-03  | Montar viagem — Excedido e Incompatibilidade (76:3322, 76:3501) | Operacional | motivo de bloqueio de Criar viagem é só visual, sem aria-describedby ligando a faixa ao botão | nenhum | frontend/src/paginas/Viagem.tsx |
 | BUG-04  | Motorista — Visão do próprio (63:3770) | Motorista | CPF, vínculo e status já vinham em GET /motoristas/meu e a tela só mostrava nome e chip | src/testes/meusDados.test.tsx | frontend/src/paginas/Motoristas.tsx |
