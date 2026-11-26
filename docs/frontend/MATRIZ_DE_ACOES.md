@@ -49,14 +49,33 @@ Esqueci minha senha abre a recuperação. O código de redefinição sai só no 
 
 ## Viagens
 
-Figma: 2 instâncias interativas
+Figma: 8 instâncias interativas
 
-| ID                | Frame              | Elemento  | Perfis                                                | Endpoint            | Permissão                            | Estado   | Teste                |
-| ----------------- | ------------------ | --------- | ----------------------------------------------------- | ------------------- | ------------------------------------ | -------- | -------------------- |
-| TL-VIAGENS-LISTA  | Viagens (consulta) | Lista     | Diretoria, Financeiro, Gestão, Operacional, Motorista | GET /api/v1/viagens | VIAGEM_CONSULTAR ou VIAGEM_GERENCIAR | funciona | e2e/percurso.spec.ts |
-| TL-VIAGENS-PAGINA | Viagens (consulta) | Paginação | Diretoria, Financeiro, Gestão, Operacional, Motorista | GET /api/v1/viagens | VIAGEM_CONSULTAR ou VIAGEM_GERENCIAR | funciona | e2e/percurso.spec.ts |
+| ID                  | Frame                        | Elemento            | Perfis                                                | Endpoint                         | Permissão                            | Estado        | Teste                     |
+| ------------------- | ---------------------------- | ------------------- | ----------------------------------------------------- | -------------------------------- | ------------------------------------ | ------------- | ------------------------- |
+| TL-VIAGENS-LISTA    | Viagens (consulta)           | Lista               | Diretoria, Financeiro, Gestão, Operacional, Motorista | GET /api/v1/viagens              | VIAGEM_CONSULTAR ou VIAGEM_GERENCIAR | funciona      | e2e/percurso.spec.ts      |
+| TL-VIAGENS-PAGINA   | Viagens (consulta)           | Paginação           | Diretoria, Financeiro, Gestão, Operacional, Motorista | GET /api/v1/viagens              | VIAGEM_CONSULTAR ou VIAGEM_GERENCIAR | funciona      | e2e/percurso.spec.ts      |
+| TL-VIAGEM-MONTAR    | Montar viagem                | Criar viagem        | Operacional                                           | POST /api/v1/viagens             | VIAGEM_GERENCIAR                     | funciona      | e2e/viagens.spec.ts       |
+| TL-VIAGEM-INICIAR   | Viagem — Detalhe — Planejada | Iniciar             | Operacional                                           | POST /api/v1/viagens/{id}/iniciar | VIAGEM_GERENCIAR                    | funciona      | e2e/viagens.spec.ts       |
+| TL-VIAGEM-FINALIZAR | Viagem — Detalhe — Planejada | Finalizar           | Operacional                                           | POST /api/v1/viagens/{id}/finalizar | VIAGEM_GERENCIAR                 | desabilitado  | e2e/viagens.spec.ts       |
+| TL-VIAGEM-CANCELAR  | Viagem — Detalhe — Planejada | Cancelar            | Operacional                                           | POST /api/v1/viagens/{id}/cancelar | VIAGEM_GERENCIAR                  | funciona      | e2e/viagens.spec.ts       |
+| TL-VIAGEM-GESTAO    | Viagem — Detalhe (Consulta)  | Iniciar, finalizar e cancelar | Gestão                                      | POST /api/v1/viagens/{id}/iniciar | VIAGEM_GERENCIAR                    | removido      | e2e/viagens.spec.ts       |
+| TL-VIAGEM-MAPA      | Viagem — Detalhe             | Mapa                | Operacional, Gestão, Diretoria, Financeiro            | —                                | VIAGEM_CONSULTAR ou VIAGEM_GERENCIAR | indisponível  | e2e/viagens.spec.ts       |
 
-Administração não tem a permissão. O 403 da lista abre Sem permissão. O motorista recebe só as viagens dele; sem vínculo, a lista fica vazia.
+Administração não tem a permissão. O 403 da lista abre Sem permissão. O motorista recebe só as viagens dele; sem vínculo, a lista fica vazia. Finalizar só existe com a viagem EM_ROTA (`Viagem.exigirStatus`). Não há POST /concluir. O mapa não é desenhado: parada e evento não trazem coordenadas.
+
+## Custos da viagem
+
+Figma: 4 instâncias interativas
+
+| ID                     | Frame                       | Elemento            | Perfis                | Endpoint                                              | Permissão          | Estado   | Teste                          |
+| ---------------------- | --------------------------- | ------------------- | --------------------- | ----------------------------------------------------- | ------------------ | -------- | ------------------------------ |
+| TL-CUSTO-LISTA         | Custos da viagem            | Lista e totais      | Financeiro, Diretoria | GET /api/v1/viagens/{viagemId}/custos                 | CONTAS_CONSULTAR, FATURAMENTO_EMITIR ou RELATORIO_FINANCEIRO | funciona | src/testes/financeiroMoeda.test.tsx |
+| TL-CUSTO-REGISTRAR     | Custos — Registrar          | Registrar custo     | Financeiro, Diretoria | POST /api/v1/viagens/{viagemId}/custos                | FISCAL_GERENCIAR   | funciona | src/testes/financeiroMoeda.test.tsx |
+| TL-CUSTO-DIESEL        | Custos — Calcular diesel    | Calcular diesel     | Financeiro, Diretoria | POST /api/v1/viagens/{viagemId}/custos/diesel-estimado | FISCAL_GERENCIAR  | funciona | src/testes/financeiroMoeda.test.tsx |
+| TL-CUSTO-REALIZADO     | Custos — Informar realizado | Informar realizado  | Financeiro, Diretoria | PUT /api/v1/viagens/{viagemId}/custos/{idCusto}/realizado | FISCAL_GERENCIAR | funciona | src/testes/financeiroMoeda.test.tsx |
+
+Os valores usam `formatarMoeda`. A rota é `/viagens/:id/custos` porque o contrato exige `viagemId`.
 
 ## Minha viagem
 

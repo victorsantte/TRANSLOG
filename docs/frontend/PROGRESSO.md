@@ -12,6 +12,7 @@
 | F7    | frota         | Veículos, manutenção, motoristas, jornada e a visão do próprio motorista.                                                            |
 | F8    | operação      | Pedidos, pedido em rota, armazém, lotes, movimentação e avarias.                                                                     |
 | F9    | financeiro    | Faturamento, lançamentos, liquidação e relatório da sessão. Nova fatura e dias de atraso ficam pendentes.                            |
+| F10   | pendente      | Viagens: montar, detalhe, finalizar/cancelar e custos. Mapa sem coordenadas. Sem frame Nova nem Cancelada. Finalizar deixa faturamento e lançamento a receber no Motorista E2E Viagem. |
 
 `npm run verificar` cobre lint, formatação, typecheck, testes e build.
 
