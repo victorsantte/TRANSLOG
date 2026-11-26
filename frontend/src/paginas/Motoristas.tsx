@@ -17,6 +17,25 @@ import estilos from './Cadastro.module.css';
 
 const TAMANHO = 20;
 
+/** Máscara do frame: três primeiros e dois últimos dígitos. */
+function cpfVisivel(cpf: string | undefined): string {
+  const digitos = (cpf ?? '').replace(/\D/g, '');
+  if (digitos.length !== 11) return '—';
+  return `${digitos.slice(0, 3)}.***.***-${digitos.slice(9)}`;
+}
+
+function rotuloVinculo(tipo: string | undefined): string {
+  if (tipo === 'PROPRIO') return 'Vínculo próprio';
+  if (tipo === 'TERCEIRIZADO') return 'Vínculo terceirizado';
+  return 'Vínculo —';
+}
+
+function rotuloApto(status: string | undefined): string {
+  if (status === 'APTO') return 'Apto';
+  if (status === 'INAPTO') return 'Inapto';
+  return status ?? '—';
+}
+
 // @figma https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=62-5562
 export function Motoristas() {
   const navegar = useNavigate();
@@ -299,12 +318,14 @@ export function MeusDados() {
     <section className={estilos.pagina}>
       <h1>Meus dados</h1>
       <p>{ficha.data.nome}</p>
+      <p>
+        CPF {cpfVisivel(ficha.data.cpf)} · {rotuloVinculo(ficha.data.tipoVinculo)}
+      </p>
       <Chip
-        texto={ficha.data.status ?? '—'}
+        texto={rotuloApto(ficha.data.status)}
         tom={ficha.data.status === 'INAPTO' ? 'critico' : 'sucesso'}
         icone={<Icone nome="check" />}
       />
-      <p className={estilos.apoio}>Você vê só o chip de aptidão.</p>
     </section>
   );
 }
