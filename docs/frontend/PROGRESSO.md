@@ -9,6 +9,7 @@
 | F4    | motorista     | Minha viagem pelo JWT, ações da API, sessão de 8 h sem refresh e diagnóstico no mobile.                                              |
 | F5    | acesso        | Recuperação de senha, dashboards, início do operacional, notificações e minha conta.                                                 |
 | F6    | administração | Usuários, auditoria, clientes, contratos e tabelas de frete.                                                                         |
+| F7    | frota         | Veículos, manutenção, motoristas, jornada e a visão do próprio motorista.                                                            |
 
 `npm run verificar` cobre lint, formatação, typecheck, testes e build.
 

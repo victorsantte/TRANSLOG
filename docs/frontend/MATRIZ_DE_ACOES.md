@@ -172,3 +172,40 @@ Figma: 4 instâncias interativas
 | TL-FRETE-FAIXA      | Cliente — Detalhe — Tabelas de frete        | Cadastre ao menos uma tabela de frete válida | Financeiro, Diretoria         | POST /api/v1/clientes/{id}/contratos/{idContrato}/tabelas-frete           | PRECIFICACAO_GERENCIAR                                          | funciona | src/testes/comercial.test.ts |
 
 A faixa some para a Gestão. Contrato e tabela ficam desabilitados, com a nota "Somente leitura: contratos e frete são alterados pelo Financeiro". O 409 de e-mail ou CNPJ repetido aparece em faixa. O 400 vai para o campo do mapa `erros`.
+
+## Veículos
+
+Figma: 4 instâncias interativas
+
+| ID                  | Frame            | Elemento        | Perfis             | Endpoint                            | Permissão       | Estado       | Teste             |
+| ------------------- | ---------------- | --------------- | ------------------ | ----------------------------------- | --------------- | ------------ | ----------------- |
+| TL-VEICULO-ABRIR    | Veículos         | Abrir           | Gestão, Manutenção | GET /api/v1/veiculos/{id}           | autenticado     | funciona     | e2e/frota.spec.ts |
+| TL-VEICULO-BLOQUEAR | Bloquear veículo | Bloquear        | Gestão, Manutenção | POST /api/v1/veiculos/{id}/bloquear | FROTA_GERENCIAR | funciona     | e2e/frota.spec.ts |
+| TL-VEICULO-LIBERAR  | Liberar veículo  | Liberar veículo | Gestão, Manutenção | POST /api/v1/veiculos/{id}/liberar  | FROTA_GERENCIAR | funciona     | e2e/frota.spec.ts |
+| TL-VEICULO-MOTIVO   | Bloquear veículo | Motivo vazio    | Gestão, Manutenção | POST /api/v1/veiculos/{id}/bloquear | FROTA_GERENCIAR | desabilitado | e2e/frota.spec.ts |
+
+O envio sem motivo não chama a API. O alerta diz "Informe o motivo."
+
+## Manutenção
+
+Figma: 3 instâncias interativas
+
+| ID               | Frame                           | Elemento   | Perfis     | Endpoint                          | Permissão            | Estado   | Teste                    |
+| ---------------- | ------------------------------- | ---------- | ---------- | --------------------------------- | -------------------- | -------- | ------------------------ |
+| TL-PLANO-NOVO    | Manutenção — Planos preventivos | Novo plano | Manutenção | POST /api/v1/veiculos/{id}/planos | MANUTENCAO_GERENCIAR | funciona | src/testes/frota.test.ts |
+| TL-PLANO-LEITURA | Veículo — Detalhe — Manutenção  | Novo plano | Gestão     | POST /api/v1/veiculos/{id}/planos | MANUTENCAO_GERENCIAR | removido | e2e/frota.spec.ts        |
+| TL-ORDEM-NOVA    | Ordens de serviço               | Nova ordem | Manutenção | POST /api/v1/ordens-servico       | MANUTENCAO_GERENCIAR | funciona | e2e/frota.spec.ts        |
+| TL-ORDEM-GESTAO  | Ordens de serviço               | Nova ordem | Gestão     | POST /api/v1/ordens-servico       | MANUTENCAO_GERENCIAR | removido | e2e/frota.spec.ts        |
+
+A Gestão vê os planos no veículo, sem Novo plano e sem o link de ordens.
+
+## Motoristas
+
+Figma: 3 instâncias interativas
+
+| ID                   | Frame                         | Elemento           | Perfis                     | Endpoint                               | Permissão           | Estado   | Teste             |
+| -------------------- | ----------------------------- | ------------------ | -------------------------- | -------------------------------------- | ------------------- | -------- | ----------------- |
+| TL-JORNADA-DESCANSO  | Motorista — Detalhe — Jornada | Registrar descanso | Administração, Operacional | POST /api/v1/motoristas/{id}/descansos | JORNADA_GERENCIAR   | funciona | e2e/frota.spec.ts |
+| TL-MOTORISTA-MOTIVOS | Motorista — Detalhe           | Motivos            | Administração, Operacional | GET /api/v1/motoristas/{id}/aptidao    | MOTORISTA_GERENCIAR | funciona | e2e/frota.spec.ts |
+| TL-MOTORISTA-CHIP    | Motorista — Visão do próprio  | Chip de aptidão    | Motorista                  | GET /api/v1/motoristas/meu             | autenticado         | funciona | e2e/frota.spec.ts |
+| TL-MOTORISTA-LISTA   | Motorista — Visão do próprio  | Lista de motivos   | Motorista                  | GET /api/v1/motoristas/{id}/aptidao    | MOTORISTA_GERENCIAR | removido | e2e/frota.spec.ts |
