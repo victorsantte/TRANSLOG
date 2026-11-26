@@ -15,6 +15,18 @@ mkdirSync(new URL('../../docs/frontend/visual/F2/', import.meta.url).pathname, {
 mkdirSync(new URL('../../docs/frontend/visual/F3/', import.meta.url).pathname, { recursive: true });
 mkdirSync(new URL('../../docs/frontend/visual/F4/', import.meta.url).pathname, { recursive: true });
 
+const indiceEtapa = process.argv.indexOf('--etapa');
+const etapaPedida = indiceEtapa === -1 ? '' : (process.argv[indiceEtapa + 1] ?? '');
+
+function gravarRelatorio(etapa, caminho, conteudo) {
+  if (etapaPedida !== '' && etapaPedida !== etapa) {
+    console.log(`visual ${etapa}: relatório preservado`);
+    return;
+  }
+  writeFileSync(caminho, conteudo);
+  console.log(`visual ${etapa}: relatório em docs/frontend/visual/${etapa}/RELATORIO.md`);
+}
+
 const origem = 'http://localhost:5173';
 let servidor = null;
 
@@ -115,7 +127,7 @@ Arquivo: \`erro.png\`. Textos fixos: Erro, Algo deu errado, Tentar de novo.
 Medidas lidas na captura: título ${erro?.largura ?? '—'}×${erro?.altura ?? '—'} px, botão ${tentar?.largura ?? '—'}×${tentar?.altura ?? '—'} px.
 Tokens: texto/primario, borda/padrao, superficie/pagina.
 `;
-  writeFileSync(relatorio, texto);
+  gravarRelatorio('F2', relatorio, texto);
   const textoF3 = `# Relatório visual F3
 
 Captura em 1280×800, aberta em http://localhost:5173. Os PNG ficam em \`frontend/.visual/F3/\`.
@@ -135,9 +147,7 @@ Barra lateral ${barra?.largura ?? '—'} px (esperado 264). Barra superior ${top
 Arquivo: \`viagens.png\`. Lista em consulta.
 Tabela ${lista?.largura ?? '—'}×${lista?.altura ?? '—'} px.
 `;
-  writeFileSync(relatorioF3, textoF3);
-  console.log('visual F2: relatório em docs/frontend/visual/F2/RELATORIO.md');
-  console.log('visual F3: relatório em docs/frontend/visual/F3/RELATORIO.md');
+  gravarRelatorio('F3', relatorioF3, textoF3);
   async function tokenDe(email) {
     const resposta = await fetch('http://127.0.0.1:8080/api/v1/auth/login', {
       method: 'POST',
@@ -174,10 +184,9 @@ Frame Minha viagem (91:1837): código da viagem, chip de status e as ações Con
 Arquivo: \`sem-viagem.png\`. Título: Nenhuma viagem.
 Frame Minha viagem — Sem viagem (98:2152).
 `;
-  writeFileSync(relatorioF4, textoF4);
+  gravarRelatorio('F4', relatorioF4, textoF4);
   await mobile.close();
   await browser.close();
-  console.log('visual F4: relatório em docs/frontend/visual/F4/RELATORIO.md');
   const pastaF5 = new URL('../.visual/F5/', import.meta.url).pathname;
   const relatorioF5 = new URL('../../docs/frontend/visual/F5/RELATORIO.md', import.meta.url)
     .pathname;
@@ -218,9 +227,8 @@ Arquivo: \`dashboard-diretoria.png\`. Rentabilidade por rota na tela: ${comRota}
 
 Arquivo: \`inicio.png\`. Título Início e a lista Viagens por status, contada em GET /viagens. Frame 36:3031.
 `;
-  writeFileSync(relatorioF5, textoF5);
+  gravarRelatorio('F5', relatorioF5, textoF5);
   await navegador.close();
-  console.log('visual F5: relatório em docs/frontend/visual/F5/RELATORIO.md');
 
   const pastaF6 = new URL('../.visual/F6/', import.meta.url).pathname;
   const relatorioF6 = new URL('../../docs/frontend/visual/F6/RELATORIO.md', import.meta.url)
@@ -348,9 +356,8 @@ Frame Auditoria (48:3087): filtros, lista e o painel Antes × Depois.
 Arquivo: \`frete-leitura.png\`. Nota de somente leitura: ${nota}. Botão Salvar tabela: ${salvar}.
 Frame Cliente / Tabela de frete / Somente leitura (51:4500). A Gestão vê a nota e não vê Salvar. O cálculo aparece porque a permissão inclui a Gestão; o frame não o desenha.
 `;
-  writeFileSync(relatorioF6, textoF6);
+  gravarRelatorio('F6', relatorioF6, textoF6);
   await telaF6.close();
-  console.log('visual F6: relatório em docs/frontend/visual/F6/RELATORIO.md');
 
   const pastaF7 = new URL('../.visual/F7/', import.meta.url).pathname;
   const relatorioF7 = new URL('../../docs/frontend/visual/F7/RELATORIO.md', import.meta.url)
@@ -424,9 +431,8 @@ Frame Motorista — Jornada (63:3477). Direção e jornada consomem o limite da 
 Arquivo: \`manutencao.png\`. Título Ordens de serviço.
 Frame Manutenção — Ordens de serviço (62:4621).
 `;
-  writeFileSync(relatorioF7, textoF7);
+  gravarRelatorio('F7', relatorioF7, textoF7);
   await telaF7.close();
-  console.log('visual F7: relatório em docs/frontend/visual/F7/RELATORIO.md');
 
   const pastaF8 = new URL('../.visual/F8/', import.meta.url).pathname;
   const relatorioF8 = new URL('../../docs/frontend/visual/F8/RELATORIO.md', import.meta.url)
@@ -512,9 +518,8 @@ Frame Armazém — Posições (70:3307). O GET de posições e o de lotes foram 
 Arquivo: \`avarias.png\`. Botão Registrar avaria: ${registrar}.
 Frame Armazém — Avarias (70:3873). A lista é a da API, por pedido da página.
 `;
-  writeFileSync(relatorioF8, textoF8);
+  gravarRelatorio('F8', relatorioF8, textoF8);
   await telaF8.close();
-  console.log('visual F8: relatório em docs/frontend/visual/F8/RELATORIO.md');
 
   const pastaF9 = new URL('../.visual/F9/', import.meta.url).pathname;
   const relatorioF9 = new URL('../../docs/frontend/visual/F9/RELATORIO.md', import.meta.url)
@@ -565,9 +570,8 @@ Frame Lançamentos (82:4975). O status sai com o texto da API. Não há status C
 Arquivo: \`relatorio.png\`. Botão Gerar: ${gerar}.
 Frame Relatórios (82:6850). O arquivo da sessão pode ser baixado. A lista histórica do frame não existe na API.
 `;
-  writeFileSync(relatorioF9, textoF9);
+  gravarRelatorio('F9', relatorioF9, textoF9);
   await telaF9.close();
-  console.log('visual F9: relatório em docs/frontend/visual/F9/RELATORIO.md');
 } finally {
   servidor?.kill('SIGTERM');
 }
