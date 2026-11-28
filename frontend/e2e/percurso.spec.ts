@@ -58,12 +58,12 @@ test(
 );
 
 test(
-  'motorista sem viagem vê lista vazia',
+  'motorista não abre a lista de viagens',
   { annotation: { type: 'http', description: '404' } },
   async ({ page }) => {
     await entrar(page, 'motorista2@translog.local', 'Demo@12345');
     await page.goto('/viagens');
-    await expect(page.getByRole('heading', { name: 'Nenhuma viagem' })).toBeVisible();
-    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Sem permissão' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Nenhuma viagem' })).toHaveCount(0);
   },
 );

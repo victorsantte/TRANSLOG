@@ -53,8 +53,8 @@ Figma: 8 instâncias interativas
 
 | ID                  | Frame                        | Elemento            | Perfis                                                | Endpoint                         | Permissão                            | Estado        | Teste                     |
 | ------------------- | ---------------------------- | ------------------- | ----------------------------------------------------- | -------------------------------- | ------------------------------------ | ------------- | ------------------------- |
-| TL-VIAGENS-LISTA    | Viagens (consulta)           | Lista               | Diretoria, Financeiro, Gestão, Operacional, Motorista | GET /api/v1/viagens              | VIAGEM_CONSULTAR ou VIAGEM_GERENCIAR | funciona      | e2e/percurso.spec.ts      |
-| TL-VIAGENS-PAGINA   | Viagens (consulta)           | Paginação           | Diretoria, Financeiro, Gestão, Operacional, Motorista | GET /api/v1/viagens              | VIAGEM_CONSULTAR ou VIAGEM_GERENCIAR | funciona      | e2e/percurso.spec.ts      |
+| TL-VIAGENS-LISTA    | Viagens (consulta)           | Lista               | Diretoria, Financeiro, Gestão, Operacional | GET /api/v1/viagens              | VIAGEM_CONSULTAR ou VIAGEM_GERENCIAR | funciona      | e2e/percurso.spec.ts      |
+| TL-VIAGENS-PAGINA   | Viagens (consulta)           | Paginação           | Diretoria, Financeiro, Gestão, Operacional | GET /api/v1/viagens              | VIAGEM_CONSULTAR ou VIAGEM_GERENCIAR | funciona      | e2e/percurso.spec.ts      |
 | TL-VIAGEM-MONTAR    | Montar viagem                | Criar viagem        | Operacional                                           | POST /api/v1/viagens             | VIAGEM_GERENCIAR                     | funciona      | e2e/viagens.spec.ts       |
 | TL-VIAGEM-INICIAR   | Viagem — Detalhe — Planejada | Iniciar             | Operacional                                           | POST /api/v1/viagens/{id}/iniciar | VIAGEM_GERENCIAR                    | funciona      | e2e/viagens.spec.ts       |
 | TL-VIAGEM-FINALIZAR | Viagem — Detalhe — Planejada | Finalizar           | Operacional                                           | POST /api/v1/viagens/{id}/finalizar | VIAGEM_GERENCIAR                 | desabilitado  | e2e/viagens.spec.ts       |
@@ -62,7 +62,7 @@ Figma: 8 instâncias interativas
 | TL-VIAGEM-GESTAO    | Viagem — Detalhe (Consulta)  | Iniciar, finalizar e cancelar | Gestão                                      | POST /api/v1/viagens/{id}/iniciar | VIAGEM_GERENCIAR                    | removido      | e2e/viagens.spec.ts       |
 | TL-VIAGEM-MAPA      | Viagem — Detalhe             | Mapa                | Operacional, Gestão, Diretoria, Financeiro            | —                                | VIAGEM_CONSULTAR ou VIAGEM_GERENCIAR | indisponível  | e2e/viagens.spec.ts       |
 
-Administração não tem a permissão. O 403 da lista abre Sem permissão. O motorista recebe só as viagens dele; sem vínculo, a lista fica vazia. Finalizar só existe com a viagem EM_ROTA (`Viagem.exigirStatus`). Não há POST /concluir. O mapa não é desenhado: parada e evento não trazem coordenadas.
+Administração não tem a permissão. O 403 da lista abre Sem permissão. O Motorista não abre `/viagens`: o RF-11 nomeia gestores e diretoria, e a viagem dele é `/motorista/viagem`. A API, se chamada, devolve só as viagens dele. Finalizar só existe com a viagem EM_ROTA (`Viagem.exigirStatus`). Não há POST /concluir. O mapa não é desenhado: parada e evento não trazem coordenadas.
 
 ## SLA e ocorrências
 

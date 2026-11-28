@@ -406,7 +406,7 @@ export function App() {
               <Route
                 path="/viagens"
                 element={
-                  <Guarda>
+                  <Guarda perfis={PERFIS.filter((perfil) => perfil !== 'Motorista')}>
                     <Viagens />
                   </Guarda>
                 }
