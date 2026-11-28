@@ -1,0 +1,151 @@
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacamento-16);
+}
+
+.pagina h1,
+.pagina p {
+  margin: 0;
+}
+
+.pagina h1 {
+  font-size: 32px;
+  line-height: 40px;
+  text-transform: uppercase;
+}
+
+.apoio {
+  color: var(--texto-secundario);
+}
+
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacamento-16);
+}
+
+.card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espacamento-8);
+  min-width: 140px;
+  padding: var(--espacamento-16);
+  border: var(--borda-espessura) solid var(--borda-padrao);
+  border-radius: var(--raio-8);
+  background: var(--superficie-destaque-1);
+}
+
+.card strong {
+  font-size: 24px;
+  line-height: 32px;
+}
+
+.corpo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacamento-16);
+  align-items: flex-start;
+}
+
+.tabela {
+  flex: 1;
+  min-width: 280px;
+  border-collapse: collapse;
+  background: var(--superficie-card);
+}
+
+.tabela th,
+.tabela td {
+  height: 48px;
+  padding: 0 var(--espacamento-16);
+  border-bottom: var(--borda-espessura) solid var(--borda-padrao);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.tabela th {
+  height: 48px;
+  background: var(--superficie-destaque-1);
+  font-family: var(--familia-mono);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: var(--rotulo-espaco);
+  text-transform: uppercase;
+}
+
+.selecionada {
+  background: var(--superficie-selecionada);
+}
+
+.pedido {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--familia-mono);
+  font-size: 13px;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.painel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacamento-8);
+  width: 340px;
+  padding: var(--espacamento-16);
+  border: var(--borda-espessura) solid var(--borda-padrao);
+  background: var(--superficie-card);
+}
+
+.tituloPainel,
+.legendaTitulo {
+  margin: 0;
+  font-family: var(--familia-mono);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: var(--rotulo-espaco);
+  text-transform: uppercase;
+}
+
+.trilha,
+.legenda,
+.miniaturas {
+  display: flex;
+  gap: var(--espacamento-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trilha {
+  flex-direction: column;
+}
+
+.trilha li {
+  display: flex;
+  gap: var(--espacamento-8);
+  align-items: center;
+}
+
+.data {
+  font-family: var(--familia-mono);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.legenda,
+.miniaturas {
+  flex-wrap: wrap;
+}
+
+.miniatura {
+  width: 72px;
+  height: 48px;
+  object-fit: cover;
+  border: var(--borda-espessura) solid var(--borda-padrao);
+  background: var(--superficie-neutra);
+}

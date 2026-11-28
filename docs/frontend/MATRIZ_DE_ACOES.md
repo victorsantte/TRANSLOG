@@ -64,6 +64,18 @@ Figma: 8 instâncias interativas
 
 Administração não tem a permissão. O 403 da lista abre Sem permissão. O motorista recebe só as viagens dele; sem vínculo, a lista fica vazia. Finalizar só existe com a viagem EM_ROTA (`Viagem.exigirStatus`). Não há POST /concluir. O mapa não é desenhado: parada e evento não trazem coordenadas.
 
+## SLA e ocorrências
+
+Figma: 1 instâncias interativas
+
+| ID             | Frame             | Elemento        | Perfis                                      | Endpoint                                                                 | Permissão         | Estado   | Teste            |
+| -------------- | ----------------- | --------------- | ------------------------------------------- | ------------------------------------------------------------------------ | ----------------- | -------- | ---------------- |
+| TL-SLA-BUSCA   | SLA e ocorrências | Buscar pedidos  | Operacional, Gestão                         | GET /api/v1/pedidos                                                      | PEDIDO_GERENCIAR  | funciona | e2e/sla.spec.ts  |
+| TL-SLA-TRILHA  | SLA e ocorrências | Trilha          | Operacional, Gestão                         | GET /api/v1/pedidos/{pedidoId}/rastreamento                              | VIAGEM_CONSULTAR  | funciona | e2e/sla.spec.ts  |
+| TL-SLA-ACESSO  | SLA e ocorrências | Rota            | Diretoria, Financeiro, Motorista            | —                                                                        | —                 | removido | e2e/sla.spec.ts  |
+
+A busca filtra a página de 20 já carregada. Os cards contam essa lista e dizem "nesta página". Pedido sem SLA responde 404 e a linha fica indisponível. A trilha funde o rastreamento com o atraso. Diretoria, Financeiro e Motorista não têm a rota.
+
 ## Custos da viagem
 
 Figma: 4 instâncias interativas

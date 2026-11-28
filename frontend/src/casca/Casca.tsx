@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, Outlet, useLocation, useNavigate } from 'react-router';
+import { Link, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../auth/contexto';
 import { api } from '../api/cliente';
@@ -23,6 +23,8 @@ export function Casca() {
   const { sessao, sair } = useAuth();
   const local = useLocation();
   const navegar = useNavigate();
+  const [parametros, definirParametros] = useSearchParams();
+  const naSla = local.pathname === '/sla';
   const [contaAberta, setContaAberta] = useState(false);
   const itens = sessao ? itensDoPerfil(sessao.perfil) : [];
   const grupos = [...new Set(itens.map((item) => item.grupo))];
@@ -70,7 +72,22 @@ export function Casca() {
       <div className={estilos.coluna}>
         {sessao ? (
           <header className={estilosMenu.superior}>
-            <Busca rotulo="Busca" placeholder="Buscar" />
+            <Busca
+              key={naSla ? 'busca-sla' : 'busca'}
+              rotulo={naSla ? 'Buscar pedidos' : 'Busca'}
+              placeholder={naSla ? 'Buscar pedidos' : 'Buscar'}
+              valor={naSla ? (parametros.get('q') ?? '') : undefined}
+              aoMudar={
+                naSla
+                  ? (valor) => {
+                      const proximo = new URLSearchParams(parametros);
+                      if (valor.trim()) proximo.set('q', valor);
+                      else proximo.delete('q');
+                      definirParametros(proximo, { replace: true });
+                    }
+                  : undefined
+              }
+            />
             <button
               type="button"
               className={estilos.sino}

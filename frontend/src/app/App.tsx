@@ -33,6 +33,7 @@ import { Veiculos } from '../paginas/Veiculos';
 import { EntregaConcluida, EntregaConfirmar, EntregaDetalhe } from '../paginas/Entrega';
 import { MinhaViagem } from '../paginas/MinhaViagem';
 import { CustosViagem, MontarViagem, ViagemDetalhe, ViagemRoteiro } from '../paginas/Viagem';
+import { Sla } from '../paginas/Sla';
 import { Viagens } from '../paginas/Viagens';
 import { frameDaRota } from '../permissoes/frames';
 import { MENU, PERFIS, ROTA_INICIAL, type Perfil } from '../permissoes/menus';
@@ -55,6 +56,7 @@ const rotas = [...new Set(MENU.map((item) => item.rota))].filter(
     rota !== '/manutencao/ordens' &&
     rota !== '/motoristas' &&
     rota !== '/pedidos' &&
+    rota !== '/sla' &&
     rota !== '/armazem/posicoes' &&
     rota !== '/faturamento' &&
     rota !== '/lancamentos' &&
@@ -306,6 +308,14 @@ export function App() {
                 element={
                   <Guarda perfis={['Motorista']}>
                     <MeusDados />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/sla"
+                element={
+                  <Guarda perfis={['Operacional', 'Gestão']}>
+                    <Sla />
                   </Guarda>
                 }
               />

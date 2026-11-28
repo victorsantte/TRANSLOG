@@ -34,15 +34,25 @@ export function CampoTexto({
   placeholder,
   ajuda,
   estado = 'Padrão',
+  valor,
+  aoMudar,
 }: {
   rotulo: string;
   placeholder?: string;
   ajuda?: string;
   estado?: Estado;
+  valor?: string;
+  aoMudar?: (valor: string) => void;
 }) {
   return (
     <Casca rotulo={rotulo} ajuda={ajuda} estado={estado}>
-      <input className={estilos.controle} placeholder={placeholder} {...comum(estado)} />
+      <input
+        className={estilos.controle}
+        placeholder={placeholder}
+        {...(valor !== undefined ? { value: valor } : {})}
+        onChange={aoMudar ? (evento) => aoMudar(evento.target.value) : undefined}
+        {...comum(estado)}
+      />
     </Casca>
   );
 }
@@ -53,6 +63,8 @@ export function Busca(props: {
   placeholder?: string;
   ajuda?: string;
   estado?: Estado;
+  valor?: string;
+  aoMudar?: (valor: string) => void;
 }) {
   return <CampoTexto {...props} />;
 }

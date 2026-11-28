@@ -1185,6 +1185,35 @@ Frame Registrar problema — Foto pendente (98:2218). O comprovante foi recusado
     }
   }
   await telaF11.close();
+
+  const pastaF12 = new URL('../.visual/F12/', import.meta.url).pathname;
+  const relatorioF12 = new URL('../../docs/frontend/visual/F12/RELATORIO.md', import.meta.url)
+    .pathname;
+  mkdirSync(pastaF12, { recursive: true });
+  mkdirSync(new URL('../../docs/frontend/visual/F12/', import.meta.url).pathname, {
+    recursive: true,
+  });
+  const telaF12 = await chromium.launch();
+  const paginaF12 = await telaF12.newPage({ viewport: { width: 1440, height: 900 } });
+  const tokenSla = await tokenCom('operacional@translog.local', 'Demo@12345');
+  let slaF12 = 0;
+  await paginaF12.goto(`${origem}/login`);
+  await paginaF12.evaluate((valor) => sessionStorage.setItem('translog.token', valor), tokenSla);
+  await paginaF12.goto(`${origem}/sla`);
+  await paginaF12.getByRole('heading', { name: 'SLA e ocorrências' }).waitFor();
+  await paginaF12.screenshot({ path: `${pastaF12}sla.png` });
+  slaF12 = await paginaF12.locator('[data-contagem]').count();
+  const textoF12 = `# Relatório visual F12
+
+Captura em 1440×900, aberta em http://localhost:5173/sla. O PNG fica em \`frontend/.visual/F12/\`.
+
+## SLA e ocorrências
+
+Arquivo: \`sla.png\`. Cards de status: ${slaF12}.
+Frame SLA e ocorrências (76:4954). Os números e a trilha saem da página carregada. Pedido sem SLA fica indisponível.
+`;
+  gravarRelatorio('F12', relatorioF12, textoF12);
+  await telaF12.close();
 } finally {
   servidor?.kill('SIGTERM');
 }

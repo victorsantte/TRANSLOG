@@ -95,7 +95,8 @@ if (
   etapa === 'F8' ||
   etapa === 'F9' ||
   etapa === 'F10' ||
-  etapa === 'F11'
+  etapa === 'F11' ||
+  etapa === 'F12'
 ) {
   const indice = readFileSync(
     new URL('../../docs/frontend/FIGMA_INDEX.md', import.meta.url),
