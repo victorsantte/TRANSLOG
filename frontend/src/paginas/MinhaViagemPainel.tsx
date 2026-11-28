@@ -129,7 +129,7 @@ export function MinhaViagemPainel({ modelo }: { modelo: ModeloViagem }) {
   return (
     <section className={estilos.pagina}>
       <header>
-        <h1>Minha viagem</h1>
+        <h1>{problemaDe ? 'Registrar problema' : 'Minha viagem'}</h1>
         <p>{modelo.codigo}</p>
         <ChipEstado dominio="Viagem" estado={rotulo} />
       </header>

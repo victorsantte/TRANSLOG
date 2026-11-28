@@ -155,6 +155,21 @@ export function EntregaConfirmar() {
   if (viagem.isError) return <TelaErro mensagem="Não foi possível abrir a confirmação." />;
   const entrega = (viagem.data.entregas ?? []).find((item) => item.pedidoId === id);
 
+  if (falhaRegistro) {
+    return (
+      <section className={estilos.pagina}>
+        <FaixaAlerta
+          nivel="Crítico"
+          titulo="Nada foi enviado"
+          mensagem="O registro da entrega falhou."
+        />
+        <Botao acao="entrega.tentar" onClick={() => void confirmar()}>
+          Tentar de novo
+        </Botao>
+      </section>
+    );
+  }
+
   return (
     <section className={estilos.pagina}>
       <h1>Confirmar entrega</h1>
@@ -185,18 +200,6 @@ export function EntregaConfirmar() {
           onChange={(evento) => setArquivo(evento.target.files?.[0] ?? null)}
         />
       </label>
-      {falhaRegistro ? (
-        <>
-          <FaixaAlerta
-            nivel="Crítico"
-            titulo="Nada foi enviado"
-            mensagem="O registro da entrega falhou."
-          />
-          <Botao acao="entrega.tentar" onClick={() => void confirmar()}>
-            Tentar de novo
-          </Botao>
-        </>
-      ) : null}
       {falhaFoto ? (
         <>
           <FaixaAlerta nivel="Atenção" mostrarTitulo={false} mensagem={TEXTO_FOTO} />
