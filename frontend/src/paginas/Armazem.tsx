@@ -198,7 +198,7 @@ function Lotes({ idCd, podeOperar }: { idCd: number; podeOperar: boolean }) {
         querySerializer: serializarConsulta,
       });
       const lotes = await api.GET('/api/v1/lotes', {
-        params: { query: { pageable: { page: 0, size: 100 } } },
+        params: { query: { pageable: { page: 0, size: 100, sort: ['id,desc'] } } },
         querySerializer: serializarConsulta,
       });
       const posicoes = await api.GET('/api/v1/centros-distribuicao/{id}/posicoes', {
@@ -413,7 +413,7 @@ function Avarias({ idCd, podeOperar }: { idCd: number; podeOperar: boolean }) {
         querySerializer: serializarConsulta,
       });
       const lotes = await api.GET('/api/v1/lotes', {
-        params: { query: { pageable: { page: 0, size: 100 } } },
+        params: { query: { pageable: { page: 0, size: 100, sort: ['id,desc'] } } },
         querySerializer: serializarConsulta,
       });
       if (!pedidos.response.ok || !pedidos.data || !lotes.response.ok || !lotes.data) {

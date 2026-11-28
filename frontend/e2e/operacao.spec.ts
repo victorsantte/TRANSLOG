@@ -129,13 +129,13 @@ test('operacional registra, justifica e encerra uma avaria', async ({ page }) =>
   const descricao = `Embalagem ${Date.now()}`;
   await page.getByLabel('Descrição da avaria').fill(descricao);
   await page.getByRole('button', { name: 'Registrar avaria' }).click();
-  await page.getByRole('button', { name: 'Justificar' }).click();
+  const linha = page.getByRole('row', { name: descricao });
+  await linha.getByRole('button', { name: 'Justificar' }).click();
   await page.getByLabel('Justificativa').fill('Registro conferido');
   await page.getByRole('button', { name: 'Confirmar' }).click();
-  await page.getByRole('button', { name: 'Encerrar avaria' }).click();
+  await linha.getByRole('button', { name: 'Encerrar avaria' }).click();
   await page.getByLabel('Justificativa').fill('Tratamento concluído');
   await page.getByRole('button', { name: 'Confirmar' }).click();
-  const linha = page.getByRole('row', { name: descricao });
   await expect(linha.getByText('Encerrada')).toBeVisible();
   await expect(linha.getByRole('button', { name: 'Encerrar avaria' })).toHaveCount(0);
   await page.goto(pedido);
