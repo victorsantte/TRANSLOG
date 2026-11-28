@@ -120,7 +120,9 @@ export function MinhaViagemPainel({ modelo }: { modelo: ModeloViagem }) {
       />
     );
   }
-  if (modelo.tipo === 'erro') return <TelaErro mensagem="Não foi possível abrir a sua viagem." />;
+  if (modelo.tipo === 'erro') {
+    return <TelaErro mensagem="Não foi possível abrir a sua viagem." classeBotao={estilos.toque} />;
+  }
 
   const emRota = modelo.status === 'EM_ROTA';
   const motivo = motivoAcao(modelo.status);

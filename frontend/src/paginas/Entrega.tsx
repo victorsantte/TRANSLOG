@@ -94,16 +94,20 @@ export function EntregaDetalhe() {
       <p>{enderecoDe(entrega)}</p>
       <p>{entrega.destinatario}</p>
       {mapa ? (
-        <a href={mapa} data-acao="entrega.mapa">
+        <a className={estilos.toque} href={mapa} data-acao="entrega.mapa">
           Abrir no mapa
         </a>
       ) : (
         <p>Mapa indisponível. A entrega não trouxe coordenadas.</p>
       )}
-      <Link to={`/motorista/entrega/${id}/confirmar`} data-acao="entrega.marcar">
+      <Link
+        className={estilos.toque}
+        to={`/motorista/entrega/${id}/confirmar`}
+        data-acao="entrega.marcar"
+      >
         Marcar como entregue
       </Link>
-      <Link to="/motorista/viagem" data-acao="entrega.voltar">
+      <Link className={estilos.toque} to="/motorista/viagem" data-acao="entrega.voltar">
         Voltar para minha viagem
       </Link>
     </section>
@@ -191,7 +195,7 @@ export function EntregaConfirmar() {
           onChange={(evento) => setDocumento(evento.target.value)}
         />
       </label>
-      <label>
+      <label className={estilos.foto}>
         Adicionar foto
         <input
           type="file"
@@ -239,11 +243,15 @@ export function EntregaConcluida() {
       <h1>Entrega concluída</h1>
       <p>{ultima ? 'Esta era a última entrega.' : 'A entrega foi registrada.'}</p>
       {ultima ? (
-        <Link to="/motorista/viagem" data-acao="entrega.voltar">
+        <Link className={estilos.toque} to="/motorista/viagem" data-acao="entrega.voltar">
           Voltar para minha viagem
         </Link>
       ) : (
-        <Link to={`/motorista/entrega/${proxima?.pedidoId}`} data-acao="entrega.proxima">
+        <Link
+          className={estilos.toque}
+          to={`/motorista/entrega/${proxima?.pedidoId}`}
+          data-acao="entrega.proxima"
+        >
           Próxima entrega
         </Link>
       )}
