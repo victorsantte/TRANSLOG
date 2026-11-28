@@ -71,23 +71,25 @@ export function Casca() {
       ) : null}
       <div className={estilos.coluna}>
         {sessao ? (
-          <header className={estilosMenu.superior}>
-            <Busca
-              key={naSla ? 'busca-sla' : 'busca'}
-              rotulo={naSla ? 'Buscar pedidos' : 'Busca'}
-              placeholder={naSla ? 'Buscar pedidos' : 'Buscar'}
-              valor={naSla ? (parametros.get('q') ?? '') : undefined}
-              aoMudar={
-                naSla
-                  ? (valor) => {
-                      const proximo = new URLSearchParams(parametros);
-                      if (valor.trim()) proximo.set('q', valor);
-                      else proximo.delete('q');
-                      definirParametros(proximo, { replace: true });
-                    }
-                  : undefined
-              }
-            />
+          <header className={`${estilosMenu.superior} ${estilos.cabeca}`}>
+            <div className={estilos.busca}>
+              <Busca
+                key={naSla ? 'busca-sla' : 'busca'}
+                rotulo={naSla ? 'Buscar pedidos' : 'Busca'}
+                placeholder={naSla ? 'Buscar pedidos' : 'Buscar'}
+                valor={naSla ? (parametros.get('q') ?? '') : undefined}
+                aoMudar={
+                  naSla
+                    ? (valor) => {
+                        const proximo = new URLSearchParams(parametros);
+                        if (valor.trim()) proximo.set('q', valor);
+                        else proximo.delete('q');
+                        definirParametros(proximo, { replace: true });
+                      }
+                    : undefined
+                }
+              />
+            </div>
             <button
               type="button"
               className={estilos.sino}
@@ -121,6 +123,7 @@ export function Casca() {
                   ) : null}
                   <button
                     type="button"
+                    className={estilos.minhaConta}
                     data-acao="sessao.minha-conta"
                     onClick={() => void navegar('/minha-conta')}
                   >

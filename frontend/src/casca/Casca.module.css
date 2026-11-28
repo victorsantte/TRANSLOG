@@ -64,3 +64,37 @@
 .menu button:disabled {
   color: var(--texto-secundario);
 }
+
+@media (max-width: 390px) {
+  .motorista .busca {
+    display: none;
+  }
+
+  .motorista .cabeca {
+    height: 56px;
+    gap: 8px;
+  }
+
+  .motorista .sino,
+  .motorista .conta > button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+    min-height: 56px;
+    padding: 0;
+  }
+
+  .motorista .sino span {
+    position: absolute;
+    top: 4px;
+    right: 2px;
+  }
+
+  .motorista .minhaConta {
+    display: none;
+  }
+}
