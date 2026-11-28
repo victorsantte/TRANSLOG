@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, normalizarErro } from '../api/cliente';
 import { ErroApi } from '../api/erros';
 import { serializarConsulta } from '../api/pagina';
+import { useAuth } from '../auth/contexto';
 import { ehErroApi, usePode } from '../auth/pode';
 import { Botao } from '../componentes/Botao';
 import { ChipEstado } from '../componentes/ChipEstado';
@@ -283,6 +284,8 @@ export function ViagemDetalhe() {
   const podeEmitir = usePode('FATURAMENTO_EMITIR');
   const podeRelatorio = usePode('RELATORIO_FINANCEIRO');
   const podeCustos = podeConsultarContas || podeEmitir || podeRelatorio;
+  const podeFiscal = usePode('FISCAL_GERENCIAR');
+  const { sessao } = useAuth();
   const [erro, setErro] = useState('');
   const viagem = useViagem(id);
 
@@ -335,6 +338,22 @@ export function ViagemDetalhe() {
             {' '}
             <Link to={`/viagens/${id}/custos`} data-acao="viagem.custos">
               Custos
+            </Link>
+          </>
+        ) : null}
+        {podeFiscal ? (
+          <>
+            {' '}
+            <Link to={`/fiscal/espelho/${id}`} data-acao="viagem.espelho">
+              Abrir espelho fiscal
+            </Link>
+          </>
+        ) : null}
+        {podeFiscal && sessao?.perfil === 'Financeiro' ? (
+          <>
+            {' '}
+            <Link to={`/fiscal/ciot/${id}`} data-acao="viagem.ciot">
+              Abrir CIOT e vale-pedágio
             </Link>
           </>
         ) : null}

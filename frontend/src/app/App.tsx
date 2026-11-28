@@ -33,6 +33,9 @@ import { Veiculos } from '../paginas/Veiculos';
 import { EntregaConcluida, EntregaConfirmar, EntregaDetalhe } from '../paginas/Entrega';
 import { MinhaViagem } from '../paginas/MinhaViagem';
 import { CustosViagem, MontarViagem, ViagemDetalhe, ViagemRoteiro } from '../paginas/Viagem';
+import { CiotVale } from '../paginas/CiotVale';
+import { DocumentosFiscais } from '../paginas/DocumentosFiscais';
+import { EspelhoFiscal } from '../paginas/Espelho';
 import { Sla } from '../paginas/Sla';
 import { Viagens } from '../paginas/Viagens';
 import { frameDaRota } from '../permissoes/frames';
@@ -60,7 +63,8 @@ const rotas = [...new Set(MENU.map((item) => item.rota))].filter(
     rota !== '/armazem/posicoes' &&
     rota !== '/faturamento' &&
     rota !== '/lancamentos' &&
-    rota !== '/relatorios',
+    rota !== '/relatorios' &&
+    rota !== '/fiscal/documentos',
 );
 
 function perfisDaRota(rota: string): Perfil[] {
@@ -428,6 +432,30 @@ export function App() {
                 element={
                   <Guarda>
                     <ViagemRoteiro />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/fiscal/espelho/:viagemId"
+                element={
+                  <Guarda perfis={['Financeiro', 'Diretoria']}>
+                    <EspelhoFiscal />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/fiscal/documentos"
+                element={
+                  <Guarda perfis={['Financeiro', 'Diretoria']}>
+                    <DocumentosFiscais />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/fiscal/ciot/:viagemId"
+                element={
+                  <Guarda perfis={['Financeiro', 'Diretoria']}>
+                    <CiotVale />
                   </Guarda>
                 }
               />
