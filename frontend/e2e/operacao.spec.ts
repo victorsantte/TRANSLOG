@@ -90,7 +90,9 @@ test('operacional registra, justifica e encerra uma avaria', async ({ page }) =>
   await page.goto('/armazem/lotes');
   await page.getByLabel('Pedido do lote').selectOption({ label: numero ?? '' });
   await page.getByRole('button', { name: 'Receber lote' }).click();
-  await expect(page.getByRole('cell', { name: numero ?? '' })).toBeVisible();
+  const linhaLote = page.getByRole('row', { name: numero ?? '' });
+  await expect(linhaLote.getByRole('cell', { name: numero ?? '' })).toBeVisible();
+  const codigoLote = ((await linhaLote.getByRole('cell').nth(0).textContent()) ?? '').trim();
   const token = await page.evaluate(() => sessionStorage.getItem('translog.token'));
   const sufixo = String(Date.now()).slice(-6);
   const doca = await page.request.post(
@@ -126,6 +128,7 @@ test('operacional registra, justifica e encerra uma avaria', async ({ page }) =>
   await expect(page.getByRole('alert')).toHaveCount(0);
   await page.goto('/armazem/avarias');
   await page.getByLabel('Pedido da avaria').selectOption({ label: numero ?? '' });
+  await page.getByLabel('Lote da avaria').selectOption({ label: codigoLote });
   const descricao = `Embalagem ${Date.now()}`;
   await page.getByLabel('Descrição da avaria').fill(descricao);
   await page.getByRole('button', { name: 'Registrar avaria' }).click();

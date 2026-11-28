@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, normalizarErro } from '../api/cliente';
@@ -392,9 +392,17 @@ function Lotes({ idCd, podeOperar }: { idCd: number; podeOperar: boolean }) {
   );
 }
 
+function loteMaisRecente(lotes: readonly { id?: number }[]): number | undefined {
+  return lotes.reduce<number | undefined>((maior, lote) => {
+    if (lote.id == null) return maior;
+    return maior == null || lote.id > maior ? lote.id : maior;
+  }, undefined);
+}
+
 function Avarias({ idCd, podeOperar }: { idCd: number; podeOperar: boolean }) {
   const cache = useQueryClient();
   const [pedidoId, setPedidoId] = useState('');
+  const [loteId, setLoteId] = useState('');
   const [descricao, setDescricao] = useState('');
   const [arquivo, setArquivo] = useState<File | null>(null);
   const [erro, setErro] = useState('');
@@ -412,11 +420,7 @@ function Avarias({ idCd, podeOperar }: { idCd: number; podeOperar: boolean }) {
         },
         querySerializer: serializarConsulta,
       });
-      const lotes = await api.GET('/api/v1/lotes', {
-        params: { query: { pageable: { page: 0, size: 100, sort: ['id,desc'] } } },
-        querySerializer: serializarConsulta,
-      });
-      if (!pedidos.response.ok || !pedidos.data || !lotes.response.ok || !lotes.data) {
+      if (!pedidos.response.ok || !pedidos.data) {
         throw new Error('avarias');
       }
       const doCd = pedidos.data.content.filter((item) => item.idCd === idCd);
@@ -434,11 +438,35 @@ function Avarias({ idCd, podeOperar }: { idCd: number; podeOperar: boolean }) {
       );
       return {
         pedidos: doCd,
-        lotes: lotes.data.content,
         avarias: listas.flat(),
       };
     },
   });
+  const lotesPedido = useQuery({
+    queryKey: ['lotes-avaria', pedidoId],
+    enabled: pedidoId !== '',
+    queryFn: async () => {
+      const lotes = await api.GET('/api/v1/lotes', {
+        params: {
+          query: {
+            pedidoId,
+            pageable: { page: 0, size: 100, sort: ['id,desc'] },
+          },
+        },
+        querySerializer: serializarConsulta,
+      });
+      if (!lotes.response.ok || !lotes.data) throw new Error('lotes');
+      return lotes.data.content;
+    },
+  });
+  useEffect(() => {
+    const lista = lotesPedido.data ?? [];
+    setLoteId((atual) => {
+      if (atual !== '' && lista.some((lote) => String(lote.id) === atual)) return atual;
+      const recente = loteMaisRecente(lista);
+      return recente == null ? '' : String(recente);
+    });
+  }, [lotesPedido.data]);
   async function registrar() {
     const falhaArquivo = erroDoArquivo(arquivo);
     if (!pedidoId || !descricao.trim()) {
@@ -449,15 +477,17 @@ function Avarias({ idCd, podeOperar }: { idCd: number; podeOperar: boolean }) {
       setErro(falhaArquivo);
       return;
     }
-    const lote = dados.data?.lotes.find((item) => item.pedidoId === pedidoId);
-    if (!lote?.id) {
+    if (!loteId) {
       setErro('Este pedido não tem lote.');
       return;
     }
     const corpo = new FormData();
     if (arquivo) corpo.append('evidencia', arquivo);
     const { response } = await api.POST('/api/v1/pedidos/{pedidoId}/avarias', {
-      params: { path: { pedidoId }, query: { loteId: lote.id, descricao: descricao.trim() } },
+      params: {
+        path: { pedidoId },
+        query: { loteId: Number(loteId), descricao: descricao.trim() },
+      },
       body: { evidencia: '' },
       bodySerializer: () => corpo,
     });
@@ -496,7 +526,7 @@ function Avarias({ idCd, podeOperar }: { idCd: number; podeOperar: boolean }) {
     return <EstadoTabela estado="Carregando" titulo="Carregando" mensagem="Buscando as avarias." />;
   }
   if (dados.isError) return <TelaErro mensagem="Não foi possível listar as avarias." />;
-  const lotesDoPedido = dados.data.lotes.filter((item) => item.pedidoId === pedidoId);
+  const lotesDoPedido = [...(lotesPedido.data ?? [])].sort((a, b) => (b.id ?? 0) - (a.id ?? 0));
   return (
     <div className={estilos.pagina}>
       <p>Mostrando avarias dos pedidos carregados nesta página.</p>
@@ -565,7 +595,10 @@ function Avarias({ idCd, podeOperar }: { idCd: number; podeOperar: boolean }) {
             <select
               aria-label="Pedido da avaria"
               value={pedidoId}
-              onChange={(evento) => setPedidoId(evento.target.value)}
+              onChange={(evento) => {
+                setPedidoId(evento.target.value);
+                setLoteId('');
+              }}
             >
               <option value="">Selecione</option>
               {dados.data.pedidos.map((item) => (
@@ -577,10 +610,20 @@ function Avarias({ idCd, podeOperar }: { idCd: number; podeOperar: boolean }) {
           </label>
           <label>
             Lote
-            <select aria-label="Lote da avaria" value={lotesDoPedido[0]?.id ?? ''} disabled>
-              <option value="">
-                {lotesDoPedido[0]?.codigoLote ?? 'Este pedido não tem lote.'}
-              </option>
+            <select
+              aria-label="Lote da avaria"
+              value={loteId}
+              onChange={(evento) => setLoteId(evento.target.value)}
+            >
+              {lotesDoPedido.length === 0 ? (
+                <option value="">Este pedido não tem lote.</option>
+              ) : (
+                lotesDoPedido.map((lote) => (
+                  <option key={lote.id} value={String(lote.id)}>
+                    {lote.codigoLote}
+                  </option>
+                ))
+              )}
             </select>
           </label>
           <label>
