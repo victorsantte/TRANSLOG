@@ -6,6 +6,7 @@ import { lerToken } from '../api/sessao';
 import { Botao } from '../componentes/Botao';
 import { FaixaAlerta } from '../componentes/Pecas';
 import { EstadoTabela } from '../componentes/Tabela';
+import { formatarDataHora } from './comercial';
 import { outrasPendentes } from './regrasEntrega';
 import { TelaErro } from './Erro';
 import estilos from './MinhaViagem.module.css';
@@ -19,8 +20,29 @@ type Entrega = {
   destinatario?: string;
   latitude?: number;
   longitude?: number;
-  endereco?: { logradouro?: string; numero?: string; cidade?: string; uf?: string };
+  endereco?: {
+    logradouro?: string;
+    numero?: string;
+    cidade?: string;
+    uf?: string;
+    cep?: string;
+  };
+  janelaEntrega?: { inicio?: string; fim?: string };
 };
+
+function cepDe(cep: string | undefined): string {
+  if (!cep) return 'CEP não informado';
+  const digitos = cep.replace(/\D/g, '');
+  if (digitos.length !== 8) return `CEP ${cep}`;
+  return `CEP ${digitos.slice(0, 5)}-${digitos.slice(5)}`;
+}
+
+function janelaDe(entrega: Entrega): string {
+  const inicio = entrega.janelaEntrega?.inicio;
+  const fim = entrega.janelaEntrega?.fim;
+  if (!inicio && !fim) return 'Janela não informada';
+  return `Janela ${formatarDataHora(inicio)} às ${formatarDataHora(fim)}`;
+}
 
 function enderecoDe(entrega: Entrega): string {
   const endereco = entrega.endereco;
@@ -92,6 +114,8 @@ export function EntregaDetalhe() {
       <p>{entrega.numero}</p>
       <p>{entrega.pendente ? 'Pendente' : 'Concluída'}</p>
       <p>{enderecoDe(entrega)}</p>
+      <p>{cepDe(entrega.endereco?.cep)}</p>
+      <p>{janelaDe(entrega)}</p>
       <p>{entrega.destinatario}</p>
       {mapa ? (
         <a className={estilos.toque} href={mapa} data-acao="entrega.mapa">
