@@ -38,13 +38,17 @@ export function MinhaViagem() {
     },
   });
 
-  async function problema(pedidoId: string, descricao: string): Promise<number> {
+  async function problema(
+    pedidoId: string,
+    descricao: string,
+    tipo: 'AVARIA' | 'ATRASO' | 'DEVOLUCAO',
+  ): Promise<number> {
     const token = lerToken();
     if (!token) throw new Error('sessão');
     const resposta = await fetch(`${URL_API}/api/v1/pedidos/${pedidoId}/ocorrencias`, {
       method: 'POST',
       headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ tipo: 'AVARIA', descricao }),
+      body: JSON.stringify({ tipo, descricao }),
     });
     if (!resposta.ok) throw new Error('problema');
     const corpo = (await resposta.json()) as { id?: number };

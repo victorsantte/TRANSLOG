@@ -563,9 +563,10 @@ test('problema sem foto registra só tipo e descrição', async ({ page, request
     await abrirProblema(page);
     await expect(page.getByLabel('Nome de quem recebeu')).toHaveCount(0);
     await expect(page.getByLabel('Documento de quem recebeu')).toHaveCount(0);
+    await page.getByRole('radio', { name: 'Atraso' }).check();
     await page.getByRole('button', { name: 'Enviar problema' }).click();
     await expect(page.getByRole('button', { name: 'Enviar problema' })).toHaveCount(0);
-    expect(corpos).toEqual([JSON.stringify({ tipo: 'AVARIA', descricao: 'Volume avariado' })]);
+    expect(corpos).toEqual([JSON.stringify({ tipo: 'ATRASO', descricao: 'Volume avariado' })]);
     const token = await page.evaluate(() => sessionStorage.getItem('translog.token'));
     const consulta = await request.get(
       `http://localhost:8080/api/v1/pedidos/${viagem.pedidoId}/ocorrencias`,
@@ -573,7 +574,7 @@ test('problema sem foto registra só tipo e descrição', async ({ page, request
     );
     expect(consulta.ok()).toBeTruthy();
     const itens = (await consulta.json()) as Array<{ tipo?: string }>;
-    expect(itens.some((item) => item.tipo === 'AVARIA')).toBe(true);
+    expect(itens.some((item) => item.tipo === 'ATRASO')).toBe(true);
   } finally {
     await encerrar(request, viagem.tokenOp, viagem.viagemId);
   }

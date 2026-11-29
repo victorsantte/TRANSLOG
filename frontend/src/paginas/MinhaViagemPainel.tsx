@@ -7,6 +7,14 @@ import { TelaErro } from './Erro';
 import { rotuloStatus } from './statusViagem';
 import estilos from './MinhaViagem.module.css';
 
+export type TipoProblema = 'AVARIA' | 'ATRASO' | 'DEVOLUCAO';
+
+const TIPOS_PROBLEMA: { valor: TipoProblema; rotulo: string }[] = [
+  { valor: 'AVARIA', rotulo: 'Avaria' },
+  { valor: 'ATRASO', rotulo: 'Atraso' },
+  { valor: 'DEVOLUCAO', rotulo: 'Devolução' },
+];
+
 export type EntregaVista = {
   pedidoId: string;
   numero: string;
@@ -27,7 +35,7 @@ export type ModeloViagem =
       entregas: EntregaVista[];
       onConfirmar: (pedidoId: string) => void;
       onAbrir?: (pedidoId: string) => void;
-      onProblema: (pedidoId: string, descricao: string) => Promise<number>;
+      onProblema: (pedidoId: string, descricao: string, tipo: TipoProblema) => Promise<number>;
       onFotoProblema: (
         ocorrenciaId: number,
         arquivo: File,
@@ -51,6 +59,7 @@ function motivoAcao(status: string): string {
 
 export function MinhaViagemPainel({ modelo }: { modelo: ModeloViagem }) {
   const [problemaDe, setProblemaDe] = useState<string | null>(null);
+  const [tipoProblema, setTipoProblema] = useState<TipoProblema>('AVARIA');
   const [descricao, setDescricao] = useState('');
   const [arquivo, setArquivo] = useState<File | null>(null);
   const [nome, setNome] = useState('');
@@ -61,6 +70,7 @@ export function MinhaViagemPainel({ modelo }: { modelo: ModeloViagem }) {
 
   function abrirProblema(pedidoId: string) {
     setProblemaDe(pedidoId);
+    setTipoProblema('AVARIA');
     setDescricao('');
     setArquivo(null);
     setNome('');
@@ -77,7 +87,7 @@ export function MinhaViagemPainel({ modelo }: { modelo: ModeloViagem }) {
     let id = ocorrenciaId;
     if (id == null) {
       try {
-        id = await modelo.onProblema(pedidoId, descricao);
+        id = await modelo.onProblema(pedidoId, descricao, tipoProblema);
         setOcorrenciaId(id);
       } catch {
         setFalhaRegistro(true);
@@ -180,6 +190,21 @@ export function MinhaViagemPainel({ modelo }: { modelo: ModeloViagem }) {
                   void enviarProblema(entrega.pedidoId);
                 }}
               >
+                <fieldset>
+                  <legend>Tipo</legend>
+                  {TIPOS_PROBLEMA.map((item) => (
+                    <label key={item.valor}>
+                      <input
+                        type="radio"
+                        name={`tipo-${entrega.pedidoId}`}
+                        value={item.valor}
+                        checked={tipoProblema === item.valor}
+                        onChange={() => setTipoProblema(item.valor)}
+                      />
+                      {item.rotulo}
+                    </label>
+                  ))}
+                </fieldset>
                 <label>
                   Descrição
                   <textarea
