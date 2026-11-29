@@ -57,8 +57,17 @@ function motivoAcao(status: string): string {
   return 'Esta ação não vale para o status atual.';
 }
 
-export function MinhaViagemPainel({ modelo }: { modelo: ModeloViagem }) {
-  const [problemaDe, setProblemaDe] = useState<string | null>(null);
+export function FormularioProblema({
+  pedidoId,
+  onProblema,
+  onFoto,
+  onFechar,
+}: {
+  pedidoId: string;
+  onProblema: (pedidoId: string, descricao: string, tipo: TipoProblema) => Promise<number>;
+  onFoto: (ocorrenciaId: number, arquivo: File, nome: string, documento: string) => Promise<void>;
+  onFechar: () => void;
+}) {
   const [tipoProblema, setTipoProblema] = useState<TipoProblema>('AVARIA');
   const [descricao, setDescricao] = useState('');
   const [arquivo, setArquivo] = useState<File | null>(null);
@@ -68,26 +77,13 @@ export function MinhaViagemPainel({ modelo }: { modelo: ModeloViagem }) {
   const [falhaRegistro, setFalhaRegistro] = useState(false);
   const [falhaFoto, setFalhaFoto] = useState(false);
 
-  function abrirProblema(pedidoId: string) {
-    setProblemaDe(pedidoId);
-    setTipoProblema('AVARIA');
-    setDescricao('');
-    setArquivo(null);
-    setNome('');
-    setDocumento('');
-    setOcorrenciaId(null);
-    setFalhaRegistro(false);
-    setFalhaFoto(false);
-  }
-
-  async function enviarProblema(pedidoId: string) {
-    if (modelo.tipo !== 'viagem') return;
+  async function enviar() {
     setFalhaRegistro(false);
     setFalhaFoto(false);
     let id = ocorrenciaId;
     if (id == null) {
       try {
-        id = await modelo.onProblema(pedidoId, descricao, tipoProblema);
+        id = await onProblema(pedidoId, descricao, tipoProblema);
         setOcorrenciaId(id);
       } catch {
         setFalhaRegistro(true);
@@ -96,13 +92,123 @@ export function MinhaViagemPainel({ modelo }: { modelo: ModeloViagem }) {
     }
     if (arquivo) {
       try {
-        await modelo.onFotoProblema(id, arquivo, nome, documento);
+        await onFoto(id, arquivo, nome, documento);
       } catch {
         setFalhaFoto(true);
         return;
       }
     }
-    setProblemaDe(null);
+    onFechar();
+  }
+
+  return (
+    <form
+      onSubmit={(evento) => {
+        evento.preventDefault();
+        void enviar();
+      }}
+    >
+      <fieldset>
+        <legend>Tipo</legend>
+        {TIPOS_PROBLEMA.map((item) => (
+          <label key={item.valor}>
+            <input
+              type="radio"
+              name={`tipo-${pedidoId}`}
+              value={item.valor}
+              checked={tipoProblema === item.valor}
+              onChange={() => setTipoProblema(item.valor)}
+            />
+            {item.rotulo}
+          </label>
+        ))}
+      </fieldset>
+      <label>
+        Descrição
+        <textarea
+          value={descricao}
+          onChange={(evento) => setDescricao(evento.target.value)}
+          required
+        />
+      </label>
+      <label>
+        Adicionar foto
+        <input
+          type="file"
+          accept="image/jpeg,image/png,application/pdf"
+          data-acao={`entrega.problema.foto.${pedidoId}`}
+          onChange={(evento) => setArquivo(evento.target.files?.[0] ?? null)}
+        />
+      </label>
+      {arquivo ? (
+        <>
+          <label>
+            Nome de quem recebeu
+            <input
+              value={nome}
+              required
+              data-acao={`entrega.problema.nome.${pedidoId}`}
+              onChange={(evento) => setNome(evento.target.value)}
+            />
+          </label>
+          <label>
+            Documento de quem recebeu
+            <input
+              value={documento}
+              required
+              data-acao={`entrega.problema.documento.${pedidoId}`}
+              onChange={(evento) => setDocumento(evento.target.value)}
+            />
+          </label>
+        </>
+      ) : null}
+      {falhaRegistro ? (
+        <>
+          <FaixaAlerta
+            nivel="Crítico"
+            titulo="Nada foi enviado"
+            mensagem="O registro do problema falhou."
+          />
+          <button
+            type="button"
+            data-acao={`entrega.problema.tentar.${pedidoId}`}
+            onClick={() => void enviar()}
+          >
+            Tentar de novo
+          </button>
+        </>
+      ) : null}
+      {falhaFoto ? (
+        <>
+          <FaixaAlerta nivel="Atenção" mostrarTitulo={false} mensagem={TEXTO_FOTO_PROBLEMA} />
+          <button
+            type="button"
+            data-acao={`entrega.problema.foto.novamente.${pedidoId}`}
+            onClick={() => void enviar()}
+          >
+            Enviar foto de novo
+          </button>
+          <button
+            type="button"
+            data-acao={`entrega.problema.foto.pular.${pedidoId}`}
+            onClick={onFechar}
+          >
+            Continuar sem foto
+          </button>
+        </>
+      ) : null}
+      <button type="submit" data-acao={`entrega.problema.enviar.${pedidoId}`}>
+        Enviar problema
+      </button>
+    </form>
+  );
+}
+
+export function MinhaViagemPainel({ modelo }: { modelo: ModeloViagem }) {
+  const [problemaDe, setProblemaDe] = useState<string | null>(null);
+
+  function abrirProblema(pedidoId: string) {
+    setProblemaDe(pedidoId);
   }
 
   if (modelo.tipo === 'carregando') {
@@ -183,110 +289,13 @@ export function MinhaViagemPainel({ modelo }: { modelo: ModeloViagem }) {
             >
               Registrar problema
             </button>
-            {problemaDe === entrega.pedidoId ? (
-              <form
-                onSubmit={(evento) => {
-                  evento.preventDefault();
-                  void enviarProblema(entrega.pedidoId);
-                }}
-              >
-                <fieldset>
-                  <legend>Tipo</legend>
-                  {TIPOS_PROBLEMA.map((item) => (
-                    <label key={item.valor}>
-                      <input
-                        type="radio"
-                        name={`tipo-${entrega.pedidoId}`}
-                        value={item.valor}
-                        checked={tipoProblema === item.valor}
-                        onChange={() => setTipoProblema(item.valor)}
-                      />
-                      {item.rotulo}
-                    </label>
-                  ))}
-                </fieldset>
-                <label>
-                  Descrição
-                  <textarea
-                    value={descricao}
-                    onChange={(evento) => setDescricao(evento.target.value)}
-                    required
-                  />
-                </label>
-                <label>
-                  Adicionar foto
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,application/pdf"
-                    data-acao={`entrega.problema.foto.${entrega.pedidoId}`}
-                    onChange={(evento) => setArquivo(evento.target.files?.[0] ?? null)}
-                  />
-                </label>
-                {arquivo ? (
-                  <>
-                    <label>
-                      Nome de quem recebeu
-                      <input
-                        value={nome}
-                        required
-                        data-acao={`entrega.problema.nome.${entrega.pedidoId}`}
-                        onChange={(evento) => setNome(evento.target.value)}
-                      />
-                    </label>
-                    <label>
-                      Documento de quem recebeu
-                      <input
-                        value={documento}
-                        required
-                        data-acao={`entrega.problema.documento.${entrega.pedidoId}`}
-                        onChange={(evento) => setDocumento(evento.target.value)}
-                      />
-                    </label>
-                  </>
-                ) : null}
-                {falhaRegistro ? (
-                  <>
-                    <FaixaAlerta
-                      nivel="Crítico"
-                      titulo="Nada foi enviado"
-                      mensagem="O registro do problema falhou."
-                    />
-                    <button
-                      type="button"
-                      data-acao={`entrega.problema.tentar.${entrega.pedidoId}`}
-                      onClick={() => void enviarProblema(entrega.pedidoId)}
-                    >
-                      Tentar de novo
-                    </button>
-                  </>
-                ) : null}
-                {falhaFoto ? (
-                  <>
-                    <FaixaAlerta
-                      nivel="Atenção"
-                      mostrarTitulo={false}
-                      mensagem={TEXTO_FOTO_PROBLEMA}
-                    />
-                    <button
-                      type="button"
-                      data-acao={`entrega.problema.foto.novamente.${entrega.pedidoId}`}
-                      onClick={() => void enviarProblema(entrega.pedidoId)}
-                    >
-                      Enviar foto de novo
-                    </button>
-                    <button
-                      type="button"
-                      data-acao={`entrega.problema.foto.pular.${entrega.pedidoId}`}
-                      onClick={() => setProblemaDe(null)}
-                    >
-                      Continuar sem foto
-                    </button>
-                  </>
-                ) : null}
-                <button type="submit" data-acao={`entrega.problema.enviar.${entrega.pedidoId}`}>
-                  Enviar problema
-                </button>
-              </form>
+            {problemaDe === entrega.pedidoId && modelo.tipo === 'viagem' ? (
+              <FormularioProblema
+                pedidoId={entrega.pedidoId}
+                onProblema={modelo.onProblema}
+                onFoto={modelo.onFotoProblema}
+                onFechar={() => setProblemaDe(null)}
+              />
             ) : null}
           </li>
         ))}

@@ -7,6 +7,8 @@ import { Botao } from '../componentes/Botao';
 import { FaixaAlerta } from '../componentes/Pecas';
 import { EstadoTabela } from '../componentes/Tabela';
 import { formatarDataHora } from './comercial';
+import { FormularioProblema } from './MinhaViagemPainel';
+import { useAcoesProblema } from './problemaMotorista';
 import { outrasPendentes } from './regrasEntrega';
 import { TelaErro } from './Erro';
 import estilos from './MinhaViagem.module.css';
@@ -98,6 +100,8 @@ async function enviarFoto(ocorrenciaId: number, arquivo: File, nome: string, doc
 export function EntregaDetalhe() {
   const { id = '' } = useParams();
   const viagem = useViagem();
+  const { registrar, foto } = useAcoesProblema();
+  const [problemaAberto, setProblemaAberto] = useState(false);
   if (viagem.isPending) {
     return <EstadoTabela estado="Carregando" titulo="Carregando" mensagem="Buscando a entrega." />;
   }
@@ -108,9 +112,10 @@ export function EntregaDetalhe() {
     entrega.latitude != null && entrega.longitude != null
       ? `https://www.openstreetmap.org/?mlat=${entrega.latitude}&mlon=${entrega.longitude}`
       : '';
+  const emRota = viagem.data.status === 'EM_ROTA';
   return (
     <section className={estilos.pagina}>
-      <h1>Entrega</h1>
+      <h1>{problemaAberto ? 'Registrar problema' : 'Entrega'}</h1>
       <p>{entrega.numero}</p>
       <p>{entrega.pendente ? 'Pendente' : 'Concluída'}</p>
       <p>{enderecoDe(entrega)}</p>
@@ -134,6 +139,22 @@ export function EntregaDetalhe() {
       <Link className={estilos.toque} to="/motorista/viagem" data-acao="entrega.voltar">
         Voltar para minha viagem
       </Link>
+      <button
+        type="button"
+        data-acao={`entrega.problema.${id}`}
+        disabled={!emRota || !entrega.pendente}
+        onClick={() => setProblemaAberto(true)}
+      >
+        Registrar problema
+      </button>
+      {problemaAberto ? (
+        <FormularioProblema
+          pedidoId={id}
+          onProblema={registrar}
+          onFoto={foto}
+          onFechar={() => setProblemaAberto(false)}
+        />
+      ) : null}
     </section>
   );
 }
