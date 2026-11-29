@@ -204,7 +204,7 @@ export function EntregaConfirmar() {
       <p>{entrega?.numero ?? id}</p>
       <p>{entrega?.destinatario ?? 'Destinatário não informado'}</p>
       <p>{entrega ? enderecoDe(entrega) : 'Endereço não informado'}</p>
-      <p>Nome e foto são opcionais.</p>
+      <p>Nome e foto ficam só nesta etapa.</p>
       <label>
         Nome de quem recebeu
         <input
@@ -263,11 +263,13 @@ export function EntregaConcluida() {
   if (viagem.isError) return <TelaErro mensagem="Não foi possível abrir a confirmação." />;
   const entregas = viagem.data.entregas ?? [];
   const ultima = outrasPendentes(entregas, id) === 0;
+  const atual = entregas.find((item) => item.pedidoId === id);
   const proxima = entregas.find((item) => item.pendente && item.pedidoId && item.pedidoId !== id);
+  const numero = atual?.numero ?? id;
   return (
     <section className={estilos.pagina}>
       <h1>Entrega concluída</h1>
-      <p>{ultima ? 'Esta era a última entrega.' : 'A entrega foi registrada.'}</p>
+      <p>{ultima ? 'Esta era a última entrega.' : `${numero} foi marcado como entregue.`}</p>
       {ultima ? (
         <Link className={estilos.toque} to="/motorista/viagem" data-acao="entrega.voltar">
           Voltar para minha viagem
