@@ -202,6 +202,8 @@ export function EntregaConfirmar() {
     <section className={estilos.pagina}>
       <h1>Confirmar entrega</h1>
       <p>{entrega?.numero ?? id}</p>
+      <p>{entrega?.destinatario ?? 'Destinatário não informado'}</p>
+      <p>{entrega ? enderecoDe(entrega) : 'Endereço não informado'}</p>
       <p>Nome e foto são opcionais.</p>
       <label>
         Nome de quem recebeu
