@@ -3,8 +3,9 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { api } from '../api/cliente';
+import estilos from '../componentes/Pecas.module.css';
 import { MontarViagem } from '../paginas/Viagem';
-import { TEXTO_EXCEDIDO, TEXTO_INCOMPATIVEL } from '../paginas/regrasMontagem';
+import { TEXTO_EXCEDIDO, TEXTO_INCOMPATIVEL, TEXTO_PERTO } from '../paginas/regrasMontagem';
 
 vi.mock('../api/cliente', () => ({
   api: { GET: vi.fn(), POST: vi.fn() },
@@ -91,6 +92,9 @@ test('perto do limite mantém Criar viagem habilitado', async () => {
   fireEvent.click(await screen.findByRole('checkbox', { name: 'P80' }));
   await escolherVeiculo();
   expect(await screen.findByText('Perto do limite')).toBeInTheDocument();
+  const faixa = screen.getByText(TEXTO_PERTO);
+  expect(faixa).toHaveClass(estilos['Atenção']);
+  expect(faixa).not.toHaveClass(estilos['Crítico']);
   expect(screen.queryByText(TEXTO_EXCEDIDO)).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Criar viagem' })).toBeEnabled();
 });

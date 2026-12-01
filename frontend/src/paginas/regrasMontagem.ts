@@ -1,5 +1,8 @@
 export const LIMIAR_PERTO = 80;
 
+export const TEXTO_PERTO =
+  'A carga passou de 80% da capacidade do veículo. A criação da viagem continua liberada.';
+
 export const TEXTO_EXCEDIDO =
   'A carga ultrapassa a capacidade do veículo. Remova pedidos ou troque o veículo.';
 

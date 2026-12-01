@@ -14,7 +14,9 @@ Frame Viagens (76:1808).
 Arquivo: `montar.png`. Título Montar viagem.
 Frame Montar viagem (76:2893). Na captura desta etapa, os frames Perto do limite, Excedido e Incompatibilidade ainda não tinham tela própria e o POST mostrava o texto da API.
 
-Nota (posterior): a afirmação acima deixou de valer no commit `4cd2ec1` (F11), que implementou os três estados na mesma tela `/viagens/montar` — rótulo do estado, faixa de atenção em Perto do limite (80% ou mais da capacidade), faixa crítica em Excedido e bloqueio do botão Criar viagem em Excedido e Incompatibilidade. Ver `docs/frontend/FIGMA_INDEX.md` (76:3165, 76:3322, 76:3501) e `frontend/src/paginas/Viagem.tsx:31-33`.
+Nota (posterior): a afirmação acima deixou de valer no commit `4cd2ec1` (F11), que implementou os três estados na mesma tela `/viagens/montar` — rótulo do estado, faixa crítica em Excedido e bloqueio do botão Criar viagem em Excedido e Incompatibilidade. Ver `docs/frontend/FIGMA_INDEX.md` (76:3165, 76:3322, 76:3501) e `frontend/src/paginas/Viagem.tsx`.
+
+Nota (posterior): `4cd2ec1` **não** acrescentou faixa em Perto do limite — essa rama ficou só com o rótulo `<p>Perto do limite</p>`, sem `FaixaAlerta`. A faixa de Perto do limite passou a existir no commit seguinte desta série, já nascendo como `nivel="Atenção"` (amarelo, fiel ao frame 76:3165), com o botão Criar viagem habilitado. O teste `montarViagem.test.tsx` agora fixa essa faixa.
 
 ## planejada
 

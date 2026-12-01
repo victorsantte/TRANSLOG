@@ -13,7 +13,12 @@ import { EstadoTabela } from '../componentes/Tabela';
 import { formatarMoeda } from './financeiro';
 import { paraIso } from './operacao';
 import { formatarSaida, rotuloStatus } from './statusViagem';
-import { estadoDaMontagem, TEXTO_EXCEDIDO, TEXTO_INCOMPATIVEL } from './regrasMontagem';
+import {
+  estadoDaMontagem,
+  TEXTO_EXCEDIDO,
+  TEXTO_INCOMPATIVEL,
+  TEXTO_PERTO,
+} from './regrasMontagem';
 import { motivoDaAcao, type AcaoViagem, type StatusViagem } from './regrasViagem';
 import { SemPermissao } from './SemPermissao';
 import { TelaErro } from './Erro';
@@ -198,7 +203,12 @@ export function MontarViagem() {
         </label>
       </div>
       <p>CD do pedido: {pedido?.idCd ?? '—'}.</p>
-      {estado === 'perto' ? <p>Perto do limite</p> : null}
+      {estado === 'perto' ? (
+        <>
+          <p>Perto do limite</p>
+          <FaixaAlerta nivel="Atenção" mostrarTitulo={false} mensagem={TEXTO_PERTO} />
+        </>
+      ) : null}
       {estado === 'excedido' ? (
         <>
           <p>Excedido</p>
