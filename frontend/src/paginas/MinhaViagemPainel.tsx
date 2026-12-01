@@ -289,7 +289,7 @@ export function MinhaViagemPainel({ modelo }: { modelo: ModeloViagem }) {
             >
               Registrar problema
             </button>
-            {problemaDe === entrega.pedidoId && modelo.tipo === 'viagem' ? (
+            {problemaDe === entrega.pedidoId ? (
               <FormularioProblema
                 pedidoId={entrega.pedidoId}
                 onProblema={modelo.onProblema}
