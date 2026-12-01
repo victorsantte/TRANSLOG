@@ -23,3 +23,7 @@ frontend/build/
 
 # Arquivos enviados (armazenamento em disco)
 backend/storage/
+
+# Artefatos do navegador e anexos anexados ao painel (não versionar)
+.mlai/browser/
+.mlai/attachments/
