@@ -92,7 +92,7 @@ Cópia das 103 linhas de dados de `docs/design/MAPA_DE_TELAS.md` (páginas 02–
 | Minha viagem                                         | 08     | `/motorista/viagem`                | Motorista                     | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=91-1837              | F4             |
 | Entrega — Detalhe                                    | 08     | `/motorista/entrega/:id`           | Motorista                     | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=91-1928              | F11            |
 | Entrega — Confirmar                                  | 08     | `/motorista/entrega/:id/confirmar` | Motorista                     | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=91-1996              | F4             |
-| Registrar problema                                   | 08     | `/motorista/entrega/:id/problema`  | Motorista                     | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=92-1896              | F4             |
+| Registrar problema                                   | 08     | `/motorista/viagem`                | Motorista                     | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=92-1896              | F4             |
 | Sem conexão                                          | 08     | `/motorista/viagem`                | Motorista                     | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=92-1935              | F4             |
 | Erro ao enviar                                       | 08     | `/motorista/entrega/:id/confirmar` | Motorista                     | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=92-1966              | F11            |
 | Entrega concluída                                    | 08     | `/motorista/entrega/:id/concluida` | Motorista                     | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=92-1997              | F11            |
@@ -107,3 +107,5 @@ Cópia das 103 linhas de dados de `docs/design/MAPA_DE_TELAS.md` (páginas 02–
 | Viagens — Mobile                                     | 09     | `/viagens`                         | Operacional                   | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=94-2132              | a definir      |
 | Montar viagem — Mobile                               | 09     | `/viagens/montar`                  | Operacional                   | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=94-2207              | a definir      |
 | Tabela larga — Mobile                                | 09     | `/viagens`                         | Operacional                   | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=94-2235              | a definir      |
+
+Nota: o formulário de "Registrar problema" (92:1896 e 98:2218) abre em `/motorista/viagem` e também em `/motorista/entrega/:id` (desde `c100f85`); não existe rota própria `/problema`.

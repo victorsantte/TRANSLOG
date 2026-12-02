@@ -92,7 +92,7 @@ Tabela igual à da página 10 do arquivo Figma `xtsdFi9X7hE5jM62bzRoMz`: 103 fra
 | Minha viagem | 08 | `/motorista/viagem` | Motorista | RF-19 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=91-1837 |
 | Entrega — Detalhe | 08 | `/motorista/entrega/:id` | Motorista | RF-19 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=91-1928 |
 | Entrega — Confirmar | 08 | `/motorista/entrega/:id/confirmar` | Motorista | RF-19 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=91-1996 |
-| Registrar problema | 08 | `/motorista/entrega/:id/problema` | Motorista | RF-19 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=92-1896 |
+| Registrar problema | 08 | `/motorista/viagem` | Motorista | RF-19 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=92-1896 |
 | Sem conexão | 08 | `/motorista/viagem` | Motorista | RF-19 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=92-1935 |
 | Erro ao enviar | 08 | `/motorista/entrega/:id/confirmar` | Motorista | RF-19 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=92-1966 |
 | Entrega concluída | 08 | `/motorista/entrega/:id/concluida` | Motorista | RF-19 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=92-1997 |
@@ -100,13 +100,15 @@ Tabela igual à da página 10 do arquivo Figma `xtsdFi9X7hE5jM62bzRoMz`: 103 fra
 | Entrega concluída — Última entrega | 08 | `/motorista/entrega/:id/concluida` | Motorista | RF-19 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=98-2139 |
 | Minha viagem — Sem viagem | 08 | `/motorista/viagem` | Motorista | RF-19 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=98-2152 |
 | Erro ao enviar — Foto | 08 | `/motorista/entrega/:id/confirmar` | Motorista | RF-19 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=98-2174 |
-| Registrar problema — Foto pendente | 08 | `/motorista/entrega/:id/problema` | Motorista | RF-19 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=98-2218 |
+| Registrar problema — Foto pendente | 08 | `/motorista/viagem` | Motorista | RF-19 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=98-2218 |
 | Dashboard — Tablet | 09 | `/dashboard` | Gestão | RF-25 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=94-1808 |
 | Dashboard — Mobile | 09 | `/dashboard` | Gestão | RF-25 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=94-1945 |
 | Menu — Mobile | 09 | `/menu` | Operacional | RF-01 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=94-2082 |
 | Viagens — Mobile | 09 | `/viagens` | Operacional | RF-11 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=94-2132 |
 | Montar viagem — Mobile | 09 | `/viagens/montar` | Operacional | RF-09 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=94-2207 |
 | Tabela larga — Mobile | 09 | `/viagens` | Operacional | RF-11 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=94-2235 |
+
+Nota: o formulário de "Registrar problema" (92:1896 e 98:2218) abre em `/motorista/viagem` e também em `/motorista/entrega/:id` (desde `c100f85`); não existe rota própria `/problema`.
 
 ## Pendências abertas
 
