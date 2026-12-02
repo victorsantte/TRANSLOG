@@ -180,25 +180,31 @@ async function pedidoExclusivo(request: APIRequestContext, token: string) {
 async function veiculoExclusivo(request: APIRequestContext) {
   const token = await tokenDe(request, 'manutencao@translog.local', 'Demo@12345');
   const cabecalho = { Authorization: `Bearer ${token}` };
-  const n = Date.now() % 1000000;
-  const criado = await request.post('http://localhost:8080/api/v1/veiculos', {
-    headers: cabecalho,
-    data: {
-      placa: `TLG${String(n % 10000).padStart(4, '0')}`,
-      renavam: `${String(n).padStart(10, '0')}0`,
-      chassi: `9BWZZZ377VT${String(n).padStart(6, '0')}`,
-      marca: 'Volvo',
-      modelo: 'FH',
-      anoFabricacao: 2022,
-      tipo: 'CAVALO_TRATOR',
-      origemFrota: 'PROPRIA',
-      capacidadeMaxKg: 1000,
-      capacidadeMaxM3: 10,
-      kmAtual: 1000,
-      taraKg: 900,
-      ufLicenciamento: 'PE',
-    },
-  });
+  const criarVeiculo = () => {
+    const aleatorio = Math.floor(Math.random() * 1e6);
+    return request.post('http://localhost:8080/api/v1/veiculos', {
+      headers: cabecalho,
+      data: {
+        placa: `TLG${String(Math.floor(Math.random() * 10000)).padStart(4, '0')}`,
+        renavam: `${String(aleatorio).padStart(10, '0')}0`,
+        chassi: `9BWZZZ377VT${String(aleatorio).padStart(6, '0').slice(-6)}`,
+        marca: 'Volvo',
+        modelo: 'FH',
+        anoFabricacao: 2022,
+        tipo: 'CAVALO_TRATOR',
+        origemFrota: 'PROPRIA',
+        capacidadeMaxKg: 1000,
+        capacidadeMaxM3: 10,
+        kmAtual: 1000,
+        taraKg: 900,
+        ufLicenciamento: 'PE',
+      },
+    });
+  };
+  let criado = await criarVeiculo();
+  for (let tentativa = 0; tentativa < 5 && criado.status() === 409; tentativa += 1) {
+    criado = await criarVeiculo();
+  }
   if (!criado.ok()) expect(criado.ok(), await criado.text()).toBeTruthy();
   const id = ((await criado.json()) as { id?: string }).id ?? '';
   const consulta = await request.post(
@@ -531,40 +537,43 @@ test('operacional inicia e finaliza; gestão não vê os botões e o iniciar res
     expect(((await finalizada.json()) as { status?: string }).status).toBe('CONCLUIDA');
     expect((await statusDa(request, tokenOp, primeira)).status).toBe('CONCLUIDA');
   } finally {
-    if (!tokenOp) return;
-    for (const id of criadas) {
-      const atual = await request
-        .get(`http://localhost:8080/api/v1/viagens/${id}`, {
-          headers: { Authorization: `Bearer ${tokenOp}` },
-        })
-        .catch(() => null);
-      const status = atual?.ok()
-        ? ((await atual.json()) as { status?: string; pedidos?: Array<{ id?: string }> })
-        : null;
-      if (status?.status === 'PLANEJADA') {
-        await request
-          .post(`http://localhost:8080/api/v1/viagens/${id}/cancelar`, {
+    if (tokenOp) {
+      for (const id of criadas) {
+        const atual = await request
+          .get(`http://localhost:8080/api/v1/viagens/${id}`, {
             headers: { Authorization: `Bearer ${tokenOp}` },
           })
-          .catch(() => undefined);
-      }
-      if (status?.status === 'EM_ROTA') {
-        const tokenFinLimpeza = await tokenDe(request, 'financeiro@translog.local', 'Demo@12345');
-        for (const pedido of status.pedidos ?? []) {
-          if (!pedido.id) continue;
-          await garantirFrete(request, tokenOp, tokenFinLimpeza, pedido.id).catch(() => undefined);
+          .catch(() => null);
+        const status = atual?.ok()
+          ? ((await atual.json()) as { status?: string; pedidos?: Array<{ id?: string }> })
+          : null;
+        if (status?.status === 'PLANEJADA') {
           await request
-            .post(`http://localhost:8080/api/v1/pedidos/${pedido.id}/ocorrencias`, {
+            .post(`http://localhost:8080/api/v1/viagens/${id}/cancelar`, {
               headers: { Authorization: `Bearer ${tokenOp}` },
-              data: { tipo: 'ENTREGUE', descricao: 'Encerramento do teste' },
             })
             .catch(() => undefined);
         }
-        await request
-          .post(`http://localhost:8080/api/v1/viagens/${id}/finalizar`, {
-            headers: { Authorization: `Bearer ${tokenOp}` },
-          })
-          .catch(() => undefined);
+        if (status?.status === 'EM_ROTA') {
+          const tokenFinLimpeza = await tokenDe(request, 'financeiro@translog.local', 'Demo@12345');
+          for (const pedido of status.pedidos ?? []) {
+            if (!pedido.id) continue;
+            await garantirFrete(request, tokenOp, tokenFinLimpeza, pedido.id).catch(
+              () => undefined,
+            );
+            await request
+              .post(`http://localhost:8080/api/v1/pedidos/${pedido.id}/ocorrencias`, {
+                headers: { Authorization: `Bearer ${tokenOp}` },
+                data: { tipo: 'ENTREGUE', descricao: 'Encerramento do teste' },
+              })
+              .catch(() => undefined);
+          }
+          await request
+            .post(`http://localhost:8080/api/v1/viagens/${id}/finalizar`, {
+              headers: { Authorization: `Bearer ${tokenOp}` },
+            })
+            .catch(() => undefined);
+        }
       }
     }
   }

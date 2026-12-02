@@ -12,6 +12,16 @@ export default tseslint.config(
     ...config,
     files: ['src/**/*.{ts,tsx}'],
   })),
+  ...tseslint.configs.strict.map((config) => ({
+    ...config,
+    files: ['e2e/**/*.ts'],
+  })),
+  {
+    files: ['e2e/**/*.ts'],
+    languageOptions: {
+      globals: { ...globals.node },
+    },
+  },
   {
     files: ['src/**/*.{ts,tsx}'],
     languageOptions: {

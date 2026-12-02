@@ -174,25 +174,31 @@ async function pedidoExclusivo(request: APIRequestContext, token: string) {
 async function veiculoExclusivo(request: APIRequestContext) {
   const token = await tokenDe(request, 'manutencao@translog.local', 'Demo@12345');
   const cabecalho = { Authorization: `Bearer ${token}` };
-  const n = Date.now() % 1000000;
-  const criado = await request.post('http://localhost:8080/api/v1/veiculos', {
-    headers: cabecalho,
-    data: {
-      placa: `FIN${String(n % 10000).padStart(4, '0')}`,
-      renavam: `1${String(n).padStart(9, '0')}0`,
-      chassi: `9BWZZZ377VF${String(n).padStart(6, '0')}`,
-      marca: 'Volvo',
-      modelo: 'FH',
-      anoFabricacao: 2022,
-      tipo: 'CAVALO_TRATOR',
-      origemFrota: 'PROPRIA',
-      capacidadeMaxKg: 1000,
-      capacidadeMaxM3: 10,
-      kmAtual: 1000,
-      taraKg: 900,
-      ufLicenciamento: 'PE',
-    },
-  });
+  const criarVeiculo = () => {
+    const n = Math.floor(Math.random() * 1000000);
+    return request.post('http://localhost:8080/api/v1/veiculos', {
+      headers: cabecalho,
+      data: {
+        placa: `FIN${String(n % 10000).padStart(4, '0')}`,
+        renavam: `1${String(n).padStart(9, '0')}0`,
+        chassi: `9BWZZZ377VF${String(n).padStart(6, '0')}`,
+        marca: 'Volvo',
+        modelo: 'FH',
+        anoFabricacao: 2022,
+        tipo: 'CAVALO_TRATOR',
+        origemFrota: 'PROPRIA',
+        capacidadeMaxKg: 1000,
+        capacidadeMaxM3: 10,
+        kmAtual: 1000,
+        taraKg: 900,
+        ufLicenciamento: 'PE',
+      },
+    });
+  };
+  let criado = await criarVeiculo();
+  for (let tentativa = 0; tentativa < 5 && criado.status() === 409; tentativa += 1) {
+    criado = await criarVeiculo();
+  }
   if (!criado.ok()) expect(criado.ok(), await criado.text()).toBeTruthy();
   const id = ((await criado.json()) as { id?: string }).id ?? '';
   const consulta = await request.post(
