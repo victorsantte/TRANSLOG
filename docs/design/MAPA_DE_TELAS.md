@@ -73,7 +73,7 @@ Tabela igual à da página 10 do arquivo Figma `xtsdFi9X7hE5jM62bzRoMz`: 103 fra
 | Documentos fiscais | 07 | `/fiscal/documentos` | Financeiro, Diretoria | RF-23 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=82-5853 |
 | Documentos fiscais — Chave inválida | 07 | `/fiscal/documentos` | Financeiro, Diretoria | RF-23 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=82-6155 |
 | Documentos fiscais — Chave já registrada | 07 | `/fiscal/documentos` | Financeiro, Diretoria | RF-23 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=82-6361 |
-| CIOT e vale-pedágio | 07 | `/fiscal/ciot` | Financeiro, Diretoria | RF-24 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=82-6567 |
+| CIOT e vale-pedágio | 07 | `/fiscal/ciot/:viagemId` | Financeiro, Diretoria | RF-24 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=82-6567 |
 | Relatórios | 07 | `/relatorios` | Diretoria, Financeiro | RF-27 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=82-6850 |
 | Relatórios (sem Financeiro) | 07 | `/relatorios` | Gestão | RF-27 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=82-7152 |
 | Sem permissão | 07 | `/sem-permissao` | Todos | RF-01 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=82-7727 |
@@ -81,8 +81,8 @@ Tabela igual à da página 10 do arquivo Figma `xtsdFi9X7hE5jM62bzRoMz`: 103 fra
 | Faturamento — Cancelar | 07 | `/faturamento/:id` | Financeiro, Diretoria | RF-20 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=85-4759 |
 | Lançamentos — Confirmar recebimento | 07 | `/lancamentos` | Financeiro, Diretoria | RF-21 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=85-4856 |
 | Documentos fiscais — Cancelar | 07 | `/fiscal/documentos` | Financeiro, Diretoria | RF-23 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=85-4943 |
-| CIOT — Registrar | 07 | `/fiscal/ciot` | Financeiro, Diretoria | RF-24 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=85-5030 |
-| Vale-pedágio — Registrar | 07 | `/fiscal/ciot` | Financeiro, Diretoria | RF-24 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=85-5102 |
+| CIOT — Registrar | 07 | `/fiscal/ciot/:viagemId` | Financeiro, Diretoria | RF-24 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=85-5030 |
+| Vale-pedágio — Registrar | 07 | `/fiscal/ciot/:viagemId` | Financeiro, Diretoria | RF-24 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=85-5102 |
 | Custos — Registrar | 07 | `/financeiro/custos` | Financeiro, Diretoria | RF-20 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=85-5174 |
 | Custos — Calcular diesel | 07 | `/financeiro/custos` | Financeiro, Diretoria | RF-20 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=85-5246 |
 | Custos — Informar realizado | 07 | `/financeiro/custos` | Financeiro, Diretoria | RF-20 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=88-3838 |
