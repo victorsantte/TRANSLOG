@@ -116,7 +116,7 @@ Tabela igual à da página 10 do arquivo Figma `xtsdFi9X7hE5jM62bzRoMz`: 103 fra
 4. Exceções finais: as 4 áreas de gráfico são vetores posicionados à mão, sem Auto Layout, cada uma dentro de um card em Auto Layout. Rótulo mono é 12 px e Código mono é 13 px. Só o SLA fica com 3 vermelhos (card Violado, chip Violado do pedido e a barra “Restam 0 h”). O controle interno do campo mede 44 px; a área tocável do campo no motorista mede 76 px. Na aptidão INAPTO o vermelho fica no chip Inapto e na faixa “Defeito crítico registrado”; a outra faixa crítica é amarela.
 
 Pares abaixo de 4,5:1: tinta sobre cobalto 2,8:1; verde-forte sobre verde-sinal 2,8:1; amarelo-forte sobre amarelo-sinal 3,7:1; vermelho-forte sobre vermelho-sinal 2,2:1; ardósia sobre canvas 4,2:1; branco sobre verde-sinal 1,8:1; branco sobre amarelo-sinal 1,4:1; branco sobre vermelho-sinal 2,7:1. Amarelo-forte sobre amarelo-suave permanece, 4,5:1.
-5. Telefone do destinatário para o motorista: decisão de produto.
+5. Telefone do destinatário para o motorista: decidido — não exibir, por LGPD (minimização de dados, PERMISSOES.md:190; ver DIVERGENCIAS_FIGMA.md).
 6. Na Minha viagem, o texto visível é Destinatário Demo, Rua Destino Demo, 100, Centro, São Paulo/SP, janela 24/11, 08:00 às 25/11, 18:00. O seed tem 1 entrega; o Figma mostra 2 conforme o roteiro da D6; a segunda entrega não tem endereço inventado.
 
 ## Regra das barras
