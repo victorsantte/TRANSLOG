@@ -15,7 +15,7 @@
 | F9    | financeiro    | Faturamento, lançamentos, liquidação e relatório da sessão. Nova fatura e dias de atraso ficam pendentes.                            |
 | F10   | pendente      | Viagens: montar, detalhe, finalizar/cancelar e custos. Mapa sem coordenadas. Sem frame Nova nem Cancelada. Finalizar deixa faturamento e lançamento a receber no Motorista E2E Viagem. |
 | F12   | concluída     | SLA e ocorrências: cards da página, busca, trilha e miniaturas. Tag `front-F12-ok` (`8ff7d73`).                                       |
-| F13   | fiscal        | Bloco fiscal: espelho fiscal (geração, checklist de bloqueio 422, versionamento, regeneração e PDF), documentos fiscais com chave de 44 dígitos, CIOT e vale-pedágio. Tag `front-F13-ok` (`ba568d4`). |
+| F13   | concluída     | Bloco fiscal: espelho fiscal (geração, checklist de bloqueio 422, versionamento, regeneração e PDF), documentos fiscais com chave de 44 dígitos, CIOT e vale-pedágio. Tag `front-F13-ok` (`ba568d4`). |
 
 `npm run verificar` cobre lint, formatação, typecheck, testes e build.
 

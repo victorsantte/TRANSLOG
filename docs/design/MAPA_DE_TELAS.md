@@ -68,8 +68,8 @@ Tabela igual à da página 10 do arquivo Figma `xtsdFi9X7hE5jM62bzRoMz`: 103 fra
 | Faturamento | 07 | `/faturamento` | Financeiro | RF-20 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=82-3984 |
 | Faturamento — Detalhe | 07 | `/faturamento/:id` | Financeiro, Diretoria | RF-20 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=82-4260 |
 | Lançamentos | 07 | `/lancamentos` | Financeiro, Diretoria | RF-21 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=82-4975 |
-| Espelho fiscal — Bloqueado | 07 | `/fiscal/espelho` | Financeiro, Diretoria | RF-22 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=82-5270 |
-| Espelho fiscal — Gerado | 07 | `/fiscal/espelho` | Financeiro, Diretoria | RF-22 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=82-5568 |
+| Espelho fiscal — Bloqueado | 07 | `/fiscal/espelho/:viagemId` | Financeiro, Diretoria | RF-22 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=82-5270 |
+| Espelho fiscal — Gerado | 07 | `/fiscal/espelho/:viagemId` | Financeiro, Diretoria | RF-22 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=82-5568 |
 | Documentos fiscais | 07 | `/fiscal/documentos` | Financeiro, Diretoria | RF-23 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=82-5853 |
 | Documentos fiscais — Chave inválida | 07 | `/fiscal/documentos` | Financeiro, Diretoria | RF-23 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=82-6155 |
 | Documentos fiscais — Chave já registrada | 07 | `/fiscal/documentos` | Financeiro, Diretoria | RF-23 | https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=82-6361 |
