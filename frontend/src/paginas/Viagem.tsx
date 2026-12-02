@@ -359,7 +359,7 @@ export function ViagemDetalhe() {
             </Link>
           </>
         ) : null}
-        {podeFiscal && sessao?.perfil === 'Financeiro' ? (
+        {podeFiscal && (sessao?.perfil === 'Financeiro' || sessao?.perfil === 'Diretoria') ? (
           <>
             {' '}
             <Link to={`/fiscal/ciot/${id}`} data-acao="viagem.ciot">
