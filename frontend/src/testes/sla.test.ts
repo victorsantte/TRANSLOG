@@ -100,3 +100,28 @@ test('a miniatura só existe quando a ocorrência traz comprovante', () => {
   ).toEqual([7]);
   expect(comprovantesVisiveis([{ id: 2, tipo: 'ATRASO' }])).toEqual([]);
 });
+
+test('o ponto de Devolução usa o tom de atenção e o ícone de retorno', () => {
+  const eventos = [
+    evento(1, 'NOVO', 'AGUARDANDO_CONSOLIDACAO', '2026-11-18T12:00:00Z'),
+    evento(2, 'EM_ROTA', 'DEVOLVIDO', '2026-11-22T18:00:00Z'),
+  ];
+  const ocorrencias: OcorrenciaView[] = [];
+  const pontos = montarTrilha(eventos, ocorrencias);
+  const devolucao = pontos.find((ponto) => ponto.rotulo === 'Devolução');
+  expect(devolucao).toBeDefined();
+  expect(devolucao?.tom).toBe('atencao');
+  expect(devolucao?.icone).toBe('retorno');
+});
+
+test('o evento de Devolução aparece mesmo sem ocorrência correspondente', () => {
+  const eventos = [
+    evento(1, 'NOVO', 'AGUARDANDO_CONSOLIDACAO', '2026-11-18T12:00:00Z'),
+    evento(2, 'EM_ROTA', 'DEVOLVIDO', '2026-11-22T18:00:00Z'),
+  ];
+  const ocorrencias: OcorrenciaView[] = [];
+  expect(montarTrilha(eventos, ocorrencias).map((ponto) => ponto.rotulo)).toEqual([
+    'Registrado',
+    'Devolução',
+  ]);
+});
