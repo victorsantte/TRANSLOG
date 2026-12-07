@@ -60,7 +60,7 @@ export function Pedidos() {
     queryKey: ['clientes', 'nomes'],
     queryFn: async () => {
       const { data, response } = await api.GET('/api/v1/clientes', {
-        params: { query: { pageable: { page: 0, size: 100 } } },
+        params: { query: { pageable: { page: 0, size: 100, sort: ['id,desc'] } } },
         querySerializer: serializarConsulta,
       });
       if (!response.ok || !data) throw new Error('clientes');
@@ -237,7 +237,7 @@ export function NovoPedido() {
     queryKey: ['pedido', 'apoio'],
     queryFn: async () => {
       const clientes = await api.GET('/api/v1/clientes', {
-        params: { query: { pageable: { page: 0, size: 100 } } },
+        params: { query: { pageable: { page: 0, size: 100, sort: ['id,desc'] } } },
         querySerializer: serializarConsulta,
       });
       const centros = await api.GET('/api/v1/centros-distribuicao', {
