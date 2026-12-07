@@ -202,7 +202,10 @@ function Lotes({ idCd, podeOperar }: { idCd: number; podeOperar: boolean }) {
         querySerializer: serializarConsulta,
       });
       const posicoes = await api.GET('/api/v1/centros-distribuicao/{id}/posicoes', {
-        params: { path: { id: idCd }, query: { pageable: { page: 0, size: 100 } } },
+        params: {
+          path: { id: idCd },
+          query: { pageable: { page: 0, size: 100, sort: ['id,desc'] } },
+        },
         querySerializer: serializarConsulta,
       });
       const docas = await api.GET('/api/v1/centros-distribuicao/{id}/docas', {
