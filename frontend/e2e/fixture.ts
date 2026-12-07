@@ -32,7 +32,10 @@ export const test = base.extend({
     await use(page);
     if (problemas.length) {
       const relatorio = await page
-        .evaluate(() => window.__diagnostico?.relatorio() ?? 'sem diagnóstico')
+        .evaluate(() => {
+          const janela = window as unknown as { __diagnostico?: { relatorio: () => string } };
+          return janela.__diagnostico?.relatorio() ?? 'sem diagnóstico';
+        })
         .catch(() => 'sem diagnóstico');
       await info.attach('diagnostico.md', { body: relatorio, contentType: 'text/markdown' });
       throw new Error(problemas.join('\n'));
