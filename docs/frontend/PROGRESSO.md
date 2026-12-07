@@ -25,3 +25,22 @@ Scripts que existem e não ficam verdes porque ainda não cobrem o caso:
 | ----------------------- | ----------------------------------------------------------------- |
 | `check:tokens`          | compara o CSS com `TOKENS.md` e a escala de padding, margin e gap |
 | `check:figma-cobertura` | confere os 37 sets e, com `--etapa F2`, os frames marcados F2     |
+
+## Regras de negócio confirmadas via E2E
+
+| RN    | Onde foi provada          | O que o E2E mostrou                                                                                                                                                                                                 |
+| ----- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| RN-14 | `e2e/jornada-mestra.spec.ts` | `POST /viagens/{id}/iniciar` exige MDF-e e CT-e já registrados na viagem; sem eles responde 422 (`A viagem só pode iniciar com CT-e e MDF-e registrados (RN-14)`). A mensagem lista a pendência por documento e por pedido. |
+
+RN-14 confirmada: POST /viagens/{id}/iniciar exige documentos fiscais (MDF-e e
+CT-e) já registrados na viagem — sem eles, 422. Descoberto empiricamente na
+jornada-mestra.spec.ts, não documentado em openapi.yaml nem no Figma como
+pré-condição. Ordem real do fluxo: montar viagem → registrar fiscal (Financeiro)
+→ iniciar (Operacional).
+
+Ressalva sobre "não documentado em openapi.yaml": o `summary` da operação
+(`docs/api/openapi.yaml:1054`) cita "(RN-07, RN-14)", mas só declara `200` — não
+há `422` na resposta nem a pré-condição em texto legível. No Figma não há
+pré-condição equivalente. Origem no código: `RegrasDeInicio.java:27` e
+`ViagemService.java:198` (flag `translog.fiscal.exigir-antes-de-iniciar`, padrão
+`true`).
