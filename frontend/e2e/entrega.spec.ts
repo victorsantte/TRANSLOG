@@ -684,3 +684,91 @@ test(
     }
   },
 );
+
+type PosicaoViagem = {
+  id?: string;
+  viagemId?: string;
+  latitude?: number;
+  longitude?: number;
+  capturadoEm?: string;
+  recebidoEm?: string;
+};
+
+test.describe('posições de GPS', () => {
+  test('trilha é gravada e volta em ordem cronológica, não na ordem de envio', async ({
+    request,
+  }) => {
+    test.setTimeout(120_000);
+    const viagem = await preparar(request);
+    const posicoes = `http://localhost:8080/api/v1/motorista/viagens/${viagem.viagemId}/posicoes`;
+    const h = { Authorization: `Bearer ${await tokenDe(request, EMAIL, 'Demo@12345')}` };
+    try {
+      const vazia = await request.get(posicoes, { headers: h });
+      if (!vazia.ok()) expect(vazia.ok(), await vazia.text()).toBeTruthy();
+      expect(await vazia.json()).toEqual([]);
+
+      const agora = Date.now();
+      const enviadas = [
+        { latitude: -23.61, longitude: -46.71, capturadoEm: agora - 6 * 60_000 },
+        { latitude: -23.62, longitude: -46.72, capturadoEm: agora },
+        { latitude: -23.6, longitude: -46.7, capturadoEm: agora - 3 * 60_000 },
+      ];
+      for (const posicao of enviadas) {
+        const resposta = await request.post(posicoes, {
+          headers: h,
+          data: { ...posicao, capturadoEm: new Date(posicao.capturadoEm).toISOString() },
+        });
+        if (!resposta.ok()) expect(resposta.ok(), await resposta.text()).toBeTruthy();
+        expect(resposta.status()).toBe(201);
+      }
+
+      const leitura = await request.get(posicoes, { headers: h });
+      if (!leitura.ok()) expect(leitura.ok(), await leitura.text()).toBeTruthy();
+      const trilha = (await leitura.json()) as PosicaoViagem[];
+      expect(trilha).toHaveLength(3);
+
+      const capturas = trilha.map((posicao) => new Date(posicao.capturadoEm ?? 0).getTime());
+      const ordemDeEnvio = enviadas.map((posicao) => posicao.capturadoEm);
+      expect(capturas).toEqual([...ordemDeEnvio].sort((a, b) => a - b));
+      expect(capturas).not.toEqual(ordemDeEnvio);
+      expect(trilha.every((posicao) => posicao.viagemId === viagem.viagemId)).toBe(true);
+      expect(
+        trilha.every(
+          (posicao) => typeof posicao.id === 'string' && typeof posicao.recebidoEm === 'string',
+        ),
+      ).toBe(true);
+    } finally {
+      await encerrar(request, viagem.tokenOp, viagem.viagemId);
+    }
+  });
+
+  test(
+    'outro motorista não lê nem grava posição desta viagem',
+    { annotation: { type: 'http', description: '403' } },
+    async ({ request }) => {
+      test.setTimeout(120_000);
+      const viagem = await preparar(request);
+      const posicoes = `http://localhost:8080/api/v1/motorista/viagens/${viagem.viagemId}/posicoes`;
+      const alheio = {
+        Authorization: `Bearer ${await tokenDe(request, 'motorista2@translog.local', 'Demo@12345')}`,
+      };
+      const dono = { Authorization: `Bearer ${await tokenDe(request, EMAIL, 'Demo@12345')}` };
+      try {
+        const leitura = await request.get(posicoes, { headers: alheio });
+        expect(leitura.status()).toBe(403);
+
+        const escrita = await request.post(posicoes, {
+          headers: alheio,
+          data: { latitude: -23.5, longitude: -46.6, capturadoEm: new Date().toISOString() },
+        });
+        expect(escrita.status()).toBe(403);
+
+        const trilha = await request.get(posicoes, { headers: dono });
+        if (!trilha.ok()) expect(trilha.ok(), await trilha.text()).toBeTruthy();
+        expect(await trilha.json()).toEqual([]);
+      } finally {
+        await encerrar(request, viagem.tokenOp, viagem.viagemId);
+      }
+    },
+  );
+});
