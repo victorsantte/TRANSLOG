@@ -2,8 +2,8 @@
 
 Plataforma de gestão de transportes e logística (TCC). Versão base funcional do backend.
 
-- `backend/`: API Java 25 / Spring Boot 4.1.2, PostgreSQL 17, RabbitMQ 4 e Flyway.
-- `frontend/`: ainda não existe (NF-05, NF-06 e NF-07).
+- `backend/`: API Java 25 / Spring Boot 4.1.2, PostgreSQL 17, MongoDB 7, RabbitMQ 4 e Flyway.
+- `frontend/`: Vite + React + TypeScript, com testes unitários (Vitest) e E2E (Playwright) em `frontend/e2e/`.
 - `docs/`: especificação, decisões, incongruências, rastreabilidade dos requisitos e o OpenAPI em `docs/api/openapi.yaml`.
 
 ## Pré-requisitos
@@ -20,7 +20,7 @@ cd backend
 docker compose up -d
 ```
 
-Sobe PostgreSQL (`localhost:5433`, banco `translog`, usuário e senha `translog`) e RabbitMQ (`localhost:5672`; painel em http://localhost:15672, usuário e senha `translog`). No Mac a porta publicada é 5433; dentro do contêiner o PostgreSQL continua na 5432.
+Sobe PostgreSQL (`localhost:5433`, banco `translog`, usuário e senha `translog`), RabbitMQ (`localhost:5672`; painel em http://localhost:15672, usuário e senha `translog`) e MongoDB (localhost:27017, usuário e senha translog, authSource=admin). No Mac a porta publicada é 5433; dentro do contêiner o PostgreSQL continua na 5432.
 
 Se a 5432 do seu Mac estiver livre, pode voltar para 5432 (o mapeamento em `backend/docker-compose.yml` e a URL em `backend/src/main/resources/application-dev.yml`).
 
@@ -45,6 +45,27 @@ cd backend
 ```
 
 Exige Docker em execução. O `verify` falha se a cobertura de linhas ou de ramos de qualquer pacote `com.translog.*.domain` ficar abaixo de 100%. O relatório fica em `backend/target/site/jacoco/index.html`.
+
+## Subir o frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Vite sobe em http://localhost:5173 — a mesma origem já liberada no CORS do backend (ver aviso em "Pré-requisitos"). Por padrão a app aponta para http://localhost:8080 sem precisar de nenhuma variável de ambiente; para mudar, crie `frontend/.env` com `VITE_API_URL=<url>` (não há `.env.example` no repositório).
+
+Testes:
+
+```bash
+cd frontend
+npm run test       # unitários (Vitest)
+npm run e2e        # E2E (Playwright, sobe o Vite automaticamente na 5173)
+npm run verificar  # portão de qualidade: lint, format, typecheck, test e build
+```
+
+`npm run verificar` não executa `e2e` nem `gerar:api` — rode-os separadamente quando relevante.
 
 ## Usuários de demonstração
 
