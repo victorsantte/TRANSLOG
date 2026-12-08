@@ -3,6 +3,7 @@ package com.translog.viagens.application;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,6 +33,11 @@ public class ConsultaViagensService implements ViagensParaRastreabilidade {
     @Override
     public Optional<ViagemRef> porId(Long idViagem) {
         return viagens.findById(idViagem).map(ConsultaViagensService::ref);
+    }
+
+    @Override
+    public Optional<ViagemRef> porPublicId(UUID idViagem) {
+        return viagens.findByPublicId(idViagem).map(ConsultaViagensService::ref);
     }
 
     @Override

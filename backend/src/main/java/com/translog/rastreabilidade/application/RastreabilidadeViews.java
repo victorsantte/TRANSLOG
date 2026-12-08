@@ -8,6 +8,7 @@ import java.util.UUID;
 import com.translog.rastreabilidade.domain.ComprovanteEntrega;
 import com.translog.rastreabilidade.domain.EventoRastreamento;
 import com.translog.rastreabilidade.domain.Ocorrencia;
+import com.translog.rastreabilidade.domain.PosicaoViagem;
 import com.translog.rastreabilidade.domain.SlaPedido;
 import com.translog.rastreabilidade.domain.StatusSla;
 import com.translog.rastreabilidade.domain.TipoComprovante;
@@ -76,6 +77,16 @@ public final class RastreabilidadeViews {
     }
 
     public record MinhaViagemView(UUID viagemId, String codigo, String status, List<EntregaDaViagem> entregas) {
+    }
+
+    /** Posição de GPS recebida do motorista; {@code capturadoEm} vem do aparelho, {@code recebidoEm} do servidor. */
+    public record PosicaoViagemView(String id, UUID viagemId, double latitude, double longitude, Instant capturadoEm,
+            Instant recebidoEm) {
+
+        public static PosicaoViagemView de(PosicaoViagem p) {
+            return new PosicaoViagemView(p.getId(), p.getIdViagem(), p.getLatitude(), p.getLongitude(),
+                    p.getCapturadoEm(), p.getRecebidoEm());
+        }
     }
 
     private RastreabilidadeViews() {

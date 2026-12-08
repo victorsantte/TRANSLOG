@@ -20,6 +20,8 @@ public interface ViagensParaRastreabilidade {
 
     Optional<ViagemRef> porId(Long idViagem);
 
+    Optional<ViagemRef> porPublicId(UUID idViagem);
+
     /** Viagem PLANEJADA ou EM_ROTA do motorista. */
     Optional<ViagemAtual> viagemAtualDoMotorista(Long idMotorista);
 }
