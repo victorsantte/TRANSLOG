@@ -1687,6 +1687,30 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/motorista/viagens/{viagemId}/posicoes': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Trilha de GPS da viagem, em ordem cronológica de captura
+     * @description Exige OCORRENCIA_REGISTRAR ou VIAGEM_CONSULTAR; o motorista só lê a trilha das viagens do motorista ligado ao seu usuário. Devolve a lista vazia quando a viagem ainda não recebeu posições. A ordem é cronológica por capturadoEm (instante do aparelho), não pela ordem de recebimento.
+     */
+    get: operations['trilha'];
+    put?: never;
+    /**
+     * Registra uma posição de GPS na viagem do motorista autenticado
+     * @description Exige OCORRENCIA_REGISTRAR e grava no MongoDB. O idMotorista é o do usuário autenticado, nunca vem do corpo; capturadoEm vem do aparelho e recebidoEm é carimbado pelo servidor. Coordenada fora de ±90/±180 é recusada com 400 na validação do corpo.
+     */
+    post: operations['registrar_2'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/me': {
     parameters: {
       query?: never;
@@ -3316,6 +3340,25 @@ export interface components {
       codigo?: string;
       status?: string;
       entregas?: components['schemas']['EntregaDaViagem'][];
+    };
+    PosicaoViagemView: {
+      id?: string;
+      /** Format: uuid */
+      viagemId?: string;
+      /** Format: double */
+      latitude?: number;
+      /** Format: double */
+      longitude?: number;
+      /** Format: date-time */
+      capturadoEm?: string;
+      /** Format: date-time */
+      recebidoEm?: string;
+    };
+    RegistrarPosicaoRequest: {
+      latitude: number;
+      longitude: number;
+      /** Format: date-time */
+      capturadoEm: string;
     };
     ContaView: {
       usuario?: components['schemas']['UsuarioView'];
@@ -6575,6 +6618,87 @@ export interface operations {
       };
       /** @description Motorista sem viagem em andamento */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  trilha: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        viagemId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example [
+           *       {
+           *         "id": "665f1c2a9b3e4a0012ab34cd",
+           *         "viagemId": "3f2b8c1e-5a4d-4e7b-9c10-1d2e3f4a5b6c",
+           *         "latitude": -23.61,
+           *         "longitude": -46.71,
+           *         "capturadoEm": "2026-11-24T11:00:00Z",
+           *         "recebidoEm": "2026-11-24T11:00:07Z"
+           *       }
+           *     ]
+           */
+          '*/*': components['schemas']['PosicaoViagemView'][];
+        };
+      };
+      /** @description Sem OCORRENCIA_REGISTRAR/VIAGEM_CONSULTAR ou viagem de outro motorista */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  registrar_2: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        viagemId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RegistrarPosicaoRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['PosicaoViagemView'];
+        };
+      };
+      /** @description Corpo inválido: coordenada fora de ±90/±180, capturadoEm ausente ou número não finito (NaN/Infinity são recusados pelo parser JSON antes da validação, com "Failed to read request"). Aqui a validação de borda do DTO sempre intercepta antes do domínio, então o 422 de RegraDeNegocioException que PosicaoViagem lança para coordenada fora de faixa não é alcançável por este endpoint HTTP; ele só ocorre em chamada direta ao serviço. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Sem OCORRENCIA_REGISTRAR, viagem inexistente ou viagem de outro motorista */
+      403: {
         headers: {
           [name: string]: unknown;
         };
