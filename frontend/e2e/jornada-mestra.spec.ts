@@ -335,13 +335,16 @@ test.describe('jornada mestra', () => {
     await page.getByRole('button', { name: 'Criar pedido' }).click();
 
     await expect(page.getByRole('heading', { name: 'Pedido' })).toBeVisible();
-    const textoPagina = (await page.locator('p').filter({ hasText: /PT-/ }).first().textContent()) ?? '';
+    const textoPagina =
+      (await page.locator('p').filter({ hasText: /PT-/ }).first().textContent()) ?? '';
     numeroPedido = textoPagina.match(/PT-\S+/)?.[0] ?? '';
     expect(numeroPedido).not.toBe('');
     idPedido = page.url().split('/').pop() ?? '';
 
     const cabecalho = await sessaoDaPagina(page);
-    const pedidoSalvo = await page.request.get(`${API}/pedidos/${idPedido}`, { headers: cabecalho });
+    const pedidoSalvo = await page.request.get(`${API}/pedidos/${idPedido}`, {
+      headers: cabecalho,
+    });
     expect(pedidoSalvo.ok()).toBeTruthy();
     const pedido = (await pedidoSalvo.json()) as {
       status?: string;
@@ -412,7 +415,9 @@ test.describe('jornada mestra', () => {
     await expect(page).toHaveURL(/\/viagens\/[0-9a-f-]+$/);
     idViagem = page.url().split('/').pop() ?? '';
     await expect(page.getByText('Planejada', { exact: true })).toBeVisible();
-    const viagemCriada = await page.request.get(`${API}/viagens/${idViagem}`, { headers: cabecalho });
+    const viagemCriada = await page.request.get(`${API}/viagens/${idViagem}`, {
+      headers: cabecalho,
+    });
     expect(viagemCriada.ok()).toBeTruthy();
     expect(((await viagemCriada.json()) as { status?: string }).status).toBe('PLANEJADA');
   });
@@ -448,7 +453,9 @@ test.describe('jornada mestra', () => {
     await page.goto(`/viagens/${idViagem}`);
     await page.getByRole('button', { name: 'Iniciar' }).click();
     await expect(page.getByText('Em rota', { exact: true })).toBeVisible();
-    const viagemIniciada = await page.request.get(`${API}/viagens/${idViagem}`, { headers: cabecalho });
+    const viagemIniciada = await page.request.get(`${API}/viagens/${idViagem}`, {
+      headers: cabecalho,
+    });
     expect(viagemIniciada.ok()).toBeTruthy();
     expect(((await viagemIniciada.json()) as { status?: string }).status).toBe('EM_ROTA');
   });
