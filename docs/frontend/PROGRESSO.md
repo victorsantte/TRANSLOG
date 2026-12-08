@@ -16,8 +16,16 @@
 | F10   | concluída, com ressalvas | Viagens: montar, detalhe, iniciar/finalizar/cancelar e custos. Mapa de percurso bloqueado porque EventoView não expõe coordenada (backend); o front não inventa ponto. Frames Nova/Cancelada não existem no Figma — Cancelada é status, não frame. Finalizar cria faturamento e lançamento a receber; não há DELETE (faturamento só cancela, lançamento só liquida), então o dado "Motorista E2E Viagem" fica no banco local e é limpo apagando o banco de dev. Tag `front-F10-ok`. |
 | F12   | concluída     | SLA e ocorrências: cards da página, busca, trilha e miniaturas. Tag `front-F12-ok` (`8ff7d73`).                                       |
 | F13   | concluída     | Bloco fiscal: espelho fiscal (geração, checklist de bloqueio 422, versionamento, regeneração e PDF), documentos fiscais com chave de 44 dígitos, CIOT e vale-pedágio. Tag `front-F13-ok` (`ba568d4`). |
+| Rastreabilidade GPS | concluída, com ressalva | Backend em 7 commits (`bad47e0`, `8f6a1e4`, `7f40d02`, `9eed29b`, `d7bb6eb`, `653389b`, `0ae53d8`) + E2E. Ressalva: `PosicaoViagemRepositoryTest` e `PosicaoViagemIntegracaoTest` (Testcontainers) não reverificados nesta sessão — sandbox sem acesso de Docker via JVM (`/var/run/docker.sock`). O caminho real está coberto indiretamente por `e2e/entrega.spec.ts` contra backend + Mongo reais. |
 
 `npm run verificar` cobre lint, formatação, typecheck, testes e build.
+
+Achado de processo, registrado na 5.6 e fora do escopo dela: `verificar` não roda
+`gerar:api`, então `schema.d.ts` pode ficar defasado do `openapi.yaml` sem que o
+pipeline acuse — o tipo continua compilando porque nada o compara com o contrato.
+Item separado proposto: um `check:api` que gere o schema em memória, passe
+`prettier` (a saída crua do gerador não segue o estilo do repo) e falhe se divergir,
+rodando antes do `typecheck`.
 
 Scripts que existem e não ficam verdes porque ainda não cobrem o caso:
 
@@ -31,6 +39,7 @@ Scripts que existem e não ficam verdes porque ainda não cobrem o caso:
 | RN    | Onde foi provada          | O que o E2E mostrou                                                                                                                                                                                                 |
 | ----- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | RN-14 | `e2e/jornada-mestra.spec.ts` | `POST /viagens/{id}/iniciar` exige MDF-e e CT-e já registrados na viagem; sem eles responde 422 (`A viagem só pode iniciar com CT-e e MDF-e registrados (RN-14)`). A mensagem lista a pendência por documento e por pedido. |
+| RN-15 | `e2e/entrega.spec.ts` | `GET` e `POST /motorista/viagens/{viagemId}/posicoes` de viagem de outro motorista respondem 403, e a trilha do dono permanece intacta. |
 
 RN-14 confirmada: POST /viagens/{id}/iniciar exige documentos fiscais (MDF-e e
 CT-e) já registrados na viagem — sem eles, 422. Descoberto empiricamente na
@@ -44,3 +53,10 @@ há `422` na resposta nem a pré-condição em texto legível. No Figma não há
 pré-condição equivalente. Origem no código: `RegrasDeInicio.java:27` e
 `ViagemService.java:198` (flag `translog.fiscal.exigir-antes-de-iniciar`, padrão
 `true`).
+
+## RN-15
+
+Motorista só acessa a trilha de GPS da própria viagem; `GET` ou `POST` sobre
+viagem de outro motorista retorna 403. Confirmada via `e2e/entrega.spec.ts`,
+que também verifica que a trilha do dono permanece intacta após a tentativa
+alheia.
