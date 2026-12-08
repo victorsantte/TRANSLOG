@@ -3,6 +3,7 @@ package com.translog;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
+import org.testcontainers.mongodb.MongoDBContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.rabbitmq.RabbitMQContainer;
 import org.testcontainers.utility.DockerImageName;
@@ -20,6 +21,12 @@ public class TestcontainersConfiguration {
 	@ServiceConnection
 	RabbitMQContainer rabbitContainer() {
 		return new RabbitMQContainer(DockerImageName.parse("rabbitmq:4-management"));
+	}
+
+	@Bean
+	@ServiceConnection
+	MongoDBContainer mongoContainer() {
+		return new MongoDBContainer(DockerImageName.parse("mongo:7"));
 	}
 
 }

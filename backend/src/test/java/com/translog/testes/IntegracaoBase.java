@@ -22,11 +22,12 @@ import com.translog.iam.api.CapturaDeCodigo;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Base dos testes de integração: sobe o app com PostgreSQL e RabbitMQ reais (Testcontainers). */
+/** Base dos testes de integração: sobe o app com PostgreSQL, RabbitMQ e MongoDB reais (Testcontainers). */
 @SpringBootTest(properties = {
         "translog.bootstrap.admin-email=admin@translog.test",
         "translog.bootstrap.admin-senha=Admin@12345",
-        "translog.armazenamento.diretorio=target/storage-testes"
+        "translog.armazenamento.diretorio=target/storage-testes",
+        "spring.mongodb.representation.uuid=standard"
 })
 @AutoConfigureMockMvc
 @Import({ TestcontainersConfiguration.class, CapturaDeCodigo.class })

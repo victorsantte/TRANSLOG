@@ -10,7 +10,14 @@ spring:
     port: 5672
     username: translog
     password: translog
-
+  # MongoDB local (serviço "mongo" do docker-compose), porta externa 27017.
+  # Boot 4: spring.data.mongodb.uri está deprecada (level=error); vale spring.mongodb.uri.
+  mongodb:
+    uri: mongodb://translog:translog@localhost:27017/translog?authSource=admin
+    # UUIDs da trilha de viagem (PosicaoViagem.idViagem) gravados como BSON bin subtype 4.
+    # Substitui a antiga spring.data.mongodb.uuid-representation (deprecada com level=error).
+    representation:
+      uuid: standard
 logging:
   level:
     com.translog: DEBUG
