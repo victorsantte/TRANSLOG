@@ -17,6 +17,7 @@ function viagem(status: string) {
         codigo: 'VG-1',
         status,
         entregas: [entrega],
+        trilha: { tipo: 'ok', posicoes: [] },
         onConfirmar: () => undefined,
         onProblema: () => Promise.resolve(1),
         onFotoProblema: () => Promise.resolve(),

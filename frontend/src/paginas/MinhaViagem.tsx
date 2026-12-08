@@ -1,8 +1,37 @@
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
+import type { components } from '../api/schema';
 import { api } from '../api/cliente';
-import { MinhaViagemPainel, type EntregaVista, type ModeloViagem } from './MinhaViagemPainel';
+import {
+  MinhaViagemPainel,
+  type EntregaVista,
+  type ModeloViagem,
+  type PosicaoVista,
+  type TrilhaVista,
+} from './MinhaViagemPainel';
 import { useAcoesProblema } from './problemaMotorista';
+
+const ULTIMAS_POSICOES = 5;
+
+function ultimasPosicoes(lista: components['schemas']['PosicaoViagemView'][]): PosicaoVista[] {
+  return lista
+    .flatMap((posicao) =>
+      posicao.capturadoEm !== undefined &&
+      typeof posicao.latitude === 'number' &&
+      typeof posicao.longitude === 'number'
+        ? [
+            {
+              id: posicao.id ?? posicao.capturadoEm,
+              capturadoEm: posicao.capturadoEm,
+              latitude: posicao.latitude,
+              longitude: posicao.longitude,
+            },
+          ]
+        : [],
+    )
+    .slice(-ULTIMAS_POSICOES)
+    .reverse();
+}
 
 // @figma https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=91-1837
 // @figma https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=91-1996
@@ -38,6 +67,24 @@ export function MinhaViagem() {
     },
   });
 
+  const viagemId = consulta.data?.tipo === 'viagem' ? consulta.data.dados.viagemId : undefined;
+  const trilha = useQuery({
+    queryKey: ['minha-viagem-posicoes', viagemId],
+    enabled: Boolean(viagemId),
+    queryFn: async (): Promise<TrilhaVista> => {
+      if (!viagemId) return { tipo: 'indisponivel' };
+      try {
+        const { data, response } = await api.GET('/api/v1/motorista/viagens/{viagemId}/posicoes', {
+          params: { path: { viagemId } },
+        });
+        if (!response.ok || !data) return { tipo: 'indisponivel' };
+        return { tipo: 'ok', posicoes: ultimasPosicoes(data) };
+      } catch {
+        return { tipo: 'indisponivel' };
+      }
+    },
+  });
+
   if (consulta.isPending) return <MinhaViagemPainel modelo={{ tipo: 'carregando' }} />;
   if (!consulta.data || consulta.data.tipo === 'erro') {
     return <MinhaViagemPainel modelo={{ tipo: 'erro' }} />;
@@ -60,6 +107,7 @@ export function MinhaViagem() {
     codigo: dados.codigo ?? 'Viagem',
     status: dados.status ?? '',
     entregas,
+    trilha: trilha.data ?? { tipo: 'carregando' },
     onAbrir: (pedidoId) => void navegar(`/motorista/entrega/${pedidoId}`),
     onConfirmar: (pedidoId) => void navegar(`/motorista/entrega/${pedidoId}/confirmar`),
     onProblema: registrar,

@@ -4,8 +4,18 @@ import { FaixaAlerta } from '../componentes/Pecas';
 import { EstadoVazio } from '../componentes/EstadoVazio';
 import { EstadoTabela } from '../componentes/Tabela';
 import { TelaErro } from './Erro';
+import { formatarDataHora } from './comercial';
 import { rotuloStatus } from './statusViagem';
 import estilos from './MinhaViagem.module.css';
+
+const NUMERO_COORDENADA = new Intl.NumberFormat('pt-BR', {
+  minimumFractionDigits: 5,
+  maximumFractionDigits: 5,
+});
+
+function coordenada(valor: number): string {
+  return NUMERO_COORDENADA.format(valor);
+}
 
 export type TipoProblema = 'AVARIA' | 'ATRASO' | 'DEVOLUCAO';
 
@@ -23,6 +33,16 @@ export type EntregaVista = {
   pendente: boolean;
 };
 
+export type PosicaoVista = {
+  id: string;
+  capturadoEm: string;
+  latitude: number;
+  longitude: number;
+};
+
+export type TrilhaVista =
+  { tipo: 'carregando' } | { tipo: 'indisponivel' } | { tipo: 'ok'; posicoes: PosicaoVista[] };
+
 export type ModeloViagem =
   | { tipo: 'carregando' }
   | { tipo: 'rede'; onTentar: () => void }
@@ -33,6 +53,7 @@ export type ModeloViagem =
       codigo: string;
       status: string;
       entregas: EntregaVista[];
+      trilha: TrilhaVista;
       onConfirmar: (pedidoId: string) => void;
       onAbrir?: (pedidoId: string) => void;
       onProblema: (pedidoId: string, descricao: string, tipo: TipoProblema) => Promise<number>;
@@ -300,6 +321,26 @@ export function MinhaViagemPainel({ modelo }: { modelo: ModeloViagem }) {
           </li>
         ))}
       </ul>
+      <section aria-labelledby="trilha-titulo">
+        <h2 id="trilha-titulo">Últimas posições</h2>
+        {modelo.trilha.tipo === 'carregando' ? <p>Carregando as posições.</p> : null}
+        {modelo.trilha.tipo === 'indisponivel' ? (
+          <p>Não foi possível carregar as posições.</p>
+        ) : null}
+        {modelo.trilha.tipo === 'ok' && modelo.trilha.posicoes.length === 0 ? (
+          <p>Nenhuma posição registrada nesta viagem ainda.</p>
+        ) : null}
+        {modelo.trilha.tipo === 'ok' && modelo.trilha.posicoes.length > 0 ? (
+          <ul className={estilos.lista}>
+            {modelo.trilha.posicoes.map((posicao) => (
+              <li key={posicao.id} data-trilha="posicao">
+                <p>{formatarDataHora(posicao.capturadoEm)}</p>
+                <p>{`${coordenada(posicao.latitude)}, ${coordenada(posicao.longitude)}`}</p>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </section>
     </section>
   );
 }
