@@ -173,7 +173,14 @@ Ou seja: sem concorrência o backend responde em 0,1–0,7 s; a degradação apa
    e nenhum 5xx** até 30 VUs, absorvendo ~10,9 req/s, porém com cauda de latência muito acima
    do alvo.
 
-## 7. Arquivos
+## 7. Formato dos arquivos de resultado
+
+O k6 grava `--out json` em **JSON Lines** (um objeto por linha). Para deixar os artefatos
+consumíveis por qualquer parser JSON, cada `resultado-*.json` foi convertido em um **array
+JSON** com os mesmos 1762 e 10066 pontos, sem alterar nenhum valor; os `.txt` são o stdout
+original do k6, sem edição.
+
+## 8. Arquivos
 
 ```
 backend/loadtest/
