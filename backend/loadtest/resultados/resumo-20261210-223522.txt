@@ -1,0 +1,403 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: backend/loadtest/k6/cenario-basico.js
+        output: json (backend/loadtest/resultados/resultado-20261210-223522.json)
+
+     scenarios: (100.00%) 2 scenarios, 30 max VUs, 1m0s max duration (incl. graceful stop):
+              * carga_constante: 10 looping VUs for 30s (gracefulStop: 5s)
+              * ramp_up: Up to 20 looping VUs for 55s over 3 stages (gracefulRampDown: 5s, gracefulStop: 30s)
+
+
+Run               [ 100% ] setup()
+carga_constante   [   0% ]
+ramp_up           [   0% ]
+
+Run               [ 100% ] setup()
+carga_constante   [   0% ]
+ramp_up           [   0% ]
+
+Run               [ 100% ] setup()
+carga_constante   [   0% ]
+ramp_up           [   0% ]
+
+Run               [ 100% ] setup()
+carga_constante   [   0% ]
+ramp_up           [   0% ]
+
+Run               [ 100% ] setup()
+carga_constante   [   0% ]
+ramp_up           [   0% ]
+
+Run               [ 100% ] setup()
+carga_constante   [   0% ]
+ramp_up           [   0% ]
+
+Run               [ 100% ] setup()
+carga_constante   [   0% ]
+ramp_up           [   0% ]
+
+Run               [ 100% ] setup()
+carga_constante   [   0% ]
+ramp_up           [   0% ]
+
+Run               [ 100% ] setup()
+carga_constante   [   0% ]
+ramp_up           [   0% ]
+
+Run               [ 100% ] setup()
+carga_constante   [   0% ]
+ramp_up           [   0% ]
+
+Run               [ 100% ] setup()
+carga_constante   [   0% ]
+ramp_up           [   0% ]
+
+Run               [ 100% ] setup()
+carga_constante   [   0% ]
+ramp_up           [   0% ]
+
+Run               [ 100% ] setup()
+carga_constante   [   0% ]
+ramp_up           [   0% ]
+
+Run               [ 100% ] setup()
+carga_constante   [   0% ]
+ramp_up           [   0% ]
+
+Run               [ 100% ] setup()
+carga_constante   [   0% ]
+ramp_up           [   0% ]
+
+Run               [ 100% ] setup()
+carga_constante   [   0% ]
+ramp_up           [   0% ]
+
+Run               [ 100% ] setup()
+carga_constante   [   0% ]
+ramp_up           [   0% ]
+
+Run               [ 100% ] setup()
+carga_constante   [   0% ]
+ramp_up           [   0% ]
+
+Run               [ 100% ] setup()
+carga_constante   [   0% ]
+ramp_up           [   0% ]
+
+Run               [ 100% ] setup()
+carga_constante   [   0% ]
+ramp_up           [   0% ]
+
+Run               [ 100% ] setup()
+carga_constante   [   0% ]
+ramp_up           [   0% ]
+
+running (0m21.9s), 10/30 VUs, 0 complete and 0 interrupted iterations
+carga_constante   [   1% ] 10 VUs     00.2s/30s
+ramp_up           [   0% ] 00/20 VUs  00.2s/55.0s
+
+running (0m22.9s), 11/30 VUs, 0 complete and 0 interrupted iterations
+carga_constante   [   4% ] 10 VUs     01.2s/30s
+ramp_up           [   2% ] 01/20 VUs  01.2s/55.0s
+
+running (0m23.9s), 12/30 VUs, 3 complete and 0 interrupted iterations
+carga_constante   [   7% ] 10 VUs     02.2s/30s
+ramp_up           [   4% ] 02/20 VUs  02.2s/55.0s
+
+running (0m24.9s), 14/30 VUs, 3 complete and 0 interrupted iterations
+carga_constante   [  11% ] 10 VUs     03.2s/30s
+ramp_up           [   6% ] 04/20 VUs  03.2s/55.0s
+
+running (0m25.9s), 15/30 VUs, 5 complete and 0 interrupted iterations
+carga_constante   [  14% ] 10 VUs     04.2s/30s
+ramp_up           [   8% ] 05/20 VUs  04.2s/55.0s
+
+running (0m26.9s), 16/30 VUs, 5 complete and 0 interrupted iterations
+carga_constante   [  17% ] 10 VUs     05.2s/30s
+ramp_up           [   9% ] 06/20 VUs  05.2s/55.0s
+
+running (0m27.9s), 18/30 VUs, 5 complete and 0 interrupted iterations
+carga_constante   [  21% ] 10 VUs     06.2s/30s
+ramp_up           [  11% ] 08/20 VUs  06.2s/55.0s
+
+running (0m28.9s), 19/30 VUs, 5 complete and 0 interrupted iterations
+carga_constante   [  24% ] 10 VUs     07.2s/30s
+ramp_up           [  13% ] 09/20 VUs  07.2s/55.0s
+
+running (0m29.9s), 20/30 VUs, 10 complete and 0 interrupted iterations
+carga_constante   [  27% ] 10 VUs     08.2s/30s
+ramp_up           [  15% ] 10/20 VUs  08.2s/55.0s
+
+running (0m30.9s), 22/30 VUs, 14 complete and 0 interrupted iterations
+carga_constante   [  31% ] 10 VUs     09.2s/30s
+ramp_up           [  17% ] 12/20 VUs  09.2s/55.0s
+
+running (0m31.9s), 23/30 VUs, 15 complete and 0 interrupted iterations
+carga_constante   [  34% ] 10 VUs     10.2s/30s
+ramp_up           [  19% ] 13/20 VUs  10.2s/55.0s
+
+running (0m32.9s), 24/30 VUs, 17 complete and 0 interrupted iterations
+carga_constante   [  37% ] 10 VUs     11.2s/30s
+ramp_up           [  20% ] 14/20 VUs  11.2s/55.0s
+
+running (0m33.9s), 26/30 VUs, 23 complete and 0 interrupted iterations
+carga_constante   [  41% ] 10 VUs     12.2s/30s
+ramp_up           [  22% ] 16/20 VUs  12.2s/55.0s
+
+running (0m34.9s), 27/30 VUs, 25 complete and 0 interrupted iterations
+carga_constante   [  44% ] 10 VUs     13.2s/30s
+ramp_up           [  24% ] 17/20 VUs  13.2s/55.0s
+
+running (0m35.9s), 28/30 VUs, 25 complete and 0 interrupted iterations
+carga_constante   [  47% ] 10 VUs     14.2s/30s
+ramp_up           [  26% ] 18/20 VUs  14.2s/55.0s
+
+running (0m37.0s), 30/30 VUs, 25 complete and 0 interrupted iterations
+carga_constante   [  51% ] 10 VUs     15.3s/30s
+ramp_up           [  28% ] 20/20 VUs  15.3s/55.0s
+
+running (0m37.9s), 30/30 VUs, 25 complete and 0 interrupted iterations
+carga_constante   [  54% ] 10 VUs     16.2s/30s
+ramp_up           [  29% ] 20/20 VUs  16.2s/55.0s
+
+running (0m38.9s), 30/30 VUs, 26 complete and 0 interrupted iterations
+carga_constante   [  57% ] 10 VUs     17.2s/30s
+ramp_up           [  31% ] 20/20 VUs  17.2s/55.0s
+
+running (0m39.9s), 30/30 VUs, 26 complete and 0 interrupted iterations
+carga_constante   [  61% ] 10 VUs     18.2s/30s
+ramp_up           [  33% ] 20/20 VUs  18.2s/55.0s
+
+running (0m40.9s), 30/30 VUs, 27 complete and 0 interrupted iterations
+carga_constante   [  64% ] 10 VUs     19.2s/30s
+ramp_up           [  35% ] 20/20 VUs  19.2s/55.0s
+
+running (0m41.9s), 30/30 VUs, 28 complete and 0 interrupted iterations
+carga_constante   [  67% ] 10 VUs     20.2s/30s
+ramp_up           [  37% ] 20/20 VUs  20.2s/55.0s
+
+running (0m42.9s), 30/30 VUs, 33 complete and 0 interrupted iterations
+carga_constante   [  71% ] 10 VUs     21.2s/30s
+ramp_up           [  39% ] 20/20 VUs  21.2s/55.0s
+
+running (0m43.9s), 30/30 VUs, 38 complete and 0 interrupted iterations
+carga_constante   [  74% ] 10 VUs     22.2s/30s
+ramp_up           [  40% ] 20/20 VUs  22.2s/55.0s
+
+running (0m44.9s), 30/30 VUs, 41 complete and 0 interrupted iterations
+carga_constante   [  77% ] 10 VUs     23.2s/30s
+ramp_up           [  42% ] 20/20 VUs  23.2s/55.0s
+
+running (0m45.9s), 30/30 VUs, 45 complete and 0 interrupted iterations
+carga_constante   [  81% ] 10 VUs     24.2s/30s
+ramp_up           [  44% ] 20/20 VUs  24.2s/55.0s
+
+running (0m46.9s), 30/30 VUs, 45 complete and 0 interrupted iterations
+carga_constante   [  84% ] 10 VUs     25.2s/30s
+ramp_up           [  46% ] 20/20 VUs  25.2s/55.0s
+
+running (0m47.9s), 30/30 VUs, 48 complete and 0 interrupted iterations
+carga_constante   [  87% ] 10 VUs     26.2s/30s
+ramp_up           [  48% ] 20/20 VUs  26.2s/55.0s
+
+running (0m48.9s), 30/30 VUs, 50 complete and 0 interrupted iterations
+carga_constante   [  91% ] 10 VUs     27.2s/30s
+ramp_up           [  49% ] 20/20 VUs  27.2s/55.0s
+
+running (0m49.9s), 30/30 VUs, 50 complete and 0 interrupted iterations
+carga_constante   [  94% ] 10 VUs     28.2s/30s
+ramp_up           [  51% ] 20/20 VUs  28.2s/55.0s
+
+running (0m50.9s), 30/30 VUs, 52 complete and 0 interrupted iterations
+carga_constante   [  97% ] 10 VUs     29.2s/30s
+ramp_up           [  53% ] 20/20 VUs  29.2s/55.0s
+
+running (0m51.9s), 30/30 VUs, 53 complete and 0 interrupted iterations
+carga_constante ↓ [ 100% ] 10 VUs     30s
+ramp_up           [  55% ] 20/20 VUs  30.2s/55.0s
+
+running (0m52.9s), 29/30 VUs, 55 complete and 0 interrupted iterations
+carga_constante ↓ [ 100% ] 10 VUs     30s
+ramp_up           [  57% ] 20/20 VUs  31.2s/55.0s
+
+running (0m53.9s), 28/30 VUs, 56 complete and 0 interrupted iterations
+carga_constante ↓ [ 100% ] 10 VUs     30s
+ramp_up           [  59% ] 20/20 VUs  32.2s/55.0s
+
+running (0m54.9s), 27/30 VUs, 57 complete and 0 interrupted iterations
+carga_constante ↓ [ 100% ] 10 VUs     30s
+ramp_up           [  60% ] 20/20 VUs  33.2s/55.0s
+
+running (0m55.9s), 26/30 VUs, 59 complete and 0 interrupted iterations
+carga_constante ↓ [ 100% ] 10 VUs     30s
+ramp_up           [  62% ] 20/20 VUs  34.2s/55.0s
+
+running (0m56.9s), 20/30 VUs, 64 complete and 5 interrupted iterations
+carga_constante ✓ [ 100% ] 10 VUs     30s
+ramp_up           [  64% ] 20/20 VUs  35.2s/55.0s
+
+running (0m58.1s), 20/30 VUs, 65 complete and 5 interrupted iterations
+carga_constante ✓ [ 100% ] 10 VUs     30s
+ramp_up           [  66% ] 20/20 VUs  36.4s/55.0s
+
+running (0m58.9s), 20/30 VUs, 65 complete and 5 interrupted iterations
+carga_constante ✓ [ 100% ] 10 VUs     30s
+ramp_up           [  68% ] 20/20 VUs  37.2s/55.0s
+
+running (0m59.9s), 20/30 VUs, 65 complete and 5 interrupted iterations
+carga_constante ✓ [ 100% ] 10 VUs     30s
+ramp_up           [  69% ] 20/20 VUs  38.2s/55.0s
+
+running (1m00.9s), 20/30 VUs, 68 complete and 5 interrupted iterations
+carga_constante ✓ [ 100% ] 10 VUs     30s
+ramp_up           [  71% ] 20/20 VUs  39.2s/55.0s
+
+running (1m01.9s), 20/30 VUs, 72 complete and 5 interrupted iterations
+carga_constante ✓ [ 100% ] 10 VUs     30s
+ramp_up           [  73% ] 20/20 VUs  40.2s/55.0s
+
+running (1m02.9s), 20/30 VUs, 75 complete and 5 interrupted iterations
+carga_constante ✓ [ 100% ] 10 VUs     30s
+ramp_up           [  75% ] 20/20 VUs  41.2s/55.0s
+
+running (1m03.9s), 20/30 VUs, 81 complete and 5 interrupted iterations
+carga_constante ✓ [ 100% ] 10 VUs     30s
+ramp_up           [  77% ] 20/20 VUs  42.2s/55.0s
+
+running (1m04.9s), 20/30 VUs, 82 complete and 5 interrupted iterations
+carga_constante ✓ [ 100% ] 10 VUs     30s
+ramp_up           [  79% ] 20/20 VUs  43.2s/55.0s
+
+running (1m05.9s), 20/30 VUs, 82 complete and 5 interrupted iterations
+carga_constante ✓ [ 100% ] 10 VUs     30s
+ramp_up           [  80% ] 20/20 VUs  44.2s/55.0s
+
+running (1m06.9s), 20/30 VUs, 84 complete and 5 interrupted iterations
+carga_constante ✓ [ 100% ] 10 VUs     30s
+ramp_up           [  82% ] 20/20 VUs  45.2s/55.0s
+
+running (1m07.9s), 20/30 VUs, 85 complete and 5 interrupted iterations
+carga_constante ✓ [ 100% ] 10 VUs     30s
+ramp_up           [  84% ] 20/20 VUs  46.2s/55.0s
+
+running (1m08.9s), 20/30 VUs, 85 complete and 5 interrupted iterations
+carga_constante ✓ [ 100% ] 10 VUs     30s
+ramp_up           [  86% ] 20/20 VUs  47.2s/55.0s
+
+running (1m09.9s), 20/30 VUs, 85 complete and 5 interrupted iterations
+carga_constante ✓ [ 100% ] 10 VUs     30s
+ramp_up           [  88% ] 20/20 VUs  48.2s/55.0s
+
+running (1m10.9s), 20/30 VUs, 86 complete and 5 interrupted iterations
+carga_constante ✓ [ 100% ] 10 VUs     30s
+ramp_up           [  89% ] 20/20 VUs  49.2s/55.0s
+
+running (1m11.9s), 17/30 VUs, 90 complete and 5 interrupted iterations
+carga_constante ✓ [ 100% ] 10 VUs     30s
+ramp_up           [  91% ] 17/20 VUs  50.2s/55.0s
+
+running (1m12.9s), 14/30 VUs, 94 complete and 6 interrupted iterations
+carga_constante ✓ [ 100% ] 10 VUs     30s
+ramp_up           [  93% ] 14/20 VUs  51.2s/55.0s
+
+running (1m13.9s), 13/30 VUs, 95 complete and 7 interrupted iterations
+carga_constante ✓ [ 100% ] 10 VUs     30s
+ramp_up           [  95% ] 13/20 VUs  52.2s/55.0s
+
+running (1m14.9s), 11/30 VUs, 96 complete and 8 interrupted iterations
+carga_constante ✓ [ 100% ] 10 VUs     30s
+ramp_up           [  97% ] 11/20 VUs  53.2s/55.0s
+
+running (1m15.9s), 10/30 VUs, 97 complete and 8 interrupted iterations
+carga_constante ✓ [ 100% ] 10 VUs     30s
+ramp_up           [  99% ] 10/20 VUs  54.2s/55.0s
+
+running (1m16.9s), 08/30 VUs, 99 complete and 9 interrupted iterations
+carga_constante ✓ [ 100% ] 10 VUs     30s
+ramp_up         ↓ [ 100% ] 09/20 VUs  55s
+
+running (1m17.9s), 06/30 VUs, 100 complete and 10 interrupted iterations
+carga_constante ✓ [ 100% ] 10 VUs     30s
+ramp_up         ↓ [ 100% ] 09/20 VUs  55s
+
+running (1m18.9s), 04/30 VUs, 101 complete and 11 interrupted iterations
+carga_constante ✓ [ 100% ] 10 VUs     30s
+ramp_up         ↓ [ 100% ] 09/20 VUs  55s
+
+running (1m19.9s), 03/30 VUs, 102 complete and 11 interrupted iterations
+carga_constante ✓ [ 100% ] 10 VUs     30s
+ramp_up         ↓ [ 100% ] 09/20 VUs  55s
+
+running (1m20.9s), 02/30 VUs, 102 complete and 12 interrupted iterations
+carga_constante ✓ [ 100% ] 10 VUs     30s
+ramp_up         ↓ [ 100% ] 09/20 VUs  55s
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✗ 'rate>0.99' rate=88.83%
+
+    http_req_duration
+    ✗ 'p(95)<500' p(95)=26.7s
+    ✗ 'p(99)<1000' p(99)=35.07s
+
+      {cenario:constante}
+      ✗ 'p(95)<500' p(95)=21.42s
+
+      {cenario:rampup}
+      ✗ 'p(95)<500' p(95)=26.79s
+
+    http_req_failed
+    ✗ 'rate<0.01' rate=22.11%
+
+    login_falhas
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 206    2.521488/s
+    checks_succeeded...: 88.83% 183 out of 206
+    checks_failed......: 11.16% 23 out of 206
+
+    ✗ status 2xx
+      ↳  77% — ✓ 80 / ✗ 23
+    ✓ sem 5xx
+
+    CUSTOM
+    login_duration.................: avg=21.57s min=21.57s   med=21.57s max=21.57s p(90)=21.57s p(95)=21.57s
+    login_falhas...................: 0.00%  0 out of 1
+
+    HTTP
+    http_req_duration..............: avg=9.9s   min=3.06ms   med=9.54s  max=37.04s p(90)=22.11s p(95)=26.7s 
+      { cenario:constante }........: avg=9.15s  min=8.86ms   med=10.08s max=30.42s p(90)=13.22s p(95)=21.42s
+      { cenario:rampup }...........: avg=10s    min=3.06ms   med=9.4s   max=37.04s p(90)=23.13s p(95)=26.79s
+      { expected_response:true }...: avg=12.69s min=1.8s     med=11.26s max=37.04s p(90)=24.32s p(95)=26.96s
+    http_req_failed................: 22.11% 23 out of 104
+    http_reqs......................: 104    1.272984/s
+
+    EXECUTION
+    iteration_duration.............: avg=10.46s min=286.87ms med=10.38s max=37.44s p(90)=23.01s p(95)=27.39s
+    iterations.....................: 102    1.248504/s
+    vus............................: 2      min=0         max=30
+    vus_max........................: 30     min=30        max=30
+
+    NETWORK
+    data_received..................: 307 kB 3.8 kB/s
+    data_sent......................: 74 kB  909 B/s
+
+
+
+
+running (1m21.7s), 00/30 VUs, 102 complete and 14 interrupted iterations
+carga_constante ✓ [ 100% ] 10 VUs     30s
+ramp_up         ✓ [ 100% ] 01/20 VUs  55s
+time="2026-12-10T22:36:46-03:00" level=error msg="thresholds on metrics 'checks, http_req_duration, http_req_duration{cenario:constante}, http_req_duration{cenario:rampup}, http_req_failed' have been crossed"
