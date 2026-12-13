@@ -95,7 +95,7 @@ function Miniatura({ comprovante }: { comprovante: ComprovanteView }) {
 // @figma https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=76-4954
 export function Sla() {
   const cliente = useQueryClient();
-  const [parametros] = useSearchParams();
+  const [parametros, definirParametros] = useSearchParams();
   const [escolha, setEscolha] = useState<string | null>(null);
   const pedidos = useQuery({
     queryKey: ['sla', 'pedidos'],
@@ -165,6 +165,23 @@ export function Sla() {
         <h1>SLA e ocorrências</h1>
         <p className={estilos.apoio}>Nesta página.</p>
       </header>
+      <div className={estilos.ferramentas}>
+        <label>
+          Buscar pedidos
+          <input
+            type="text"
+            data-acao="sla.buscar"
+            placeholder="Número do pedido ou cliente"
+            value={parametros.get('q') ?? ''}
+            onChange={(evento) => {
+              const proximo = new URLSearchParams(parametros);
+              if (evento.target.value.trim()) proximo.set('q', evento.target.value);
+              else proximo.delete('q');
+              definirParametros(proximo, { replace: true });
+            }}
+          />
+        </label>
+      </div>
       <div className={estilos.cards}>
         {STATUS.map((status) => (
           <article

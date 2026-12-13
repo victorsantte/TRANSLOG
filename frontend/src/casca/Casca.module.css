@@ -66,10 +66,6 @@
 }
 
 @media (max-width: 390px) {
-  .motorista .busca {
-    display: none;
-  }
-
   .motorista .cabeca {
     height: 56px;
     gap: 8px;
