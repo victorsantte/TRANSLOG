@@ -38,6 +38,7 @@ import { DocumentosFiscais } from '../paginas/DocumentosFiscais';
 import { EspelhoFiscal } from '../paginas/Espelho';
 import { Sla } from '../paginas/Sla';
 import { Viagens } from '../paginas/Viagens';
+import { Custos } from '../paginas/Custos';
 import { frameDaRota } from '../permissoes/frames';
 import { MENU, PERFIS, ROTA_INICIAL, type Perfil } from '../permissoes/menus';
 
@@ -64,7 +65,8 @@ const rotas = [...new Set(MENU.map((item) => item.rota))].filter(
     rota !== '/faturamento' &&
     rota !== '/lancamentos' &&
     rota !== '/relatorios' &&
-    rota !== '/fiscal/documentos',
+    rota !== '/fiscal/documentos' &&
+    rota !== '/financeiro/custos',
 );
 
 function perfisDaRota(rota: string): Perfil[] {
@@ -464,6 +466,14 @@ export function App() {
                 element={
                   <Guarda perfis={['Financeiro', 'Diretoria']}>
                     <CustosViagem />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/financeiro/custos"
+                element={
+                  <Guarda perfis={['Financeiro', 'Diretoria']}>
+                    <Custos />
                   </Guarda>
                 }
               />

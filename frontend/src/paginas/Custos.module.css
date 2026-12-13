@@ -1,0 +1,79 @@
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacamento-24);
+}
+
+.cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espacamento-16);
+}
+
+.pagina h1 {
+  margin: 0;
+}
+
+.pagina p {
+  margin: var(--espacamento-8) 0 0;
+  color: var(--texto-secundario);
+}
+
+.ferramentas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacamento-16);
+}
+
+.ferramentas label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacamento-8);
+  min-width: 180px;
+  font-family: var(--familia-mono);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: var(--rotulo-espaco);
+  text-transform: uppercase;
+}
+
+.ferramentas input {
+  min-height: var(--campo-altura);
+  padding: 0 var(--espacamento-16);
+  border: var(--borda-espessura) solid var(--borda-padrao);
+  border-radius: var(--raio-6);
+  background: var(--superficie-card);
+  color: var(--texto-primario);
+  font-family: var(--familia-texto);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.rolagem {
+  overflow-x: auto;
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--superficie-card);
+  border: var(--borda-espessura) solid var(--borda-padrao);
+}
+
+.tabela th,
+.tabela td {
+  padding: var(--espacamento-16);
+  border-bottom: var(--borda-espessura) solid var(--borda-padrao);
+  text-align: left;
+}
+
+.tabela th {
+  font-family: var(--familia-mono);
+  font-size: 12px;
+  letter-spacing: var(--rotulo-espaco);
+  text-transform: uppercase;
+}
