@@ -12,7 +12,7 @@
 }
 
 .pagina:disabled {
-  background: var(--superficie-bloqueada);
+  background: var(--superficie-neutra);
   color: var(--texto-secundario);
 }
 
