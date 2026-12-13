@@ -68,3 +68,14 @@ Risco de ambiente de teste, não de API: `frontend/scripts/visual.mjs` na etapa 
 5. `POST /fiscal/documentos` — entrada "Rastreabilidade do emissor (sem demanda de tela hoje)": `id_estabelecimento_emitente` e `id_parte_emitente` existem na especificação (`docs/translog-especificacao.md:1702-1703`) e faltam em `DocumentoRequest`/`DocumentoFiscalView` e em `schema.d.ts`; registrado só para requisito futuro.
 6. `POST /fiscal/documentos` — entrada "XML anexado, recuperável depois (sem demanda de tela hoje)": o multipart aceita a parte `xml` (`docs/api/openapi.yaml:913-924`) e o serviço grava em `id_arquivo_xml` (`DocumentoFiscalService.java:198-202`), mas a view só expõe `xmlRegistrado` (`docs/api/openapi.yaml:5184`) e nenhuma rota devolve o arquivo; upload sem download.
 
+## Nota de sessão: 404 em `/pedidos/{pedidoId}/sla` (pré-existente)
+
+- Rota: `GET /api/v1/pedidos/{pedidoId}/sla`. Comportamento: 404 com detalhe "O pedido não tem SLA em acompanhamento" (`backend/src/main/java/com/translog/rastreabilidade/application/SlaService.java:76-77`) para pedido que nunca passou por `CONSOLIDADO`, que é quando o SLA é criado (`SlaService.java:83-84`). Medido em 13/12/2026 na base de dev: 2 dos 25 primeiros pedidos devolvem 404; os demais, 200.
+- Já é a pendência da linha `/sla` da tabela acima ("O pedido não tem SLA em acompanhamento"). A tela trata como "Indisponível".
+- Não tem relação com as mudanças desta sessão: o handler (`backend/src/main/java/com/translog/rastreabilidade/api/RastreabilidadeController.java:120-125`) não é alterado desde `80bf19b` (19/11/2026), e as mudanças da sessão são só de frontend (`src/casca/Casca.tsx`, `src/paginas/Sla.tsx`, `src/paginas/Custos.tsx`, `src/componentes/Tabela.module.css`).
+
+## Nota de sessão: overflow horizontal do shell no mobile (largura ≤390px)
+
+- Sintoma: com viewport de 390px de largura, as páginas abertas dentro da casca rolam horizontalmente. Medido em 13/12/2026 em `/inicio` com o verificador de navegador do ambiente, que reporta `horizontalOverflow: true` na carga da página.
+- Relação com as mudanças desta sessão: só indireta. A busca decorativa saiu do cabeçalho (`frontend/src/casca/Casca.tsx`, `frontend/src/casca/Casca.module.css`), o que reduz a largura mínima da barra superior, mas o overflow persiste nas páginas de shell.
+- Ainda não investigado: qual elemento excede a largura do viewport (tabela, faixa de cards ou `.miolo`, que aplica `padding: var(--espacamento-32)`, `frontend/src/casca/Casca.module.css:21`). Não bloqueia os e2e, que rodam em viewport de desktop.
