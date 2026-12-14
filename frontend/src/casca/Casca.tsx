@@ -6,12 +6,68 @@ import { api } from '../api/cliente';
 import { BarraLateral, GrupoMenu } from '../componentes/Navegacao';
 import estilosMenu from '../componentes/Navegacao.module.css';
 import { Avatar, Contador } from '../componentes/Pecas';
-import { Icone } from '../componentes/icones';
+import { Icone, type NomeIcone } from '../componentes/icones';
 import { registrarNavegacao } from '../diagnostico/eventos';
 import { itensDoPerfil } from '../permissoes/menus';
 import { AvisoSessao } from '../sessao/AvisoSessao';
 import estilos from './Casca.module.css';
 
+const icones: Record<string, NomeIcone> = {
+  dashboard: 'grade',
+  pedidos: 'pacote',
+  armazem: 'caixa',
+  viagens: 'caminhao',
+  sla: 'alerta',
+  veiculos: 'chave',
+  clientes: 'pessoas',
+  custos: 'cifrao',
+  lancamentos: 'cifrao',
+  relatorios: 'grafico',
+  auditoria: 'relogio',
+};
+function BuscaMenu({ itens }: { itens: ReturnType<typeof itensDoPerfil> }) {
+  const [busca, setBusca] = useState('');
+  const navegar = useNavigate();
+  const termo = busca.trim().toLocaleLowerCase('pt-BR');
+  const opcoes = itens.filter((i) => i.rotulo.toLocaleLowerCase('pt-BR').includes(termo));
+  return (
+    <form
+      className={estilos.busca}
+      role="search"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (termo && opcoes[0]) {
+          void navegar(opcoes[0].rota);
+          setBusca('');
+        }
+      }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setBusca('');
+      }}
+    >
+      <input
+        type="search"
+        aria-label="Buscar no menu"
+        placeholder="Buscar no menu"
+        value={busca}
+        onChange={(e) => setBusca(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') setBusca('');
+        }}
+      />
+      {termo && (
+        <div>
+          {opcoes.map((i) => (
+            <Link key={i.id} to={i.rota} onClick={() => setBusca('')}>
+              {i.rotulo}
+            </Link>
+          ))}
+          {!opcoes.length && <p>Nenhum módulo encontrado</p>}
+        </div>
+      )}
+    </form>
+  );
+}
 function iniciaisDe(nome: string): string {
   const partes = nome.split(' ').filter(Boolean);
   const letras = partes.slice(0, 2).map((parte) => parte[0].toUpperCase());
@@ -24,6 +80,8 @@ export function Casca() {
   const navegar = useNavigate();
   const [contaAberta, setContaAberta] = useState(false);
   const itens = sessao ? itensDoPerfil(sessao.perfil) : [];
+  const painel = local.pathname === '/dashboard';
+  const [aberta, setAberta] = useState(false);
   const grupos = [...new Set(itens.map((item) => item.grupo))];
   const naoLidas = useQuery({
     queryKey: ['notificacoes', 'nao-lidas'],
@@ -42,7 +100,11 @@ export function Casca() {
   return (
     <div
       className={
-        sessao?.perfil === 'Motorista' ? `${estilos.casca} ${estilos.motorista}` : estilos.casca
+        sessao?.perfil === 'Motorista'
+          ? `${estilos.casca} ${estilos.motorista}`
+          : painel
+            ? [estilos.casca, estilos.painel, aberta ? estilos.aberta : ''].join(' ')
+            : estilos.casca
       }
     >
       {sessao ? (
@@ -54,11 +116,12 @@ export function Casca() {
                 .map((item) => (
                   <Link
                     key={item.id}
+                    onClick={() => setAberta(false)}
                     to={item.rota}
                     data-acao={`menu.${item.id}`}
                     className={local.pathname === item.rota ? estilosMenu.ativo : estilosMenu.item}
                   >
-                    <Icone nome="documento" />
+                    <Icone nome={painel ? (icones[item.id] ?? 'documento') : 'documento'} />
                     <span>{item.rotulo}</span>
                   </Link>
                 ))}
@@ -69,6 +132,19 @@ export function Casca() {
       <div className={estilos.coluna}>
         {sessao ? (
           <header className={`${estilosMenu.superior} ${estilos.cabeca}`}>
+            {painel && (
+              <>
+                <button
+                  className={estilos.abrir}
+                  aria-expanded={aberta}
+                  onClick={() => setAberta(!aberta)}
+                  type="button"
+                >
+                  Menu
+                </button>
+                <BuscaMenu itens={itens} />
+              </>
+            )}
             <button
               type="button"
               className={estilos.sino}
