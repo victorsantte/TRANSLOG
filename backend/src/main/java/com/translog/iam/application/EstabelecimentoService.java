@@ -19,9 +19,13 @@ public class EstabelecimentoService {
         this.usuarioAtual = usuarioAtual;
     }
 
-    /** O usuário só enxerga os estabelecimentos aos quais está vinculado. */
+    /** A Administração precisa listar todas as unidades para gerenciar vínculos. */
     @Transactional(readOnly = true)
     public Page<EstabelecimentoView> listarDoUsuario(Pageable pageable) {
-        return estabelecimentos.findDoUsuario(usuarioAtual.exigir().id(), pageable).map(EstabelecimentoView::de);
+        var usuario = usuarioAtual.exigir();
+        var pagina = usuario.possui("USUARIO_GERENCIAR")
+                ? estabelecimentos.findAll(pageable)
+                : estabelecimentos.findDoUsuario(usuario.id(), pageable);
+        return pagina.map(EstabelecimentoView::de);
     }
 }
