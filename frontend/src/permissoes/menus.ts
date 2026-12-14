@@ -162,6 +162,20 @@ export const MENU: ItemMenu[] = [
     acesso: { Administração: 'editar' },
   },
   {
+    id: 'setores',
+    rotulo: 'Setores',
+    rota: '/setores',
+    grupo: 'Administração',
+    acesso: { Administração: 'editar' },
+  },
+  {
+    id: 'estabelecimentos',
+    rotulo: 'Estabelecimentos',
+    rota: '/estabelecimentos',
+    grupo: 'Administração',
+    acesso: { Administração: 'editar' },
+  },
+  {
     id: 'auditoria',
     rotulo: 'Auditoria',
     rota: '/auditoria',

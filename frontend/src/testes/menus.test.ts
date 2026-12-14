@@ -26,3 +26,11 @@ test('os sete menus seguem a regra', () => {
   expect(rotulos('Manutenção')).toEqual(expect.arrayContaining(['Veículos', 'Manutenção']));
   expect(rotulos('Motorista')).toEqual(['Minha viagem']);
 });
+
+test('somente Administração pode gerenciar setores e estabelecimentos', () => {
+  for (const rota of ['/setores', '/estabelecimentos']) {
+    expect(PERFIS.filter((perfil) => itensDoPerfil(perfil).some((i) => i.rota === rota))).toEqual([
+      'Administração',
+    ]);
+  }
+});

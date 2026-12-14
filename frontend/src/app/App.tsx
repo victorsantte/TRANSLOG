@@ -27,6 +27,7 @@ import { MinhaConta } from '../paginas/MinhaConta';
 import { Notificacoes } from '../paginas/Notificacoes';
 import { SemPermissao } from '../paginas/SemPermissao';
 import { TabelaFrete } from '../paginas/TabelaFrete';
+import { Estrutura } from '../paginas/Estrutura';
 import { Usuarios } from '../paginas/Usuarios';
 import { Veiculo } from '../paginas/Veiculo';
 import { Veiculos } from '../paginas/Veiculos';
@@ -53,6 +54,8 @@ const rotas = [...new Set(MENU.map((item) => item.rota))].filter(
     rota !== '/viagens' &&
     rota !== '/motorista/viagem' &&
     rota !== '/dashboard' &&
+    rota !== '/setores' &&
+    rota !== '/estabelecimentos' &&
     rota !== '/usuarios' &&
     rota !== '/auditoria' &&
     rota !== '/clientes' &&
@@ -154,6 +157,22 @@ export function App() {
                 element={
                   <Guarda>
                     <TelaErro />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/setores"
+                element={
+                  <Guarda perfis={['Administração']}>
+                    <Estrutura key="setores" recurso="setores" />
+                  </Guarda>
+                }
+              />
+              <Route
+                path="/estabelecimentos"
+                element={
+                  <Guarda perfis={['Administração']}>
+                    <Estrutura key="estabelecimentos" recurso="estabelecimentos" />
                   </Guarda>
                 }
               />

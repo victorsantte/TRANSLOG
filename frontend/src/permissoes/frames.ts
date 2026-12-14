@@ -19,6 +19,8 @@ const FRAMES: { rota: string; perfis: readonly Perfil[]; nome: string }[] = [
   { rota: '/relatorios', perfis: ['Diretoria', 'Financeiro'], nome: 'Relatórios' },
   { rota: '/relatorios', perfis: ['Gestão'], nome: 'Relatórios (sem Financeiro)' },
   { rota: '/usuarios', perfis: ['Administração'], nome: 'Usuários' },
+  { rota: '/setores', perfis: ['Administração'], nome: 'Setores' },
+  { rota: '/estabelecimentos', perfis: ['Administração'], nome: 'Estabelecimentos' },
   { rota: '/auditoria', perfis: ['Administração', 'Diretoria'], nome: 'Auditoria' },
   { rota: '/motorista/viagem', perfis: ['Motorista'], nome: 'Minha viagem' },
 ];
