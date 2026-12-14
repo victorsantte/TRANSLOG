@@ -28,13 +28,13 @@ describe('Indicadores do painel', () => {
     expect(h.linhas[0].valores).toEqual([0, 0, 0, 0, 0, 0, 0, 5]);
     expect(h.linhas[1].valores.at(-1)).toBe(3);
   });
-  it('preserva perdas e preenche meses vazios sem misturar simulação', () => {
+  it('preserva perdas e preenche meses vazios', () => {
     const p = {
       ...painel,
       financeiro: true,
       margens: [{ mes: '2025-12', rota: 'A → B', margem: -30 }],
     };
-    expect(historico(p, true).linhas).not.toEqual(historico(p).linhas);
+    expect(historico({ ...p, margens: [] }).linhas).toEqual([]);
     expect(historico(p).linhas[0].valores).toEqual([0, 0, 0, 0, -30, 0]);
     expect(historico({ ...p, financeiro: false }).linhas.map((l) => l.nome)).toEqual([
       'Recebidos',

@@ -52,22 +52,9 @@ function calendario(agora: string, mensal: boolean) {
     };
   });
 }
-export function historico(p: Painel, simular = false) {
+export function historico(p: Painel) {
   const eixo = calendario(p.atualizado, p.financeiro);
   const rotulos = eixo.map((x) => x.rotulo);
-  if (simular)
-    return {
-      rotulos,
-      linhas: p.financeiro
-        ? [
-            { nome: 'Recife → Caruaru', valores: [4210, 5080, 4710, 5960, 5250, 6840] },
-            { nome: 'Recife → João Pessoa', valores: [2350, 2970, 2600, 3740, 3320, 4120] },
-          ]
-        : [
-            { nome: 'Recebidos', valores: [29, 36, 31, 44, 52, 48, 56, 63] },
-            { nome: 'Entregues', valores: [25, 34, 30, 41, 49, 45, 54, 57] },
-          ],
-    };
   if (!p.financeiro)
     return {
       rotulos,

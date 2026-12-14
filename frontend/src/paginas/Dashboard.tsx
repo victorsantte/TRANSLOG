@@ -83,9 +83,8 @@ function Barras({ painel, dias }: { painel: Painel; dias: number }) {
   );
 }
 function Serie({ painel }: { painel: Painel }) {
-  const [demo, setDemo] = useState(false);
   const [pos, setPos] = useState<number | null>(null);
-  const { rotulos, linhas } = historico(painel, demo);
+  const { rotulos, linhas } = historico(painel);
   const valores = linhas.flatMap((l) => l.valores);
   const min = Math.min(0, ...valores),
     max = Math.max(1, ...valores);
@@ -151,17 +150,6 @@ function Serie({ painel }: { painel: Painel }) {
           </div>
         ))}
       </div>
-      <label className={s.demo}>
-        <input
-          type="checkbox"
-          checked={demo}
-          onChange={(e) => {
-            setDemo(e.target.checked);
-            setPos(null);
-          }}
-        />
-        {demo ? 'Histórico simulado · somente este gráfico' : 'Simular histórico'}
-      </label>
     </article>
   );
 }
@@ -241,6 +229,8 @@ export function Dashboard() {
     queryKey: ['dashboard', sessao?.email, sessao?.perfil, periodo],
     queryFn: ({ signal }) => consultar(periodo, signal),
     refetchInterval: 60000,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: 'always',
     retry: 1,
   });
   if (q.isPending) return <p role="status">Carregando o dashboard…</p>;

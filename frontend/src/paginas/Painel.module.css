@@ -234,7 +234,6 @@
 }
 .legenda,
 .legenda div,
-.demo,
 .vazio {
   display: flex;
   align-items: center;
@@ -254,20 +253,6 @@
   height: 14px;
   border: 1.5px solid;
   border-radius: 3px;
-}
-.demo {
-  cursor: pointer;
-  font-size: 12px;
-  width: fit-content;
-  margin-top: 12px;
-}
-.demo:has(:checked) {
-  background: var(--sinal-amarelo-suave);
-  font-weight: bold;
-}
-.demo input {
-  margin: 0;
-  accent-color: var(--acao-primaria);
 }
 .vazio {
   min-height: 96px;
