@@ -32,6 +32,16 @@ spring:
           max-attempts: 2
         default-requeue-rejected: false
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
 translog:
   seguranca:
     # Troque em produção (variável TRANSLOG_JWT_SECRET); mínimo de 32 caracteres.
