@@ -22,6 +22,8 @@ import com.translog.comum.domain.NaoEncontradoException;
 import com.translog.comum.domain.OperacaoAuditoria;
 import com.translog.comum.domain.RegistroAuditoria;
 import com.translog.comum.domain.RegraDeNegocioException;
+import com.translog.financeiro.application.FinanceiroViews.CiotDados;
+import com.translog.financeiro.application.FinanceiroViews.ValeDados;
 import com.translog.financeiro.application.FinanceiroViews.EspelhoDados;
 import com.translog.financeiro.application.FinanceiroViews.EspelhoResumo;
 import com.translog.financeiro.application.FinanceiroViews.EspelhoView;
@@ -172,8 +174,8 @@ public class EspelhoFiscalService {
     }
 
     private EspelhoDados montarDados(ViagemFinanceira viagem) {
-        boolean temCiot = ciots.findByIdViagem(viagem.id()).isPresent();
-        boolean temVale = !vales.findByIdViagemOrderByIdAsc(viagem.id()).isEmpty();
+        CiotDados ciot = ciotDe(viagem.id());
+        List<ValeDados> pedagios = valesDe(viagem.id());
         LocalDate hoje = LocalDate.now(relogio.withZone(ZoneOffset.UTC));
         List<PedidoParaChecklist> pedidosCheck = new ArrayList<>();
         List<PedidoDados> pedidosEspelho = new ArrayList<>();
@@ -192,10 +194,10 @@ public class EspelhoFiscalService {
                             pr.uf(), pr.cep())).toList(),
                     p.pesoKg(), p.valorMercadoria(), p.distanciaKm(), frete));
         }
-        List<Pendencia> pendencias = ChecklistDoEspelho.avaliar(new DadosParaChecklist(temCiot, temVale,
+        List<Pendencia> pendencias = ChecklistDoEspelho.avaliar(new DadosParaChecklist(ciot != null, !pedagios.isEmpty(),
                 viagem.placaVeiculo(), viagem.nomeMotorista(), pedidosCheck));
         return new EspelhoDados(viagem.codigo(), viagem.placaVeiculo(), viagem.nomeMotorista(),
-                viagem.distanciaPrevistaKm(), relogio.instant().toString(), null, List.of(), pedidosEspelho, pendencias);
+                viagem.distanciaPrevistaKm(), relogio.instant().toString(), ciot, pedagios, pedidosEspelho, pendencias);
     }
 
     private List<Pendencia> pendenciasAtuais(ViagemFinanceira viagem) {
@@ -216,8 +218,23 @@ public class EspelhoFiscalService {
                 viagem.nomeMotorista(), pedidosCheck));
     }
 
+    private CiotDados ciotDe(Long id) {
+        return ciots.findByIdViagem(id).map(c -> new CiotDados(c.getNumero(), c.getValor())).orElse(null);
+    }
+
+    private List<ValeDados> valesDe(Long id) {
+        return vales.findByIdViagemOrderByIdAsc(id).stream()
+                .map(v -> new ValeDados(v.getNumero(), v.getValor())).toList();
+    }
+
     private EspelhoView visao(EspelhoFiscal e, List<Pendencia> pendencias) {
         EspelhoDados dados = json.readValue(e.getDados(), EspelhoDados.class);
+        // Versões antigas validavam CIOT e vales, mas não os copiavam para o JSON.
+        if (dados.ciot() == null && (dados.valesPedagio() == null || dados.valesPedagio().isEmpty())) {
+            dados = new EspelhoDados(dados.viagem(), dados.placaVeiculo(), dados.motorista(),
+                    dados.distanciaPrevistaKm(), dados.geradoEm(), ciotDe(e.getIdViagem()),
+                    valesDe(e.getIdViagem()), dados.pedidos(), dados.pendencias());
+        }
         UUID viagemPublic = viagens.porId(e.getIdViagem()).publicId();
         return new EspelhoView(e.getPublicId(), viagemPublic, e.getVersao(), e.getStatus(), e.getDataGeracao(), dados,
                 pendencias);
