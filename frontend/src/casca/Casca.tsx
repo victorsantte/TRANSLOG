@@ -197,7 +197,14 @@ export function Casca() {
                   >
                     Minha conta
                   </button>
-                  <button type="button" data-acao="sessao.sair" onClick={sair}>
+                  <button
+                    type="button"
+                    data-acao="sessao.sair"
+                    onClick={() => {
+                      sessionStorage.removeItem('translog.gps');
+                      sair();
+                    }}
+                  >
                     Sair
                   </button>
                 </div>

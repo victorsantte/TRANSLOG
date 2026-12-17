@@ -1,3 +1,4 @@
+import { useAuth } from '../auth/contexto';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { api } from '../api/cliente';
@@ -9,6 +10,10 @@ import estilos from './MinhaViagem.module.css';
 
 export function LocalizacaoMotorista({ naViagem }: { naViagem: boolean }) {
   const { data } = useViagemAtual(true);
+  useEffect(() => {
+    if (data?.tipo === 'vazia' || (data?.tipo === 'viagem' && data.dados.status !== 'EM_ROTA'))
+      sessionStorage.removeItem('translog.gps');
+  }, [data]);
   if (data?.tipo !== 'viagem' || data.dados.status !== 'EM_ROTA' || !data.dados.viagemId)
     return null;
   return <Compartilhar key={data.dados.viagemId} id={data.dados.viagemId} naViagem={naViagem} />;
@@ -17,7 +22,22 @@ export function LocalizacaoMotorista({ naViagem }: { naViagem: boolean }) {
 function Compartilhar({ id, naViagem }: { id: string; naViagem: boolean }) {
   const cache = useQueryClient();
   const [msg, mensagem] = useState('');
-  const [inicio, ativar] = useState<number | null>(null);
+  const { sessao } = useAuth();
+  const prefixo = JSON.stringify([id, sessao?.email]) + ':';
+  const [inicio, definir] = useState<number | null>(() => {
+    const salvo = sessionStorage.getItem('translog.gps');
+    if (!salvo?.startsWith(prefixo)) return null;
+    const hora = Number(salvo.slice(prefixo.length));
+    return Number.isFinite(hora) && hora > 0 && hora <= Date.now() ? hora : null;
+  });
+  const ativar = useCallback(
+    (valor: number | null) => {
+      if (valor === null) sessionStorage.removeItem('translog.gps');
+      else sessionStorage.setItem('translog.gps', prefixo + valor);
+      definir(valor);
+    },
+    [prefixo],
+  );
   const [ocupado, bloquear] = useState(false);
   const controle = useRef(0);
   const enviando = useRef(false);
@@ -44,7 +64,11 @@ function Compartilhar({ id, naViagem }: { id: string; naViagem: boolean }) {
     try {
       const { data, response } = await api.GET('/api/v1/motorista/minha-viagem');
       if (!vigente()) return;
-      if (!response.ok || data?.viagemId !== id || data.status !== 'EM_ROTA') {
+      if (!response.ok && response.status !== 404) {
+        mensagem('Confira sua conexão e sua sessão para continuar.');
+        return;
+      }
+      if (data?.viagemId !== id || data.status !== 'EM_ROTA') {
         ativar(null);
         mensagem('Envio interrompido. Confira se a viagem está em rota.');
         void cache.invalidateQueries({ queryKey: ['minha-viagem'] });
@@ -78,10 +102,16 @@ function Compartilhar({ id, naViagem }: { id: string; naViagem: boolean }) {
         bloquear(false);
       }
     }
-  }, [id, cache]);
+  }, [id, cache, ativar]);
   useEffect(() => {
-    if (inicio !== null) return agendarGps(inicio + HORA, () => void enviar());
-  }, [inicio, enviar]);
+    if (inicio === null) return;
+    return agendarGps(inicio + HORA, () => {
+      if (!enviando.current) {
+        sessionStorage.setItem('translog.gps', prefixo + Date.now());
+        void enviar();
+      }
+    });
+  }, [inicio, enviar, prefixo]);
   function alternar() {
     if (inicio === null) {
       ativar(Date.now());
@@ -101,9 +131,8 @@ function Compartilhar({ id, naViagem }: { id: string; naViagem: boolean }) {
         {inicio === null ? 'Localização da viagem' : 'GPS automático ativo · a cada hora'}
       </strong>
       <p>
-        Ao ativar, sua localização é enviada agora e a cada hora nesta viagem. Mantenha a aba
-        visível. Se o celular bloquear, o envio atrasado ocorre ao voltar. Recarregar a página
-        desativa o envio.
+        O GPS envia sua localização agora e a cada hora com a aba visível. Se a sessão vencer, entre
+        novamente nesta aba para retomar. Ao sair pelo menu, o envio é desligado.
       </p>
       <div className={estilos.gps}>
         <button type="button" onClick={alternar} disabled={inicio === null && ocupado}>
