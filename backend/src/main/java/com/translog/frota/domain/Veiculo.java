@@ -138,6 +138,16 @@ public class Veiculo {
         aplicar(dados, proprietario, acoplado);
     }
 
+    public void editarFiscal(Integer tara, String rodado, String carroceria, String rntrc, long versao) {
+        if (getVersion() != versao) throw new RegraDeNegocioException("Reabra o veículo para atualizar os dados.");
+        if (tara != null && tara <= 0) throw new RegraDeNegocioException("Tara inválida");
+        if (rntrc != null && proprietario == null) throw new RegraDeNegocioException("Veículo sem proprietário vinculado");
+        if (rntrc != null) proprietario.alterarRntrc(rntrc);
+        taraKg = tara;
+        tipoRodado = rodado;
+        tipoCarroceria = carroceria;
+    }
+
     private void aplicar(DadosVeiculo d, ProprietarioVeiculo proprietario, Veiculo acoplado) {
         if (!d.placa().matches("[A-Z]{3}[0-9][A-Z0-9][0-9]{2}")) {
             throw new RegraDeNegocioException("Placa inválida (use o padrão antigo ou Mercosul)");
@@ -315,6 +325,10 @@ public class Veiculo {
         retrato.put("km_atual", kmAtual);
         retrato.put("status", status.name());
         retrato.put("motivo_bloqueio", motivoBloqueio);
+        retrato.put("tara_kg", taraKg);
+        retrato.put("tipo_rodado", tipoRodado);
+        retrato.put("tipo_carroceria", tipoCarroceria);
+        retrato.put("rntrc", proprietario == null ? null : proprietario.getRntrc());
         retrato.put("id_proprietario", proprietario == null ? null : proprietario.getId());
         return retrato;
     }

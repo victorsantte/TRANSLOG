@@ -35,10 +35,13 @@ public class CadastroDeEnderecos {
         return enderecos.procurarIguais(candidato).stream().findFirst().orElseGet(() -> enderecos.save(candidato));
     }
 
-    /** A parte é identificada pelo documento: se já existe, o cadastro atual é mantido. */
+    /** A parte é identificada pelo documento: somente os campos fiscais e contatos informados são atualizados. */
     public Parte obterParte(DadosParte dados) {
         String documento = Parte.documentoValido(dados.tipoPessoa(), dados.documento());
-        return partes.findByDocumento(documento)
+        return partes.findByDocumento(documento).map(parte -> {
+            parte.atualizarContatos(dados);
+            return parte;
+        })
                 .orElseGet(() -> partes.save(new Parte(dados, obter(dados.endereco()))));
     }
 }

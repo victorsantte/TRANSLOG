@@ -20,7 +20,7 @@ public class EstruturaService {
     public record DadosUnidade(@NotBlank @Size(max=100) String nome,
             @NotNull @Pattern(regexp="MATRIZ|FILIAL") String tipo,
             @NotNull @Pattern(regexp="[0-9A-Z]{12}[0-9]{2}") String cnpj,
-            @NotBlank @Size(max=150) String razaoSocial,
+            @NotBlank @Size(max=150) String razaoSocial, @Size(max=20) String inscricaoEstadual, @Size(max=8) String rntrc,
             @NotBlank @Size(max=150) String logradouro, @NotBlank @Size(max=10) String numero,
             @Size(max=60) String complemento, @NotBlank @Size(max=80) String bairro,
             @NotNull @Pattern(regexp="[0-9]{7}") String codigoIbge,
@@ -29,7 +29,7 @@ public class EstruturaService {
             @NotNull @DecimalMin("-180") @DecimalMax("180") BigDecimal longitude) {}
 
     private static final String UNIDADES = """
-        select e.id_estabelecimento as id, e.nome, e.tipo, e.cnpj, e.ativo,
+        select e.id_estabelecimento as id, e.nome, e.tipo, e.cnpj, e.ativo, e.inscricao_estadual as "inscricaoEstadual", t.rntrc,
                t.razao_social as "razaoSocial", a.logradouro, a.numero, a.complemento,
                a.bairro, a.cidade, a.uf, a.cep, a.codigo_ibge as "codigoIbge", a.latitude, a.longitude
         from estabelecimento e join transportadora t using(id_transportadora)
@@ -127,6 +127,12 @@ public class EstruturaService {
         } else {
             db.update("update estabelecimento set nome=?,id_endereco=? where id_estabelecimento=?", d.nome().strip(), endereco, id);
         }
+        if (d.inscricaoEstadual() != null)
+            db.update("update estabelecimento set inscricao_estadual=nullif(?, '') where id_estabelecimento=?",
+                    d.inscricaoEstadual().strip(), id);
+        if (matriz && d.rntrc() != null)
+            db.update("update transportadora set rntrc=nullif(?, '') where id_transportadora=?",
+                    d.rntrc().strip(), empresaId);
         var novo = atual(id);
         registrar("estabelecimento", id, antes, novo);
         return novo;

@@ -78,6 +78,15 @@ public class VeiculoService {
         return VeiculoView.de(veiculo);
     }
 
+    public VeiculoView fiscal(UUID id, Integer tara, String rodado, String carroceria, String rntrc, long versao) {
+        Veiculo v = buscar(id);
+        var antes = v.snapshot();
+        v.editarFiscal(tara, rodado, carroceria, rntrc, versao);
+        veiculos.flush();
+        auditar(v, OperacaoAuditoria.UPDATE, antes);
+        return VeiculoView.de(v);
+    }
+
     public VeiculoView atualizar(UUID id, DadosVeiculo dados, DadosProprietario proprietario, UUID acopladoId) {
         Veiculo veiculo = buscar(id);
         validarUnicos(dados, veiculo.getId());

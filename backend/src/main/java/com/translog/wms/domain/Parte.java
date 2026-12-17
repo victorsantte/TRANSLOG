@@ -88,6 +88,12 @@ public class Parte {
         return nome;
     }
 
+    public void atualizarContatos(DadosParte d) {
+        if (d.inscricaoEstadual() != null) inscricaoEstadual = d.inscricaoEstadual().strip();
+        if (d.telefone() != null) telefone = d.telefone().strip();
+        if (d.email() != null) email = d.email().strip();
+    }
+
     public String getInscricaoEstadual() {
         return inscricaoEstadual;
     }

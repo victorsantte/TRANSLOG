@@ -152,6 +152,17 @@ public class VeiculoController {
         return veiculos.atualizar(id, pedido.dados(), pedido.dadosProprietario(), pedido.veiculoAcopladoId());
     }
 
+    public record FiscalVeiculo(@Positive Integer taraKg, @Pattern(regexp = "0[1-6]") String tipoRodado,
+            @Pattern(regexp = "0[0-5]") String tipoCarroceria, @Size(max = 8) String rntrc,
+            @NotNull Long version) {}
+
+    @PutMapping("/{id}/dados-fiscais")
+    @PreAuthorize(FROTA)
+    public VeiculoView fiscal(@PathVariable UUID id, @Valid @RequestBody FiscalVeiculo dados) {
+        return veiculos.fiscal(id, dados.taraKg(), dados.tipoRodado(), dados.tipoCarroceria(),
+                dados.rntrc(), dados.version());
+    }
+
     @PutMapping("/{id}/km")
     @PreAuthorize(FROTA)
     @Operation(summary = "Atualiza o km atual (recalcula o status dos planos de manutenção)")

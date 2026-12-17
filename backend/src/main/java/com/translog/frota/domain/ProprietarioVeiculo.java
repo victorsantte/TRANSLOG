@@ -69,6 +69,10 @@ public class ProprietarioVeiculo {
         return nome;
     }
 
+    public void alterarRntrc(String valor) {
+        rntrc = valor.isBlank() ? null : valor.strip();
+    }
+
     public String getRntrc() {
         return rntrc;
     }
