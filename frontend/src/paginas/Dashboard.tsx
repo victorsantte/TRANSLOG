@@ -211,13 +211,6 @@ function Atencao({ p }: { p: Painel }) {
               <div>
                 <b>{a.titulo}</b>
                 <p>{a.mensagem}</p>
-                <button
-                  className="tl-botao"
-                  disabled={q.isFetching}
-                  onClick={() => void q.refetch()}
-                >
-                  Atualizar painel
-                </button>
                 <time>{dataHora(a.data)}</time>
               </div>
             </div>
