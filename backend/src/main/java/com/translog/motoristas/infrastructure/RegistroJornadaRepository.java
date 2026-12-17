@@ -10,4 +10,6 @@ import com.translog.motoristas.domain.RegistroJornada;
 public interface RegistroJornadaRepository extends JpaRepository<RegistroJornada, Long> {
 
     List<RegistroJornada> findByMotoristaIdAndDataInicioGreaterThanEqual(Long idMotorista, Instant desde);
+
+    List<RegistroJornada> findTop30ByMotoristaIdOrderByDataInicioDesc(Long idMotorista);
 }

@@ -221,4 +221,16 @@ public class MotoristaController {
             @RequestBody(required = false) FimDescansoRequest pedido) {
         return motoristas.encerrarDescanso(id, idEscala, pedido == null ? null : pedido.dataFim());
     }
+
+    @GetMapping("/contas-disponiveis")
+    @PreAuthorize(GERENCIAR)
+    public List<com.translog.iam.application.ConsultaUsuarios.ContaMotorista> contasDisponiveis() {
+        return motoristas.contasDisponiveis();
+    }
+
+    @GetMapping("/{id}/historico-jornada")
+    @PreAuthorize(JORNADA)
+    public MotoristaService.HistoricoJornada historico(@PathVariable UUID id) {
+        return motoristas.historico(id);
+    }
 }

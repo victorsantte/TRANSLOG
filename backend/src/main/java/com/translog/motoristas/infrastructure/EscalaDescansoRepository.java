@@ -15,4 +15,6 @@ public interface EscalaDescansoRepository extends JpaRepository<EscalaDescanso, 
     Optional<EscalaDescanso> findByIdAndMotoristaId(Long id, Long idMotorista);
 
     boolean existsByMotoristaIdAndDataFimDescansoIsNull(Long idMotorista);
+
+    Optional<EscalaDescanso> findFirstByMotoristaIdAndDataFimDescansoIsNull(Long idMotorista);
 }

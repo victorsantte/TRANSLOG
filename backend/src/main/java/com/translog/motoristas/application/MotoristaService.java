@@ -255,4 +255,22 @@ public class MotoristaService {
         auditor.registrar(new RegistroAuditoria(ENTIDADE, motorista.getId(), operacao, antes, motorista.snapshot(),
                 null));
     }
+
+    @Transactional(readOnly = true)
+    public List<ConsultaUsuarios.ContaMotorista> contasDisponiveis() {
+        var vinculados = motoristas.idsVinculados();
+        return usuarios.contasMotoristas().stream().filter(u -> !vinculados.contains(u.id())).toList();
+    }
+
+    public record HistoricoJornada(EscalaDescansoView descanso, List<RegistroJornadaView> registros) {
+    }
+
+    @Transactional(readOnly = true)
+    public HistoricoJornada historico(UUID id) {
+        Long interno = buscar(id).getId();
+        return new HistoricoJornada(escalas.findFirstByMotoristaIdAndDataFimDescansoIsNull(interno)
+                .map(EscalaDescansoView::de).orElse(null),
+                registros.findTop30ByMotoristaIdOrderByDataInicioDesc(interno).stream()
+                        .map(RegistroJornadaView::de).toList());
+    }
 }

@@ -23,4 +23,7 @@ public interface MotoristaRepository extends JpaRepository<Motorista, Long> {
     boolean existsByIdUsuario(Long idUsuario);
 
     boolean existsByIdUsuarioAndIdNot(Long idUsuario, Long id);
+
+    @org.springframework.data.jpa.repository.Query("select m.idUsuario from Motorista m")
+    java.util.Set<Long> idsVinculados();
 }

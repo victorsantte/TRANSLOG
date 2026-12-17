@@ -26,4 +26,12 @@ public class ConsultaUsuarios {
             throw new RegraDeNegocioException("O usuário vinculado está inativo");
         }
     }
+
+    public record ContaMotorista(Long id, String nome) {
+    }
+
+    public java.util.List<ContaMotorista> contasMotoristas() {
+        return usuarios.findByAtivoTrueAndPerfilNomeOrderByNomeAsc("Motorista").stream()
+                .map(u -> new ContaMotorista(u.getId(), u.getNome())).toList();
+    }
 }
