@@ -1,3 +1,4 @@
+import { LocalizacaoMotorista } from '../paginas/LocalizacaoMotorista';
 import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
@@ -168,13 +169,25 @@ export function Casca() {
               {contaAberta ? (
                 <div className={estilos.menu}>
                   {sessao.perfil === 'Motorista' ? (
-                    <button
-                      type="button"
-                      data-acao="sessao.meus-dados"
-                      onClick={() => void navegar('/meus-dados')}
-                    >
-                      Meus dados
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        data-acao="sessao.minhas-viagens"
+                        onClick={() => {
+                          setContaAberta(false);
+                          void navegar('/motorista/viagem');
+                        }}
+                      >
+                        Minhas viagens
+                      </button>
+                      <button
+                        type="button"
+                        data-acao="sessao.meus-dados"
+                        onClick={() => void navegar('/meus-dados')}
+                      >
+                        Meus dados
+                      </button>
+                    </>
                   ) : null}
                   <button
                     type="button"
@@ -194,6 +207,9 @@ export function Casca() {
         ) : null}
         {sessao ? <AvisoSessao token={sessao.token} onRelogar={sair} /> : null}
         <div className={estilos.miolo}>
+          {sessao?.perfil === 'Motorista' && (
+            <LocalizacaoMotorista naViagem={local.pathname === '/motorista/viagem'} />
+          )}
           <Outlet />
         </div>
       </div>

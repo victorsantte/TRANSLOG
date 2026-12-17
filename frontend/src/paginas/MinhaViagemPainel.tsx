@@ -67,12 +67,10 @@ export type ModeloViagem =
 
 const TEXTO_FOTO_PROBLEMA = 'Ocorrência registrada. A foto não foi enviada.';
 
-const MOTIVO_INICIAR =
-  'Iniciar a viagem usa POST /viagens/{id}/iniciar, que exige VIAGEM_GERENCIAR. Só o Operacional tem essa permissão.';
-
 function motivoAcao(status: string): string {
   if (status === 'EM_ROTA') return '';
-  if (status === 'PLANEJADA') return 'A confirmação e o problema só valem com a viagem em rota.';
+  if (status === 'PLANEJADA')
+    return 'Aguarde a equipe operacional iniciar a viagem. Depois, você poderá compartilhar sua localização e confirmar entregas.';
   if (status === 'CONCLUIDA') return 'A viagem já foi concluída.';
   if (status === 'CANCELADA') return 'A viagem foi cancelada.';
   return 'Esta ação não vale para o status atual.';
@@ -272,11 +270,11 @@ export function MinhaViagemPainel({ modelo }: { modelo: ModeloViagem }) {
         <p>{modelo.codigo}</p>
         <ChipEstado dominio="Viagem" estado={rotulo} />
       </header>
-      <p>{MOTIVO_INICIAR}</p>
-      <button type="button" data-acao="viagem.iniciar" disabled title={MOTIVO_INICIAR}>
-        Iniciar viagem
-      </button>
-      {motivo ? <p>{motivo}</p> : null}
+      {motivo ? (
+        <p className={estilos.aviso} role="status">
+          {motivo}
+        </p>
+      ) : null}
       <ul className={estilos.lista}>
         {modelo.entregas.map((entrega) => (
           <li key={entrega.pedidoId}>

@@ -1,4 +1,4 @@
-import { Compartilhar } from './PercursoAtivo';
+import { useViagemAtual } from './useViagemAtual';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import type { components } from '../api/schema';
@@ -54,19 +54,7 @@ function enderecoDe(entrega: {
 export function MinhaViagem() {
   const navegar = useNavigate();
   const { registrar, foto } = useAcoesProblema();
-  const consulta = useQuery({
-    queryKey: ['minha-viagem'],
-    queryFn: async () => {
-      try {
-        const { data, response } = await api.GET('/api/v1/motorista/minha-viagem');
-        if (response.status === 404) return { tipo: 'vazia' as const };
-        if (!response.ok || !data) return { tipo: 'erro' as const };
-        return { tipo: 'viagem' as const, dados: data };
-      } catch {
-        return { tipo: 'rede' as const };
-      }
-    },
-  });
+  const consulta = useViagemAtual();
 
   const viagemId = consulta.data?.tipo === 'viagem' ? consulta.data.dados.viagemId : undefined;
   const trilha = useQuery({
@@ -114,10 +102,5 @@ export function MinhaViagem() {
     onProblema: registrar,
     onFotoProblema: foto,
   };
-  return (
-    <>
-      {viagemId && dados.status === 'EM_ROTA' && <Compartilhar id={viagemId} />}
-      <MinhaViagemPainel modelo={modelo} />
-    </>
-  );
+  return <MinhaViagemPainel modelo={modelo} />;
 }

@@ -77,3 +77,20 @@
   min-width: 56px;
   min-height: 56px;
 }
+
+.aviso {
+  background: var(--superficie-card);
+  border: var(--borda-espessura) solid var(--borda-padrao);
+  border-left: 6px solid var(--foco-anel);
+  border-radius: var(--raio-6);
+  padding: var(--espacamento-16);
+}
+.gps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacamento-8);
+}
+.gps button {
+  min-height: 44px;
+  flex: 1 1 150px;
+}
