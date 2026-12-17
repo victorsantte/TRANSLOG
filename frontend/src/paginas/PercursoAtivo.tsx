@@ -1,3 +1,4 @@
+import { LugarGps } from './LugarGps';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Acao } from './Acao';
@@ -14,7 +15,9 @@ export function Trilha({ id, ativa }: { id: string; ativa: boolean }) {
   const ult = pontos.at(-1);
   return (
     <details className="tl-acao">
-      <summary>Rastreamento GPS · {pontos.length} posições</summary>
+      <summary>
+        Rastreamento GPS · {pontos.length} {pontos.length === 1 ? 'posição' : 'posições'}
+      </summary>
       {consulta.isError ? (
         'Não foi possível consultar a trilha.'
       ) : consulta.isPending ? (
@@ -30,23 +33,8 @@ export function Trilha({ id, ativa }: { id: string; ativa: boolean }) {
               .reverse()
               .map((v) => (
                 <li key={v.id}>
-                  {new Date(v.capturadoEm!).toLocaleString('pt-BR')} ·{' '}
-                  <a
-                    target="_blank"
-                    rel="noreferrer"
-                    href={
-                      'https://www.openstreetmap.org/?mlat=' +
-                      v.latitude +
-                      '&mlon=' +
-                      v.longitude +
-                      '#map=16/' +
-                      v.latitude +
-                      '/' +
-                      v.longitude
-                    }
-                  >
-                    Abrir posição no mapa
-                  </a>
+                  {new Date(v.capturadoEm!).toLocaleString('pt-BR')}
+                  <LugarGps latitude={v.latitude!} longitude={v.longitude!} />
                 </li>
               ))}
           </ol>
