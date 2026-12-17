@@ -291,3 +291,42 @@
     grid-template-columns: 1fr;
   }
 }
+
+.atalhosViagem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacamento-16);
+  padding-bottom: 3px;
+}
+
+.atalhosViagem a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--espacamento-8) var(--espacamento-16);
+  border: var(--borda-espessura) solid var(--borda-padrao);
+  border-radius: var(--raio-4);
+  background: var(--superficie-card);
+  color: var(--texto-primario);
+  box-shadow: var(--sombra-botao);
+  font-weight: 700;
+  text-decoration: none;
+  text-align: center;
+}
+
+.atalhosViagem a:hover,
+.atalhosViagem a:focus-visible {
+  background: var(--superficie-selecionada);
+}
+
+.atalhosViagem a:active {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+
+@media (max-width: 600px) {
+  .atalhosViagem a {
+    width: 100%;
+  }
+}

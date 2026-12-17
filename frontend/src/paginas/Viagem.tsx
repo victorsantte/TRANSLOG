@@ -331,35 +331,26 @@ export function ViagemDetalhe() {
         Saída prevista {formatarSaida(item.dataSaidaPrevista)}. Início{' '}
         {formatarSaida(item.dataInicioReal)}. Fim {formatarSaida(item.dataFimReal)}.
       </p>
-      <p>
+      <nav className={estilos.atalhosViagem} aria-label="Ferramentas da viagem">
         <Link to={`/viagens/${id}/roteiro`} data-acao="viagem.roteiro">
           Roteiro
         </Link>
         {podeCustos ? (
-          <>
-            {' '}
-            <Link to={`/viagens/${id}/custos`} data-acao="viagem.custos">
-              Custos
-            </Link>
-          </>
+          <Link to={`/viagens/${id}/custos`} data-acao="viagem.custos">
+            Custos
+          </Link>
         ) : null}
         {podeFiscal ? (
-          <>
-            {' '}
-            <Link to={`/fiscal/espelho/${id}`} data-acao="viagem.espelho">
-              Abrir espelho fiscal
-            </Link>
-          </>
+          <Link to={`/fiscal/espelho/${id}`} data-acao="viagem.espelho">
+            Abrir espelho fiscal
+          </Link>
         ) : null}
         {podeFiscal && (sessao?.perfil === 'Financeiro' || sessao?.perfil === 'Diretoria') ? (
-          <>
-            {' '}
-            <Link to={`/fiscal/ciot/${id}`} data-acao="viagem.ciot">
-              Abrir CIOT e vale-pedágio
-            </Link>
-          </>
+          <Link to={`/fiscal/ciot/${id}`} data-acao="viagem.ciot">
+            Abrir CIOT e vale-pedágio
+          </Link>
         ) : null}
-      </p>
+      </nav>
       {podeGerir && status ? (
         <div className={estilos.ferramentas}>
           <Acao
