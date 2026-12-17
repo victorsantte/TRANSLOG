@@ -78,6 +78,7 @@ export function TabelaFrete() {
         nova={nova || !tabela}
         podeEditar={podeEditar}
         inicial={{
+          ativa: tabela?.ativa ?? true,
           nome: tabela?.nome ?? '',
           vigenciaInicio: tabela?.vigenciaInicio ?? '',
           vigenciaFim: tabela?.vigenciaFim ?? '',
@@ -90,6 +91,7 @@ export function TabelaFrete() {
             valorBase: regra.valorBase ?? 0,
             valorPorKm: regra.valorPorKm ?? 0,
             valorPorKg: regra.valorPorKg ?? 0,
+            percentualAdValorem: regra.percentualAdValorem ?? 0,
           })),
         }}
       />
@@ -107,6 +109,7 @@ type Regra = {
   valorBase: number;
   valorPorKm: number;
   valorPorKg: number;
+  percentualAdValorem: number;
 };
 
 function Regras({
@@ -122,13 +125,20 @@ function Regras({
   tabelaId?: number;
   nova: boolean;
   podeEditar: boolean;
-  inicial: { nome: string; vigenciaInicio: string; vigenciaFim: string; regras: Regra[] };
+  inicial: {
+    ativa: boolean;
+    nome: string;
+    vigenciaInicio: string;
+    vigenciaFim: string;
+    regras: Regra[];
+  };
 }) {
   const navegar = useNavigate();
   const cache = useQueryClient();
   const [nome, setNome] = useState(inicial.nome);
   const [vigenciaInicio, setVigenciaInicio] = useState(inicial.vigenciaInicio);
   const [vigenciaFim, setVigenciaFim] = useState(inicial.vigenciaFim);
+  const [ativa, setAtiva] = useState(inicial.ativa);
   const [regras, setRegras] = useState<Regra[]>(
     inicial.regras.length
       ? inicial.regras
@@ -142,6 +152,7 @@ function Regras({
             valorBase: 0,
             valorPorKm: 0,
             valorPorKg: 0,
+            percentualAdValorem: 0,
           },
         ],
   );
@@ -152,8 +163,8 @@ function Regras({
         nome,
         vigenciaInicio,
         vigenciaFim: vigenciaFim || undefined,
-        ativa: true,
-        regras: regras.map((regra) => ({ ...regra, percentualAdValorem: 0 })),
+        ativa,
+        regras,
       };
       const resposta = nova
         ? await api.POST('/api/v1/clientes/{id}/contratos/{idContrato}/tabelas-frete', {
@@ -297,15 +308,76 @@ function Regras({
                   <Chip texto={regra.tipoCalculo} tom="neutro" icone={<Icone nome="cifrao" />} />
                 )}
               </td>
-              <td>{textoValor(regra)}</td>
+              <td>
+                {podeEditar ? (
+                  <>
+                    {(
+                      ['valorBase', 'valorPorKm', 'valorPorKg', 'percentualAdValorem'] as const
+                    ).map((k, i) => (
+                      <label key={k} style={{ display: 'block' }}>
+                        {['Base (R$)', 'R$/km', 'R$/kg', 'Ad valorem (%)'][i]}
+                        <input
+                          style={{ width: '8rem' }}
+                          type="number"
+                          min="0"
+                          max={i === 3 ? 100 : undefined}
+                          step="any"
+                          required
+                          value={regra[k]}
+                          onChange={(e) =>
+                            mudar(setRegras, indice, { [k]: Number(e.target.value) })
+                          }
+                        />
+                      </label>
+                    ))}
+                    <button
+                      type="button"
+                      disabled={regras.length === 1}
+                      onClick={() => setRegras(regras.filter((_, j) => j !== indice))}
+                    >
+                      Remover faixa
+                    </button>
+                  </>
+                ) : (
+                  textoValor(regra)
+                )}
+              </td>
             </tr>
           ))}
         </tbody>
       </table>
       {podeEditar ? (
-        <Botao acao="frete.salvar" type="submit" disabled={salvar.isPending}>
-          Salvar tabela
-        </Botao>
+        <>
+          <label>
+            <input type="checkbox" checked={ativa} onChange={(e) => setAtiva(e.target.checked)} />{' '}
+            Tabela ativa
+          </label>
+          <button
+            type="button"
+            className="tl-botao"
+            onClick={() =>
+              setRegras([
+                ...regras,
+                {
+                  tipoCalculo: 'FIXO',
+                  ufOrigem: '',
+                  ufDestino: '',
+                  pesoMinKg: 0,
+                  pesoMaxKg: 0,
+                  valorBase: 0,
+                  valorPorKg: 0,
+                  valorPorKm: 0,
+                  percentualAdValorem: 0,
+                },
+              ])
+            }
+          >
+            Adicionar faixa
+          </button>
+          <Botao acao="frete.salvar" type="submit" disabled={salvar.isPending}>
+            Salvar tabela
+          </Botao>
+        </>
       ) : null}
     </form>
   );

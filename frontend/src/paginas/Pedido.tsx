@@ -1,3 +1,6 @@
+import { Acao, Campo } from './Acao';
+import { executar } from './operacoes';
+import { usePode } from '../auth/pode';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -35,6 +38,7 @@ function fundoDaCarga(tipo: string): 'Concreto' | 'Aço' | 'Concreto escuro' {
 // @figma https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=70-2556
 // @figma https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=70-2912
 export function Pedido() {
+  const registrar = usePode('OCORRENCIA_REGISTRAR');
   const { id = '' } = useParams();
   const navegar = useNavigate();
   const cache = useQueryClient();
@@ -71,6 +75,10 @@ export function Pedido() {
   const motivoCancelar = motivoDaAcao(item.status, numero, 'cancelado');
   const bloqueado = !antesDeEmRota(item.status);
   async function salvar(formulario: HTMLFormElement) {
+    if (item.tomador && !['REMETENTE', 'DESTINATARIO'].includes(item.tomador)) {
+      setErro('Este pedido possui tomador externo. Seus dados foram preservados.');
+      return;
+    }
     const dados = new FormData(formulario);
     const inicio = textoCampo(dados.get('inicio'));
     const fim = textoCampo(dados.get('fim'));
@@ -103,13 +111,13 @@ export function Pedido() {
       longitude: textoCampo(dados.get('destino.longitude')),
       codigoIbge: textoCampo(dados.get('destino.codigoIbge')),
     });
-    const carga: ItemForm = {
-      descricao: textoCampo(dados.get('descricao')),
-      quantidade: textoCampo(dados.get('quantidade')),
-      pesoKg: textoCampo(dados.get('pesoKg')),
-      volumeM3: textoCampo(dados.get('volumeM3')),
-      valorDeclarado: textoCampo(dados.get('valorDeclarado')),
-    };
+    const cargas: ItemForm[] = dados.getAll('descricao').map((_, i) => ({
+      descricao: textoCampo(dados.getAll('descricao')[i]),
+      quantidade: textoCampo(dados.getAll('quantidade')[i]),
+      pesoKg: textoCampo(dados.getAll('pesoKg')[i]),
+      volumeM3: textoCampo(dados.getAll('volumeM3')[i]),
+      valorDeclarado: textoCampo(dados.getAll('valorDeclarado')[i]),
+    }));
     const { response } = await api.PUT('/api/v1/pedidos/{id}', {
       params: { path: { id } },
       body: {
@@ -131,7 +139,7 @@ export function Pedido() {
           item.destinatario?.nome ?? '',
           destino,
         ),
-        itens: [montarItem(carga)],
+        itens: cargas.map(montarItem),
       },
     });
     if (!response.ok) {
@@ -154,7 +162,7 @@ export function Pedido() {
     await cache.invalidateQueries({ queryKey: ['pedido', id] });
     await navegar('/pedidos');
   }
-  const primeiro = item.itens?.[0];
+
   const origemInicial = enderecoDoView(item.origem);
   const destinoInicial = enderecoDoView(item.destino);
   const passos = passosDaLinha(item.status);
@@ -226,70 +234,88 @@ export function Pedido() {
           desabilitado={!editando}
         />
         <div className={estilos.grade}>
-          <label>
-            Item
-            <input
-              name="descricao"
-              aria-label="Item"
-              defaultValue={
-                typeof primeiro === 'object' && 'descricao' in primeiro ? primeiro.descricao : ''
-              }
-              disabled={!editando}
-            />
-          </label>
-          <label>
-            Quantidade
-            <input
-              name="quantidade"
-              aria-label="Quantidade"
-              defaultValue={
-                typeof primeiro === 'object' && 'quantidade' in primeiro ? primeiro.quantidade : ''
-              }
-              disabled={!editando}
-            />
-          </label>
-          <label>
-            Peso (kg)
-            <input
-              name="pesoKg"
-              aria-label="Peso"
-              defaultValue={
-                typeof primeiro === 'object' && 'pesoKg' in primeiro ? primeiro.pesoKg : ''
-              }
-              disabled={!editando}
-            />
-          </label>
-          <label>
-            Volume (m³)
-            <input
-              name="volumeM3"
-              aria-label="Volume"
-              defaultValue={
-                typeof primeiro === 'object' && 'volumeM3' in primeiro ? primeiro.volumeM3 : ''
-              }
-              disabled={!editando}
-            />
-          </label>
-          <label>
-            Valor declarado
-            <input
-              name="valorDeclarado"
-              aria-label="Valor declarado"
-              defaultValue={
-                typeof primeiro === 'object' && 'valorDeclarado' in primeiro
-                  ? primeiro.valorDeclarado
-                  : ''
-              }
-              disabled={!editando}
-            />
-          </label>
+          {item.itens?.map((primeiro, indice) => (
+            <fieldset key={indice}>
+              <legend>Item {indice + 1}</legend>
+              <label>
+                Descrição
+                <input
+                  name="descricao"
+                  aria-label="Item"
+                  defaultValue={
+                    typeof primeiro === 'object' && 'descricao' in primeiro
+                      ? primeiro.descricao
+                      : ''
+                  }
+                  disabled={!editando}
+                />
+              </label>
+              <label>
+                Quantidade
+                <input
+                  name="quantidade"
+                  aria-label="Quantidade"
+                  defaultValue={
+                    typeof primeiro === 'object' && 'quantidade' in primeiro
+                      ? primeiro.quantidade
+                      : ''
+                  }
+                  disabled={!editando}
+                />
+              </label>
+              <label>
+                Peso (kg)
+                <input
+                  name="pesoKg"
+                  aria-label="Peso"
+                  defaultValue={
+                    typeof primeiro === 'object' && 'pesoKg' in primeiro ? primeiro.pesoKg : ''
+                  }
+                  disabled={!editando}
+                />
+              </label>
+              <label>
+                Volume (m³)
+                <input
+                  name="volumeM3"
+                  aria-label="Volume"
+                  defaultValue={
+                    typeof primeiro === 'object' && 'volumeM3' in primeiro ? primeiro.volumeM3 : ''
+                  }
+                  disabled={!editando}
+                />
+              </label>
+              <label>
+                Valor declarado
+                <input
+                  name="valorDeclarado"
+                  aria-label="Valor declarado"
+                  defaultValue={
+                    typeof primeiro === 'object' && 'valorDeclarado' in primeiro
+                      ? primeiro.valorDeclarado
+                      : ''
+                  }
+                  disabled={!editando}
+                />
+              </label>
+            </fieldset>
+          ))}
           <label>
             Início
             <input
               type="datetime-local"
               name="inicio"
               aria-label="Início da janela"
-              defaultValue={item.janelaEntregaInicio?.slice(0, 16) ?? ''}
+              defaultValue={
+                item.janelaEntregaInicio
+                  ? new Date(
+                      new Date(item.janelaEntregaInicio).getTime() -
+                        new Date(item.janelaEntregaInicio).getTimezoneOffset() * 60000,
+                    )
+                      .toISOString()
+                      .slice(0, 16)
+                  : ''
+              }
               disabled={!editando}
             />
           </label>
@@ -299,7 +325,16 @@ export function Pedido() {
               type="datetime-local"
               name="fim"
               aria-label="Fim da janela"
-              defaultValue={item.janelaEntregaFim?.slice(0, 16) ?? ''}
+              defaultValue={
+                item.janelaEntregaFim
+                  ? new Date(
+                      new Date(item.janelaEntregaFim).getTime() -
+                        new Date(item.janelaEntregaFim).getTimezoneOffset() * 60000,
+                    )
+                      .toISOString()
+                      .slice(0, 16)
+                  : ''
+              }
               disabled={!editando}
             />
           </label>
@@ -316,6 +351,30 @@ export function Pedido() {
           <EtiquetaCategoria texto={item.tipoCarga} fundo={fundoDaCarga(item.tipoCarga)} />
         ) : null}
       </p>
+      {registrar && item.status === 'EM_ROTA' && (
+        <Acao
+          titulo="Registrar ocorrência"
+          confirmar="Confirmar o registro para este pedido?"
+          salvar={(d) =>
+            executar('pedidos/' + id + '/ocorrencias', 'POST', {
+              tipo: d.get('tipo'),
+              descricao: d.get('descricao'),
+            })
+          }
+        >
+          <Campo
+            nome="tipo"
+            label="Ocorrência"
+            opcoes={[
+              ['ATRASO', 'Atraso'],
+              ['AVARIA', 'Avaria'],
+              ['DEVOLUCAO', 'Devolução'],
+              ['ENTREGUE', 'Entrega confirmada'],
+            ]}
+          />
+          <Campo nome="descricao" label="Descrição" />
+        </Acao>
+      )}
       <h2>Linha do tempo</h2>
       {passos.map((passo, indice) => (
         <ItemLinhaTempo

@@ -225,23 +225,29 @@ export function EntregaConfirmar() {
       <p>{entrega?.numero ?? id}</p>
       <p>{entrega?.destinatario ?? 'Destinatário não informado'}</p>
       <p>{entrega ? enderecoDe(entrega) : 'Endereço não informado'}</p>
-      <p>Nome e foto ficam só nesta etapa.</p>
-      <label>
-        Nome de quem recebeu
-        <input
-          value={nome}
-          data-acao="entrega.nome"
-          onChange={(evento) => setNome(evento.target.value)}
-        />
-      </label>
-      <label>
-        Documento de quem recebeu
-        <input
-          value={documento}
-          data-acao="entrega.documento"
-          onChange={(evento) => setDocumento(evento.target.value)}
-        />
-      </label>
+      <p>
+        Os dados de quem recebeu acompanham o comprovante. Para informá-los, anexe uma foto ou PDF.
+      </p>
+      {arquivo && (
+        <>
+          <label>
+            Nome de quem recebeu
+            <input
+              value={nome}
+              data-acao="entrega.nome"
+              onChange={(evento) => setNome(evento.target.value)}
+            />
+          </label>
+          <label>
+            Documento de quem recebeu
+            <input
+              value={documento}
+              data-acao="entrega.documento"
+              onChange={(evento) => setDocumento(evento.target.value)}
+            />
+          </label>
+        </>
+      )}
       <label className={estilos.foto}>
         Adicionar foto
         <input
@@ -260,7 +266,10 @@ export function EntregaConfirmar() {
           <Botao
             acao="entrega.foto.pular"
             tipo="Secundário"
-            onClick={() => void navegar(`/motorista/entrega/${id}/concluida`)}
+            onClick={async () => {
+              await cache.invalidateQueries({ queryKey: ['minha-viagem'] });
+              await navegar(`/motorista/entrega/${id}/concluida`);
+            }}
           >
             Continuar sem foto
           </Botao>

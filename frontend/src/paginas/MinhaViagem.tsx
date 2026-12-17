@@ -1,3 +1,4 @@
+import { Compartilhar } from './PercursoAtivo';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import type { components } from '../api/schema';
@@ -113,5 +114,10 @@ export function MinhaViagem() {
     onProblema: registrar,
     onFotoProblema: foto,
   };
-  return <MinhaViagemPainel modelo={modelo} />;
+  return (
+    <>
+      {viagemId && dados.status === 'EM_ROTA' && <Compartilhar id={viagemId} />}
+      <MinhaViagemPainel modelo={modelo} />
+    </>
+  );
 }

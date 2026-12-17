@@ -1,0 +1,59 @@
+.tl-acao,
+.tl-box {
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: 0.6rem;
+  margin-block: 0.75rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.tl-acao summary {
+  font-weight: 650;
+  cursor: pointer;
+  padding: 0.25rem;
+}
+.tl-acao form,
+.tl-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(205px, 100%), 1fr));
+  gap: 0.8rem;
+  align-items: end;
+  margin-block: 0.75rem;
+}
+.tl-acao label,
+.tl-grade label {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.tl-acao input,
+.tl-acao select,
+.tl-grade input,
+.tl-grade select {
+  padding: 0.6rem;
+  border: 1px solid currentColor;
+  border-radius: 0.35rem;
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+}
+.tl-acao button,
+.tl-box button,
+.tl-botao {
+  font: inherit;
+  padding: 0.6rem 0.85rem;
+  border-radius: 0.45rem;
+  background: var(--texto-principal, CanvasText);
+  color: Canvas;
+  cursor: pointer;
+  min-height: 44px;
+}
+.tl-box button:disabled,
+.tl-acao button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.tl-acao [role='alert'],
+.tl-box [role='alert'] {
+  color: var(--critico, FireBrick);
+}

@@ -1,3 +1,4 @@
+import { CadastroMotorista, Registros } from './GestaoMotorista';
 import { useState } from 'react';
 import { NavLink, useNavigate, useParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -60,6 +61,7 @@ export function Motoristas() {
   return (
     <section className={estilos.pagina}>
       <h1>Motoristas</h1>
+      <CadastroMotorista />
       <table className={estilos.tabela}>
         <thead>
           <tr>
@@ -146,7 +148,10 @@ export function Motorista({ aba }: { aba: 'dados' | 'jornada' }) {
         </NavLink>
       </nav>
       {aba === 'dados' ? (
-        <Dados id={id} podeMotivos={podeMotivos} />
+        <>
+          <CadastroMotorista key={JSON.stringify(ficha.data)} m={ficha.data} />
+          <Dados id={id} podeMotivos={podeMotivos} />
+        </>
       ) : (
         <Jornada
           id={id}
@@ -186,7 +191,8 @@ function Dados({ id, podeMotivos }: { id: string; podeMotivos: boolean }) {
       <h2>Documentos</h2>
       {(documentos.data ?? []).map((doc) => (
         <p key={doc.id}>
-          {doc.tipo} · {doc.categoria ?? '—'} · {formatarData(doc.dataValidade)}
+          {doc.tipo} · {doc.numero} · {doc.situacao} · {doc.categoria ?? '—'} ·{' '}
+          {formatarData(doc.dataValidade)}
         </p>
       ))}
       {podeMotivos ? (
@@ -236,7 +242,7 @@ export function Jornada({
       if (!response.ok) throw await normalizarErro(response);
     },
     onSuccess: async () => {
-      await cache.invalidateQueries({ queryKey: ['motorista', id, 'jornada'] });
+      await cache.invalidateQueries({ queryKey: ['motorista', id] });
     },
   });
   if (situacao.isPending) return <p>Carregando a jornada.</p>;
@@ -285,7 +291,8 @@ export function Jornada({
         <p>Mínimo de descanso indisponível.</p>
       )}
       {dados.emDescanso ? <p>Em descanso</p> : null}
-      {podeRegistrar ? (
+      {podeRegistrar && <Registros id={id} />}
+      {podeRegistrar && !dados.emDescanso ? (
         <Botao
           acao="jornada.descanso"
           onClick={() => descanso.mutate()}

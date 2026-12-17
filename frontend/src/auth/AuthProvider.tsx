@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { api, normalizarErro } from '../api/cliente';
 import { guardarToken, lerToken, limparToken } from '../api/sessao';
@@ -8,10 +9,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [sessao, setSessao] = useState<Sessao | null>(null);
   const [carregando, setCarregando] = useState(true);
 
+  const cache = useQueryClient();
   const sair = useCallback(() => {
     limparToken();
+    cache.clear();
     setSessao(null);
-  }, []);
+  }, [cache]);
 
   const carregar = useCallback(async () => {
     const token = lerToken();
@@ -52,6 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!response.ok || !data?.accessToken) {
       throw await normalizarErro(response);
     }
+    cache.clear();
     guardarToken(data.accessToken);
     await carregar();
   }

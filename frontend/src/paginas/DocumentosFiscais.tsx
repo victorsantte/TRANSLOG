@@ -3,10 +3,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, normalizarErro } from '../api/cliente';
 import { lerToken } from '../api/sessao';
 import { URL_API } from '../api/cliente';
-import { useAuth } from '../auth/contexto';
+import { usePode } from '../auth/pode';
 import { Botao } from '../componentes/Botao';
 import { Modal } from '../componentes/Modal';
-import { serializarConsulta } from '../api/pagina';
+import { paginas, type Dados } from './operacoes';
 import { formatarData, formatarMoeda } from './comercial';
 import { chaveCom44Digitos } from './regrasEspelho';
 import type { components } from '../api/schema';
@@ -36,8 +36,7 @@ function formularioVazio() {
 // @figma https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=82-6361
 // @figma https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=85-4943
 export function DocumentosFiscais() {
-  const { sessao } = useAuth();
-  const edita = sessao?.perfil === 'Financeiro';
+  const edita = usePode('FISCAL_GERENCIAR');
   const cache = useQueryClient();
   const [viagemId, setViagemId] = useState('');
   const [busca, setBusca] = useState('');
@@ -48,12 +47,7 @@ export function DocumentosFiscais() {
   const viagens = useQuery({
     queryKey: ['fiscal', 'viagens'],
     queryFn: async () => {
-      const { data, response } = await api.GET('/api/v1/viagens', {
-        params: { query: { pageable: { page: 0, size: 20 } } },
-        querySerializer: serializarConsulta,
-      });
-      if (!response.ok || !data) throw new Error('viagens');
-      return data.content;
+      return paginas<Dados<'ViagemResumo'>>('viagens');
     },
   });
   const viagem = useQuery({

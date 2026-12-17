@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, normalizarErro } from '../api/cliente';
 import { ErroApi } from '../api/erros';
-import { serializarConsulta } from '../api/pagina';
+import { Ajuste, Trilha, Conferencia } from './PercursoAtivo';
+import { paginas, type Dados } from './operacoes';
 import { useAuth } from '../auth/contexto';
 import { ehErroApi, usePode } from '../auth/pode';
 import { Botao } from '../componentes/Botao';
@@ -46,18 +47,7 @@ export function MontarViagem() {
   const pedidos = useQuery({
     queryKey: ['pedidos', 'aguardar'],
     queryFn: async () => {
-      const { data, response } = await api.GET('/api/v1/pedidos', {
-        params: {
-          query: {
-            pageable: { page: 0, size: 20 },
-            status: 'AGUARDANDO_CONSOLIDACAO',
-          },
-        },
-        querySerializer: serializarConsulta,
-      });
-      if (response.status === 403) throw new ErroApi(403, 'sem permissão', null);
-      if (!response.ok || !data) throw new Error('pedidos');
-      return data.content;
+      return paginas<Dados<'PedidoResumo'>>('pedidos?status=AGUARDANDO_CONSOLIDACAO');
     },
   });
   const veiculos = useQuery({
@@ -108,7 +98,8 @@ export function MontarViagem() {
     })),
     veiculo.data ? { kg: veiculo.data.capacidadeMaxKg, m3: veiculo.data.capacidadeMaxM3 } : null,
   );
-  const bloqueado = estado === 'excedido' || estado === 'incompativel';
+  const cdDiferente = escolhidos.some((x) => x.idCd !== pedido?.idCd);
+  const bloqueado = cdDiferente || estado === 'excedido' || estado === 'incompativel';
 
   function alternar(id: string) {
     setSelecionados((atual) =>
@@ -142,6 +133,7 @@ export function MontarViagem() {
       <header className={estilos.cabeca}>
         <div>
           <h1>Montar viagem</h1>
+          {cdDiferente && <p role="alert">Selecione pedidos do mesmo centro de distribuição.</p>}
           <p className={estilos.apoio}>
             O pedido em espera define o CD. Não há frame com o nome Viagem — Nova.
           </p>
@@ -398,6 +390,10 @@ export function ViagemDetalhe() {
           {erro}
         </p>
       ) : null}
+      {podeGerir && (status === 'PLANEJADA' || status === 'EM_ROTA') && <Conferencia v={item} />}
+      {(status === 'EM_ROTA' || status === 'CONCLUIDA') && (
+        <Trilha id={id} ativa={status === 'EM_ROTA'} />
+      )}
       <Percurso paradas={item.paradas ?? []} />
     </section>
   );
@@ -406,6 +402,7 @@ export function ViagemDetalhe() {
 // @figma https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=76-3671
 // @figma https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=80-4095
 export function ViagemRoteiro() {
+  const gerir = usePode('VIAGEM_GERENCIAR');
   const { id = '' } = useParams();
   const viagem = useViagem(id);
   if (viagem.isPending) {
@@ -423,6 +420,9 @@ export function ViagemRoteiro() {
       <Link to={`/viagens/${id}`} data-acao="viagem.voltar">
         Viagem
       </Link>
+      {gerir && viagem.data.status === 'PLANEJADA' && (
+        <Ajuste key={JSON.stringify(viagem.data.paradas)} v={viagem.data} />
+      )}
       <Percurso paradas={viagem.data.paradas ?? []} />
     </section>
   );

@@ -1,3 +1,5 @@
+import { Acao, Campo } from './Acao';
+import { executar } from './operacoes';
 import { useState } from 'react';
 import { NavLink, useParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -79,7 +81,38 @@ export function ClienteDetalhe({ aba }: { aba: 'dados' | 'contatos' | 'contratos
       </nav>
       {aba === 'dados' ? <Dados cliente={cliente} /> : null}
       {aba === 'contatos' ? <Contatos cliente={cliente} /> : null}
-      {aba === 'contratos' ? <Contratos cliente={cliente} podeEditar={podePrecificar} /> : null}
+      {aba === 'contratos' ? (
+        <>
+          {podePrecificar && (
+            <Acao
+              titulo="Novo contrato"
+              salvar={(d) =>
+                executar('clientes/' + cliente.id + '/contratos', 'POST', {
+                  numeroContrato: d.get('n'),
+                  dataInicio: d.get('de'),
+                  dataFim: d.get('ate') || undefined,
+                  prazoSlaHoras: Number(d.get('sla')),
+                  percentualAlertaSla: Number(d.get('alerta')),
+                  percentualMultaAtraso: Number(d.get('multa')),
+                  status: 'ATIVO',
+                })
+              }
+            >
+              <Campo nome="n" label="Número do contrato" />
+              <Campo nome="de" tipo="date" label="Início" />
+              <Campo nome="ate" tipo="date" label="Fim" opcional />
+              <Campo nome="sla" tipo="number" label="SLA (h)" />
+              <Campo nome="alerta" tipo="number" label="Alerta (%)" valor={20} />
+              <Campo nome="multa" tipo="number" label="Multa por atraso (%)" valor={0} />
+            </Acao>
+          )}
+          <Contratos
+            key={JSON.stringify(cliente.contratos)}
+            cliente={cliente}
+            podeEditar={podePrecificar}
+          />
+        </>
+      ) : null}
       {aba === 'frete' ? <ListaFrete cliente={cliente} podeEditar={podePrecificar} /> : null}
     </section>
   );
@@ -460,19 +493,37 @@ function ListaFrete({ cliente, podeEditar }: { cliente: Cliente; podeEditar: boo
               <td>
                 {formatarData(tabela.vigenciaInicio)} a {formatarData(tabela.vigenciaFim)}
               </td>
-              <td>{resumoValor(tabela.regras?.[0])}</td>
+              <td>
+                {resumoValor(tabela.regras?.[0])}
+                {podeEditar && (
+                  <Acao
+                    titulo="Excluir tabela"
+                    botao="Excluir"
+                    confirmar={'Excluir a tabela ' + tabela.nome + '?'}
+                    salvar={() =>
+                      executar(
+                        'clientes/' +
+                          cliente.id +
+                          '/contratos/' +
+                          contrato.id +
+                          '/tabelas-frete/' +
+                          tabela.id,
+                        'DELETE',
+                      )
+                    }
+                  />
+                )}
+              </td>
             </tr>
           ))}
         </tbody>
       </table>
-      {podeEditar && cliente.contratos?.[0]?.id != null ? (
-        <LinkAcao
-          acao="frete.nova"
-          to={`/clientes/${cliente.id}/frete/${cliente.contratos[0].id}/nova`}
-        >
-          Nova tabela
-        </LinkAcao>
-      ) : null}
+      {podeEditar &&
+        cliente.contratos?.map((c) => (
+          <LinkAcao key={c.id} acao="frete.nova" to={`/clientes/${cliente.id}/frete/${c.id}/nova`}>
+            Nova tabela · {c.numeroContrato}
+          </LinkAcao>
+        ))}
     </div>
   );
 }

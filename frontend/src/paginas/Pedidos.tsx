@@ -227,6 +227,7 @@ export function NovoPedido() {
   const [tipoDestinatario, setTipoDestinatario] = useState('J');
   const [origem, setOrigem] = useState(enderecoVazio);
   const [destino, setDestino] = useState(enderecoVazio);
+  const [tomador, setTomador] = useState<'DESTINATARIO' | 'REMETENTE'>('REMETENTE');
   const [itens, setItens] = useState<ItemForm[]>([itemVazio()]);
   const [inicio, setInicio] = useState('');
   const [fim, setFim] = useState('');
@@ -271,7 +272,7 @@ export function NovoPedido() {
         tipoCarga,
         janelaEntregaInicio: paraIso(inicio),
         janelaEntregaFim: paraIso(fim),
-        tomador: 'REMETENTE',
+        tomador,
         origem: enderecoOrigem,
         destino: enderecoDestino,
         remetente: montarParte(tipoRemetente, documentoRemetente, remetente, enderecoOrigem),
@@ -409,6 +410,18 @@ export function NovoPedido() {
       </div>
       <CamposEndereco titulo="Origem" valor={origem} aoMudar={setOrigem} desabilitado={false} />
       <CamposEndereco titulo="Destino" valor={destino} aoMudar={setDestino} desabilitado={false} />
+      <label>
+        Responsável pelo frete
+        <select
+          value={tomador}
+          onChange={(e) =>
+            setTomador(e.target.value === 'DESTINATARIO' ? 'DESTINATARIO' : 'REMETENTE')
+          }
+        >
+          <option value="REMETENTE">Remetente</option>
+          <option value="DESTINATARIO">Destinatário</option>
+        </select>
+      </label>
       <h2>Itens da carga</h2>
       {itens.map((item, indice) => (
         <div key={indice} className={estilos.grade}>
@@ -472,8 +485,24 @@ export function NovoPedido() {
               }}
             />
           </label>
+          {itens.length > 1 && (
+            <button type="button" onClick={() => setItens(itens.filter((_, i) => i !== indice))}>
+              Remover item {indice + 1}
+            </button>
+          )}
         </div>
       ))}
+      <button type="button" onClick={() => setItens([...itens, itemVazio()])}>
+        Adicionar item
+      </button>
+      <p>
+        Total dos itens:{' '}
+        {itens.reduce((t, i) => t + (Number(i.pesoKg) || 0), 0).toLocaleString('pt-BR')} kg ·{' '}
+        {itens.reduce((t, i) => t + (Number(i.volumeM3) || 0), 0).toLocaleString('pt-BR')} m³ ·{' '}
+        {itens
+          .reduce((t, i) => t + (Number(i.valorDeclarado) || 0), 0)
+          .toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+      </p>
       <div className={estilos.grade}>
         <label>
           Início

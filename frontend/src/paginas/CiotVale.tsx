@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, normalizarErro } from '../api/cliente';
-import { useAuth } from '../auth/contexto';
+import { usePode } from '../auth/pode';
 import { Botao } from '../componentes/Botao';
 import { Modal } from '../componentes/Modal';
 import { EstadoTabela } from '../componentes/Tabela';
@@ -17,8 +17,7 @@ type Ciot = components['schemas']['CiotView'];
 // @figma https://www.figma.com/design/xtsdFi9X7hE5jM62bzRoMz?node-id=85-5102
 export function CiotVale() {
   const { viagemId = '' } = useParams();
-  const { sessao } = useAuth();
-  const edita = sessao?.perfil === 'Financeiro';
+  const edita = usePode('FISCAL_GERENCIAR');
   const cache = useQueryClient();
   const [busca, setBusca] = useState('');
   const [modal, setModal] = useState<'ciot' | 'vale' | null>(null);
