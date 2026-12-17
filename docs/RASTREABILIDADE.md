@@ -1,6 +1,6 @@
 # Rastreabilidade dos requisitos
 
-Fonte: `docs/translog-especificacao.md`. Versão base funcional do backend. O frontend em React não faz parte desta entrega.
+Fonte: `docs/translog-especificacao.md`. A matriz inclui o backend e os fluxos web identificados abaixo.
 
 | Requisito | Onde | Status |
 |---|---|---|
@@ -22,7 +22,7 @@ Fonte: `docs/translog-especificacao.md`. Versão base funcional do backend. O fr
 | RF-16 | `motoristas.domain` aptidão na montagem da viagem | Completo |
 | RF-17 | cadastro de motorista, CNH e exame | Completo |
 | RF-18 | jornada, descanso e limite de horas | Completo |
-| RF-19 | `rastreabilidade` ocorrência, trilha e SLA (sem GPS; fora de escopo) | Completo |
+| RF-19 | `rastreabilidade` ocorrência, trilha e SLA (GPS manual por viagem, mediante permissão do navegador) | Completo |
 | RF-20 | `financeiro` faturamento ao concluir a viagem; avaria sem cobrança | Completo |
 | RF-21 | lançamentos filtrados por status, tipo e período | Completo |
 | RF-22 | espelho em viagem `PLANEJADA`, bloqueio do checklist e PDF em `id_arquivo_pdf` | Completo |
@@ -53,9 +53,9 @@ Fonte: `docs/translog-especificacao.md`. Versão base funcional do backend. O fr
 | NF-02 | motorista não vê dados de outro motorista | Completo |
 | NF-03 | RabbitMQ, publicação `AFTER_COMMIT` | Completo |
 | NF-04 | log imutável; partições de 2026-11 a 2027-10 e DEFAULT | Parcial |
-| NF-05 | interface responsiva | Não implementado |
-| NF-06 | Chrome, Firefox, Edge e Safari | Não implementado |
-| NF-07 | fluxo do motorista em até 3 interações de tela | Não implementado |
+| NF-05 | interface responsiva | A validar |
+| NF-06 | Chrome, Firefox, Edge e Safari | A validar |
+| NF-07 | fluxo do motorista em até 3 interações de tela | A validar |
 | NF-08 | contextos separados; um contexto não abre repositório de outro | Completo |
 | NF-09 | testes de domínio sem Spring, banco ou fila; gate JaCoCo em 100% | Completo |
 | NF-10 | páginas e requisições em até 3 segundos | Não implementado |
@@ -66,7 +66,7 @@ Fonte: `docs/translog-especificacao.md`. Versão base funcional do backend. O fr
 
 ## Pendências
 
-- RF-25: o painel devolve indicadores (rentabilidade só para quem tem relatório financeiro). Não há gráficos nem tela inicial.
+- RF-25: o painel devolve indicadores (rentabilidade só para quem tem relatório financeiro). A tela Dashboard.tsx inclui gráficos por período e atualização manual. Validar eventos assíncronos em cada ambiente.
 - NF-04: o log não é alterado nem apagado. Não há rotina que mantenha partições por 5 anos; partição nova é criada à mão.
-- NF-05, NF-06 e NF-07: não há frontend.
+- NF-05, NF-06 e NF-07: há frontend React e testes em frontend/e2e/entrega.spec.ts. Confirmar em dispositivos e navegadores da banca.
 - NF-10, NF-12, NF-13 e NF-14: não há medição de tempo de página, monitoramento de uptime, teste de carga nem rotina de backup.

@@ -188,3 +188,13 @@ A coluna de cada endpoint é a anotação `@PreAuthorize` do controller. Onde n�
 - A ficha de CNH (`GET /api/v1/motoristas/{id}/documentos`) não tem `@PreAuthorize`. O serviço só entrega esses dados a quem tem `MOTORISTA_GERENCIAR` ou ao próprio motorista.
 - Várias leituras (clientes, veículos, centros de distribuição, `GET /api/v1/usuarios/{id}`) não pedem permissão de perfil: qualquer JWT válido acessa.
 - `GET /api/v1/motorista/minha-viagem` devolve, para cada entrega, apenas o nome (ou razão social) do destinatário, o endereço de entrega e a janela de entrega. Não inclui CPF/CNPJ, telefone, e-mail, tomador, remetente, valores de frete, multa, peso, itens, volume nem dados fiscais (minimização de dados — LGPD).
+
+## Operação pela interface
+
+Diretoria tem paridade de edição com Financeiro, inclusive CIOT, vale-pedágio e documentos fiscais. O gerenciamento da viagem continua no Operacional.
+
+- GET /api/v1/motoristas/contas-disponiveis exige MOTORISTA_GERENCIAR e lista somente id e nome de contas Motorista ativas sem ficha.
+- GET /api/v1/motoristas/{id}/historico-jornada exige JORNADA_GERENCIAR e retorna o descanso aberto e até 30 registros recentes.
+- O motorista compartilha uma posição por toque durante a viagem. A trilha usa o vínculo do usuário autenticado. Não há coleta em segundo plano.
+
+Execute com Node 24: `node --test frontend/scripts/verificar-banca.mjs`. Os testes rápidos não substituem o ensaio com os perfis.
