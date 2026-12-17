@@ -1,3 +1,4 @@
+import { ContatoParte, preenchidos, type Contato } from './ContatoParte';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
@@ -237,6 +238,8 @@ export function NovoPedido() {
   const navegar = useNavigate();
   const [idCliente, setIdCliente] = useState('');
   const [idCd, setIdCd] = useState('');
+  const [rem, setRem] = useState<Contato>({});
+  const [dest, setDest] = useState<Contato>({});
   const [remetente, setRemetente] = useState('');
   const [documentoRemetente, setDocumentoRemetente] = useState('');
   const [tipoRemetente, setTipoRemetente] = useState('J');
@@ -286,13 +289,14 @@ export function NovoPedido() {
         tomador,
         origem: enderecoOrigem,
         destino: enderecoDestino,
-        remetente: montarParte(tipoRemetente, documentoRemetente, remetente, enderecoOrigem),
-        destinatario: montarParte(
-          tipoDestinatario,
-          documentoDestinatario,
-          destinatario,
-          enderecoDestino,
-        ),
+        remetente: {
+          ...montarParte(tipoRemetente, documentoRemetente, remetente, enderecoOrigem),
+          ...preenchidos(rem),
+        },
+        destinatario: {
+          ...montarParte(tipoDestinatario, documentoDestinatario, destinatario, enderecoDestino),
+          ...preenchidos(dest),
+        },
         itens: itens.map(montarItem),
       },
     });
@@ -419,6 +423,8 @@ export function NovoPedido() {
           </select>
         </label>
       </div>
+      <ContatoParte papel="remetente" valor={rem} alterar={setRem} />
+      <ContatoParte papel="destinatário" valor={dest} alterar={setDest} />
       <CamposEndereco titulo="Origem" valor={origem} aoMudar={setOrigem} desabilitado={false} />
       <CamposEndereco titulo="Destino" valor={destino} aoMudar={setDestino} desabilitado={false} />
       <label>

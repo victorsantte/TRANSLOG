@@ -10,6 +10,8 @@ type Registro = { id: number; nome: string; [campo: string]: number | string };
 type Operacao = { id?: number; dados?: Record<string, string | number> };
 const endereco = [
   ['razaoSocial', 'Razão social da transportadora', 150],
+  ['inscricaoEstadual', 'Inscrição estadual da unidade', 20],
+  ['rntrc', 'RNTRC da transportadora (editar na matriz)', 8],
   ['cnpj', 'CNPJ (14 caracteres)', 14],
   ['codigoIbge', 'Código IBGE do município', 7],
   ['cep', 'CEP sem hífen', 8],
@@ -44,6 +46,7 @@ async function requisitar(caminho: string, method = 'GET', dados?: Operacao['dad
 export function Estrutura({ recurso }: { recurso: Recurso }) {
   const unidade = recurso === 'estabelecimentos';
   const titulo = unidade ? 'Estabelecimentos' : 'Setores';
+  const [tipoNovo, setTipoNovo] = useState('MATRIZ');
   const [edicao, editar] = useState<Registro | 'novo' | null>(null);
   const [busca, buscar] = useState('');
   const cliente = useQueryClient();
@@ -73,6 +76,7 @@ export function Estrutura({ recurso }: { recurso: Recurso }) {
   });
   function abrir(item: typeof edicao) {
     gravar.reset();
+    setTipoNovo('MATRIZ');
     editar(item);
   }
   const atual = edicao === 'novo' ? null : edicao;
@@ -112,6 +116,7 @@ export function Estrutura({ recurso }: { recurso: Recurso }) {
                     ? v.trim()
                     : '';
             });
+            if (dados.tipo === 'FILIAL') delete dados.rntrc;
             gravar.mutate({ id: atual?.id, dados });
           }}
         >
@@ -141,13 +146,18 @@ export function Estrutura({ recurso }: { recurso: Recurso }) {
                   {atual ? (
                     <input name="tipo" readOnly value={atual.tipo} />
                   ) : (
-                    <select name="tipo">
+                    <select
+                      name="tipo"
+                      value={tipoNovo}
+                      onChange={(e) => setTipoNovo(e.target.value)}
+                    >
                       <option value="MATRIZ">Matriz</option>
                       <option value="FILIAL">Filial</option>
                     </select>
                   )}
                 </label>
                 {endereco.map(([k, label, max]) => {
+                  if (k === 'rntrc' && !atual && tipoNovo === 'FILIAL') return null;
                   const limite = k === 'latitude' ? 90 : k === 'longitude' ? 180 : undefined;
                   return (
                     <label key={k}>
@@ -155,9 +165,11 @@ export function Estrutura({ recurso }: { recurso: Recurso }) {
                       <input
                         name={k}
                         defaultValue={atual?.[k]}
-                        required={k !== 'complemento'}
+                        required={!['complemento', 'inscricaoEstadual', 'rntrc'].includes(k)}
                         maxLength={max}
-                        readOnly={!!atual && k === 'cnpj'}
+                        readOnly={
+                          (!!atual && k === 'cnpj') || (k === 'rntrc' && atual?.tipo === 'FILIAL')
+                        }
                         pattern={
                           k === 'cnpj'
                             ? '[0-9A-Z]{12}[0-9]{2}'

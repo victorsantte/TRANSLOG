@@ -1,3 +1,4 @@
+import { ContatoParte, lerContato } from './ContatoParte';
 import { Acao, Campo } from './Acao';
 import { executar } from './operacoes';
 import { usePode } from '../auth/pode';
@@ -127,18 +128,24 @@ export function Pedido() {
         tomador: item.tomador ?? 'REMETENTE',
         origem,
         destino,
-        remetente: montarParte(
-          item.remetente?.tipoPessoa ?? 'J',
-          item.remetente?.documento ?? '',
-          item.remetente?.nome ?? '',
-          origem,
-        ),
-        destinatario: montarParte(
-          item.destinatario?.tipoPessoa ?? 'J',
-          item.destinatario?.documento ?? '',
-          item.destinatario?.nome ?? '',
-          destino,
-        ),
+        remetente: {
+          ...montarParte(
+            item.remetente?.tipoPessoa ?? 'J',
+            item.remetente?.documento ?? '',
+            item.remetente?.nome ?? '',
+            origem,
+          ),
+          ...lerContato(dados, 'remetente'),
+        },
+        destinatario: {
+          ...montarParte(
+            item.destinatario?.tipoPessoa ?? 'J',
+            item.destinatario?.documento ?? '',
+            item.destinatario?.nome ?? '',
+            destino,
+          ),
+          ...lerContato(dados, 'destinatário'),
+        },
         itens: cargas.map(montarItem),
       },
     });
@@ -221,6 +228,8 @@ export function Pedido() {
           void salvar(evento.currentTarget);
         }}
       >
+        <ContatoParte papel="remetente" valor={item.remetente} desabilitado={!editando} />
+        <ContatoParte papel="destinatário" valor={item.destinatario} desabilitado={!editando} />
         <CamposNomeados
           prefixo="origem"
           titulo="Origem"

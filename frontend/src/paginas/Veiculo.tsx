@@ -1,3 +1,4 @@
+import { FiscalVeiculo } from './FiscalVeiculo';
 import { useState } from 'react';
 import { NavLink, useNavigate, useParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -95,6 +96,7 @@ export function Veiculo({ aba }: { aba: 'documentos' | 'manutencao' }) {
         Status <strong>{item.status}</strong>
         {item.motivoBloqueio ? ` · ${item.motivoBloqueio}` : ''}
       </p>
+      {podeFrota && aba === 'documentos' && <FiscalVeiculo v={item} />}
       <nav className={estilos.abas}>
         <NavLink to={base} end data-acao="veiculo.aba.documentos">
           Documentos
