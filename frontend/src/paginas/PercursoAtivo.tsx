@@ -1,59 +1,7 @@
 import { useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Acao } from './Acao';
 import { executar, type Dados } from './operacoes';
-import { lerToken } from '../api/sessao';
-
-export function Compartilhar({ id }: { id: string }) {
-  const cache = useQueryClient();
-  const [msg, M] = useState('');
-  const [ocupado, B] = useState(false);
-  function enviar() {
-    const token = lerToken();
-    if (!navigator.geolocation) {
-      M('Localização indisponível neste navegador.');
-      return;
-    }
-    B(true);
-    M('Obtendo posição…');
-    navigator.geolocation.getCurrentPosition(
-      async (p) => {
-        try {
-          if (lerToken() !== token) return;
-          await executar('motorista/viagens/' + id + '/posicoes', 'POST', {
-            latitude: p.coords.latitude,
-            longitude: p.coords.longitude,
-            capturadoEm: new Date(p.timestamp).toISOString(),
-          });
-          M('Posição enviada às ' + new Date().toLocaleTimeString('pt-BR'));
-          await cache.invalidateQueries({ queryKey: ['minha-viagem-posicoes', id] });
-        } catch (e) {
-          M(e instanceof Error ? e.message : 'Falha no envio.');
-        } finally {
-          B(false);
-        }
-      },
-      (e) => {
-        M(
-          e.code === 1
-            ? 'Permita o acesso à localização nas configurações do navegador.'
-            : 'Não foi possível obter a posição. Tente novamente.',
-        );
-        B(false);
-      },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
-    );
-  }
-  return (
-    <section className="tl-box">
-      <button disabled={ocupado} onClick={enviar}>
-        Compartilhar localização
-      </button>
-      <p>Envia uma única posição para esta viagem.</p>
-      <span role="status">{msg}</span>
-    </section>
-  );
-}
 
 export function Trilha({ id, ativa }: { id: string; ativa: boolean }) {
   const consulta = useQuery({

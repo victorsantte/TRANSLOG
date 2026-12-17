@@ -29,7 +29,7 @@ function viagem(status: string) {
 test('os quatro status da viagem aparecem e só em rota libera a ação', () => {
   for (const status of ['PLANEJADA', 'EM_ROTA', 'CONCLUIDA', 'CANCELADA']) {
     const { unmount } = viagem(status);
-    expect(screen.getByRole('button', { name: 'Iniciar viagem' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Iniciar viagem' })).not.toBeInTheDocument();
     const confirmar = screen.getByRole('button', { name: 'Confirmar entrega' });
     const problema = screen.getByRole('button', { name: 'Registrar problema' });
     if (status === 'EM_ROTA') {
@@ -45,17 +45,18 @@ test('os quatro status da viagem aparecem e só em rota libera a ação', () => 
 
 test('planejada, concluída e cancelada deixam as ações desabilitadas com o motivo visível', () => {
   const motivos = {
-    PLANEJADA: 'A confirmação e o problema só valem com a viagem em rota.',
+    PLANEJADA:
+      'Aguarde a equipe operacional iniciar a viagem. Depois, você poderá compartilhar sua localização e confirmar entregas.',
     CONCLUIDA: 'A viagem já foi concluída.',
     CANCELADA: 'A viagem foi cancelada.',
   };
   for (const [status, motivo] of Object.entries(motivos)) {
     const { unmount } = viagem(status);
-    expect(screen.getByRole('button', { name: 'Iniciar viagem' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Iniciar viagem' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Confirmar entrega' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Registrar problema' })).toBeDisabled();
     expect(screen.getByText(motivo)).toBeInTheDocument();
-    expect(screen.getByText(/Só o Operacional tem essa permissão/)).toBeInTheDocument();
+    expect(screen.queryByText(/VIAGEM_GERENCIAR|POST/)).not.toBeInTheDocument();
     unmount();
   }
 });
