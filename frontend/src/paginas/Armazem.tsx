@@ -1,3 +1,5 @@
+import { paginas, type Dados } from './operacoes';
+import { ConfigurarArmazem } from './ConfigurarArmazem';
 import { useEffect, useState } from 'react';
 import { NavLink } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -37,12 +39,7 @@ export function Armazem({ aba }: { aba: 'posicoes' | 'lotes' | 'avarias' }) {
   const centros = useQuery({
     queryKey: ['centros'],
     queryFn: async () => {
-      const { data, response } = await api.GET('/api/v1/centros-distribuicao', {
-        params: { query: { pageable: { page: 0, size: 100 } } },
-        querySerializer: serializarConsulta,
-      });
-      if (!response.ok || !data) throw new Error('centros');
-      return data.content;
+      return paginas<Dados<'CentroView'>>('centros-distribuicao');
     },
   });
   const escolhido = cd ?? centros.data?.[0]?.id ?? null;
@@ -87,6 +84,9 @@ export function Armazem({ aba }: { aba: 'posicoes' | 'lotes' | 'avarias' }) {
           Avarias
         </NavLink>
       </nav>
+      {podeOperar && aba === 'posicoes' && (
+        <ConfigurarArmazem c={centros.data.find((c) => c.id === escolhido)} />
+      )}
       {escolhido == null ? (
         <EstadoTabela
           estado="Vazio"

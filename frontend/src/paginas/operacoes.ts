@@ -23,7 +23,7 @@ export async function executar<T = unknown>(
   }
   if (!resposta.ok) throw await normalizarErro(resposta);
   const texto = await resposta.text();
-  return texto ? JSON.parse(texto) : undefined;
+  return JSON.parse(texto || 'null') as T;
 }
 export async function paginas<T>(rota: string) {
   const lista: T[] = [];

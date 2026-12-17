@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, normalizarErro } from '../api/cliente';
-import { serializarConsulta } from '../api/pagina';
+import { paginas, type Dados } from './operacoes';
 import { usePode } from '../auth/pode';
 import { Botao } from '../componentes/Botao';
 import { Chip } from '../componentes/ChipEstado';
@@ -43,20 +43,11 @@ export function Lancamentos() {
     queryKey: ['lancamentos', tipo, status, de, ate],
     enabled: periodo === null,
     queryFn: async () => {
-      const { data: corpo, response } = await api.GET('/api/v1/lancamentos', {
-        params: {
-          query: {
-            pageable: { page: 0, size: 100 },
-            tipo,
-            status: status === '' ? undefined : status,
-            vencimentoDe: de || undefined,
-            vencimentoAte: ate || undefined,
-          },
-        },
-        querySerializer: serializarConsulta,
-      });
-      if (!response.ok || !corpo) throw new Error('lancamentos');
-      return corpo.content;
+      const params = new URLSearchParams({ tipo });
+      if (status) params.set('status', status);
+      if (de) params.set('vencimentoDe', de);
+      if (ate) params.set('vencimentoAte', ate);
+      return paginas<Dados<'LancamentoView'>>('lancamentos?' + params);
     },
   });
   async function liquidar() {
@@ -154,9 +145,7 @@ export function Lancamentos() {
           {periodo}
         </p>
       ) : null}
-      <p>
-        Dias de atraso indisponíveis. A API traz o vencimento e o status, sem a quantidade de dias.
-      </p>
+      <p>O atraso é calculado em dias corridos a partir do vencimento.</p>
       {linhas.length === 0 ? (
         <EstadoTabela
           estado="Vazio"
@@ -189,7 +178,21 @@ export function Lancamentos() {
                     {item.descricao}
                   </button>
                 </td>
-                <td>{formatarData(item.dataVencimento)}</td>
+                <td>
+                  {formatarData(item.dataVencimento)}
+                  {item.status === 'ATRASADO' &&
+                    item.dataVencimento &&
+                    ' · ' +
+                      Math.max(
+                        0,
+                        Math.floor(
+                          (Date.parse(new Date().toLocaleDateString('sv-SE')) -
+                            Date.parse(item.dataVencimento)) /
+                            86400000,
+                        ),
+                      ) +
+                      ' dias'}
+                </td>
                 <td>{formatarMoeda(item.valor)}</td>
                 <td>
                   {item.status ? (

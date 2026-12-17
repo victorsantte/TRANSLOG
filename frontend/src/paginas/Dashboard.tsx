@@ -211,6 +211,13 @@ function Atencao({ p }: { p: Painel }) {
               <div>
                 <b>{a.titulo}</b>
                 <p>{a.mensagem}</p>
+                <button
+                  className="tl-botao"
+                  disabled={q.isFetching}
+                  onClick={() => void q.refetch()}
+                >
+                  Atualizar painel
+                </button>
                 <time>{dataHora(a.data)}</time>
               </div>
             </div>
@@ -264,6 +271,9 @@ export function Dashboard() {
             ))}
           </select>
         </label>
+        <button className="tl-botao" disabled={q.isFetching} onClick={() => void q.refetch()}>
+          Atualizar painel
+        </button>
         <time>
           {q.isError ? 'Falha ao atualizar · ' : ''}Atualizado em {dataHora(p.atualizado)}
         </time>

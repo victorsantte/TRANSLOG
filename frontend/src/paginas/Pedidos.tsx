@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { api, normalizarErro } from '../api/cliente';
-import { serializarConsulta } from '../api/pagina';
+import { paginas, type Dados, executar } from './operacoes';
 import { Botao } from '../componentes/Botao';
 import { ChipEstado } from '../componentes/ChipEstado';
 import { EtiquetaCategoria } from '../componentes/Pecas';
@@ -39,40 +39,33 @@ export function Pedidos() {
   const [pagina, setPagina] = useState(0);
   const [status, setStatus] = useState<StatusPedido | ''>('');
   const [idCliente, setIdCliente] = useState('');
+  const [de, setDe] = useState(''),
+    [ate, setAte] = useState('');
   const pedidos = useQuery({
-    queryKey: ['pedidos', pagina, status, idCliente],
-    queryFn: async () => {
-      const { data, response } = await api.GET('/api/v1/pedidos', {
-        params: {
-          query: {
-            pageable: { page: pagina, size: TAMANHO, sort: ['dataCriacao,desc'] },
-            status: status === '' ? undefined : status,
-            idCliente: idCliente ? Number(idCliente) : undefined,
-          },
-        },
-        querySerializer: serializarConsulta,
-      });
-      if (!response.ok || !data) throw new Error('pedidos');
-      return data;
+    queryKey: ['pedidos', status, idCliente, 'lista'],
+    queryFn: () => {
+      const params = new URLSearchParams({ sort: 'dataCriacao,desc' });
+      if (status) params.set('status', status);
+      if (idCliente) params.set('idCliente', idCliente);
+      return paginas<Dados<'PedidoResumo'>>('pedidos?' + params);
     },
   });
   const clientes = useQuery({
-    queryKey: ['clientes', 'nomes'],
-    queryFn: async () => {
-      const { data, response } = await api.GET('/api/v1/clientes', {
-        params: { query: { pageable: { page: 0, size: 100, sort: ['id,desc'] } } },
-        querySerializer: serializarConsulta,
-      });
-      if (!response.ok || !data) throw new Error('clientes');
-      return data.content;
-    },
+    queryKey: ['clientes-filtro'],
+    queryFn: () => paginas<Dados<'ClienteResumo'>>('clientes'),
   });
   if (pedidos.isPending) {
     return <EstadoTabela estado="Carregando" titulo="Carregando" mensagem="Buscando os pedidos." />;
   }
   if (pedidos.isError) return <TelaErro mensagem="Não foi possível listar os pedidos." />;
   const nomes = new Map((clientes.data ?? []).map((item) => [item.id, item.razaoSocial]));
-  const meta = pedidos.data.page;
+  const filtrados = pedidos.data.filter((i) => {
+    const dia = i.janelaEntregaInicio
+      ? new Date(i.janelaEntregaInicio).toLocaleDateString('sv-SE')
+      : '';
+    return (!de || dia >= de) && (!ate || dia <= ate);
+  });
+  const linhas = filtrados.slice(pagina * TAMANHO, (pagina + 1) * TAMANHO);
   return (
     <section className={estilos.pagina}>
       <header className={estilos.cabeca}>
@@ -123,9 +116,30 @@ export function Pedidos() {
             ))}
           </select>
         </label>
-        <p>Período indisponível.</p>
+        <label>
+          Entrega a partir de
+          <input
+            type="date"
+            value={de}
+            onChange={(e) => {
+              setDe(e.target.value);
+              setPagina(0);
+            }}
+          />
+        </label>
+        <label>
+          Até
+          <input
+            type="date"
+            value={ate}
+            onChange={(e) => {
+              setAte(e.target.value);
+              setPagina(0);
+            }}
+          />
+        </label>
       </div>
-      {pedidos.data.content.length === 0 ? (
+      {linhas.length === 0 ? (
         <EstadoTabela
           estado="Vazio"
           titulo="Nenhum pedido"
@@ -145,11 +159,11 @@ export function Pedidos() {
             </tr>
           </thead>
           <tbody>
-            {pedidos.data.content.map((item) => (
+            {linhas.map((item) => (
               <tr key={item.id}>
                 <td>{item.numeroPedido}</td>
                 <td>{nomes.get(item.idCliente) ?? 'indisponível'}</td>
-                <td>indisponível</td>
+                <td>{item.id && <Trecho id={item.id} />}</td>
                 <td>{item.pesoTotalKg == null ? 'indisponível' : `${item.pesoTotalKg} kg`}</td>
                 <td>
                   {formatarData(item.janelaEntregaInicio)} – {formatarData(item.janelaEntregaFim)}
@@ -169,7 +183,11 @@ export function Pedidos() {
           </tbody>
         </table>
       )}
-      <Paginacao pagina={meta.number} total={meta.totalPages} onIr={setPagina} />
+      <Paginacao
+        pagina={pagina + 1}
+        total={Math.max(1, Math.ceil(filtrados.length / TAMANHO))}
+        onIr={(n) => setPagina(n - 1)}
+      />
     </section>
   );
 }
@@ -237,18 +255,11 @@ export function NovoPedido() {
   const apoio = useQuery({
     queryKey: ['pedido', 'apoio'],
     queryFn: async () => {
-      const clientes = await api.GET('/api/v1/clientes', {
-        params: { query: { pageable: { page: 0, size: 100, sort: ['id,desc'] } } },
-        querySerializer: serializarConsulta,
-      });
-      const centros = await api.GET('/api/v1/centros-distribuicao', {
-        params: { query: { pageable: { page: 0, size: 100 } } },
-        querySerializer: serializarConsulta,
-      });
-      if (!clientes.response.ok || !clientes.data || !centros.response.ok || !centros.data) {
-        throw new Error('apoio');
-      }
-      return { clientes: clientes.data.content, centros: centros.data.content };
+      const [clientes, centros] = await Promise.all([
+        paginas<Dados<'ClienteResumo'>>('clientes'),
+        paginas<Dados<'CentroView'>>('centros-distribuicao'),
+      ]);
+      return { clientes, centros };
     },
   });
   async function criar() {
@@ -555,5 +566,23 @@ export function NovoPedido() {
         </Botao>
       </div>
     </section>
+  );
+}
+
+function Trecho({ id }: { id: string }) {
+  const q = useQuery({
+    queryKey: ['pedido', id],
+    queryFn: () => executar<Dados<'PedidoView'>>('pedidos/' + id),
+    staleTime: 30000,
+    retry: false,
+  });
+  return q.data ? (
+    <>
+      {q.data.origem?.cidade} → {q.data.destino?.cidade}
+    </>
+  ) : q.isError ? (
+    'Ver detalhes'
+  ) : (
+    '…'
   );
 }

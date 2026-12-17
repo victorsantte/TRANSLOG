@@ -96,12 +96,15 @@ function Miniatura({ comprovante }: { comprovante: ComprovanteView }) {
 export function Sla() {
   const cliente = useQueryClient();
   const [parametros, definirParametros] = useSearchParams();
+  const [pagina, setPagina] = useState(0);
   const [escolha, setEscolha] = useState<string | null>(null);
   const pedidos = useQuery({
-    queryKey: ['sla', 'pedidos'],
+    queryKey: ['sla', 'pedidos', pagina],
     queryFn: async () => {
       const lista = await api.GET('/api/v1/pedidos', {
-        params: { query: { pageable: { page: 0, size: TAMANHO, sort: ['dataCriacao,desc'] } } },
+        params: {
+          query: { pageable: { page: pagina, size: TAMANHO, sort: ['dataCriacao,desc'] } },
+        },
         querySerializer: serializarConsulta,
       });
       const clientes = await api.GET('/api/v1/clientes', {
@@ -163,7 +166,18 @@ export function Sla() {
     <section className={estilos.pagina}>
       <header>
         <h1>SLA e ocorrências</h1>
-        <p className={estilos.apoio}>Nesta página.</p>
+        <p className={estilos.apoio}>
+          Página {pagina + 1} · Indicadores dos pedidos desta página.{' '}
+          <button disabled={!pagina} onClick={() => setPagina(pagina - 1)}>
+            Anterior
+          </button>{' '}
+          <button
+            disabled={(pedidos.data?.length ?? 0) < TAMANHO}
+            onClick={() => setPagina(pagina + 1)}
+          >
+            Próxima
+          </button>
+        </p>
       </header>
       <div className={estilos.ferramentas}>
         <label>

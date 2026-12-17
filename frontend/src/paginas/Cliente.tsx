@@ -1,4 +1,4 @@
-import { Acao, Campo } from './Acao';
+import { Acao, Campo as CampoContrato } from './Acao';
 import { executar } from './operacoes';
 import { useState } from 'react';
 import { NavLink, useParams } from 'react-router';
@@ -98,12 +98,12 @@ export function ClienteDetalhe({ aba }: { aba: 'dados' | 'contatos' | 'contratos
                 })
               }
             >
-              <Campo nome="n" label="Número do contrato" />
-              <Campo nome="de" tipo="date" label="Início" />
-              <Campo nome="ate" tipo="date" label="Fim" opcional />
-              <Campo nome="sla" tipo="number" label="SLA (h)" />
-              <Campo nome="alerta" tipo="number" label="Alerta (%)" valor={20} />
-              <Campo nome="multa" tipo="number" label="Multa por atraso (%)" valor={0} />
+              <CampoContrato nome="n" label="Número do contrato" />
+              <CampoContrato nome="de" tipo="date" label="Início" />
+              <CampoContrato nome="ate" tipo="date" label="Fim" opcional />
+              <CampoContrato nome="sla" tipo="number" label="SLA (h)" />
+              <CampoContrato nome="alerta" tipo="number" label="Alerta (%)" valor={20} />
+              <CampoContrato nome="multa" tipo="number" label="Multa por atraso (%)" valor={0} />
             </Acao>
           )}
           <Contratos
