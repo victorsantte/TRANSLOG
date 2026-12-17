@@ -1,3 +1,4 @@
+import { ConferenciaFiscal } from './ConferenciaFiscal';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
@@ -81,7 +82,7 @@ function Gerado({ espelho, aoBaixar }: { espelho: EspelhoView; aoBaixar: () => v
       {temAvisoDeFrete(pendencias) ? <p>Falta conferir o valor do frete</p> : null}
       {espelho.id ? (
         <Botao acao="fiscal.espelho.baixar" onClick={aoBaixar}>
-          Baixar PDF
+          Baixar checklist em PDF
         </Botao>
       ) : null}
     </div>
@@ -181,9 +182,11 @@ export function EspelhoFiscal() {
   const viagemCancelada = viagem.data.status === 'CANCELADA';
   const motivoNovaVersao = viagemCancelada
     ? MOTIVO_VIAGEM_CANCELADA
-    : espelho?.status === 'CONCLUIDO'
-      ? MOTIVO_CONCLUIDO
-      : null;
+    : viagem.data.status !== 'PLANEJADA'
+      ? 'Novas versões exigem uma viagem planejada.'
+      : espelho?.status === 'CONCLUIDO'
+        ? MOTIVO_CONCLUIDO
+        : null;
 
   return (
     <section className={estilos.pagina}>
@@ -227,7 +230,7 @@ export function EspelhoFiscal() {
         <div>
           <Botao
             acao="fiscal.espelho.gerar"
-            disabled={gerando || viagemCancelada}
+            disabled={gerando || viagem.data.status !== 'PLANEJADA'}
             onClick={() => void gerar(false)}
           >
             Gerar espelho fiscal
@@ -235,6 +238,7 @@ export function EspelhoFiscal() {
           {viagemCancelada ? <p>{MOTIVO_VIAGEM_CANCELADA}</p> : null}
         </div>
       )}
+      <ConferenciaFiscal id={viagemId} dados={espelho?.dados} />
       {gerando ? <p>Gerando o espelho.</p> : null}
       <Modal
         tipo="Confirmação"

@@ -1,0 +1,157 @@
+.cf {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 18px 0;
+  color: #193348;
+}
+.cf h2,
+.cf h3,
+.cf p,
+.cf dl,
+.cf dd {
+  margin: 0;
+}
+.cf h2 {
+  font-size: 1.16rem;
+  margin-top: 8px;
+  border-left: 4px solid #08766e;
+  padding-left: 10px;
+}
+.cf h3 {
+  font-size: 1rem;
+}
+.cf p {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: #475569;
+}
+.cf-acoes,
+.cf-totais {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.cf-acoes button {
+  cursor: pointer;
+  border: 1px solid #16645f;
+  background: white;
+  color: #125950;
+  border-radius: 8px;
+  padding: 10px 15px;
+  font-weight: 600;
+}
+.cf-acoes button:last-child {
+  background: #125950;
+  color: white;
+}
+.cf-acoes button:disabled {
+  opacity: 0.55;
+}
+.cf-totais > div {
+  flex: 1 1 140px;
+  background: #e9f5f3;
+  padding: 14px;
+  border-radius: 10px;
+  font-size: 0.86rem;
+}
+.cf-totais strong {
+  display: block;
+  font-size: 1.2rem;
+  margin-top: 6px;
+}
+.cf-bloco,
+.cf aside {
+  border: 1px solid #d6e0e8;
+  border-radius: 12px;
+  padding: 18px;
+  background: white;
+  min-width: 0;
+}
+.cf-bloco + .cf-bloco {
+  margin-top: 10px;
+}
+.cf-bloco dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  gap: 15px;
+  padding-top: 14px;
+}
+.cf dl + dl {
+  margin-top: 14px;
+  border-top: 1px solid #dbe5ee;
+}
+.cf dt {
+  color: #526677;
+  font-size: 0.82rem;
+  margin-bottom: 4px;
+}
+.cf dd button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  text-align: left;
+  cursor: copy;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  user-select: text;
+}
+.cf dd button:hover {
+  text-decoration: underline;
+  color: #08766e;
+}
+.cf dd span {
+  color: #736249;
+  font-size: 0.88rem;
+}
+.cf-chave {
+  grid-column: 1/-1;
+  font-family: monospace;
+}
+.cf small {
+  color: #17645c;
+}
+.cf aside {
+  background: #fff9e9;
+}
+@media print {
+  body *:has(.cf) {
+    display: block !important;
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body *:has(.cf) > *:not(:has(.cf)):not(.cf),
+  .cf-acoes,
+  .cf small,
+  .cf > p {
+    display: none !important;
+  }
+  .cf {
+    display: block;
+    font-size: 10pt;
+  }
+  .cf-bloco,
+  .cf h2 {
+    margin: 10px 0;
+  }
+  .cf dl {
+    break-inside: avoid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .cf-bloco {
+    padding: 10px;
+  }
+  .cf h2,
+  .cf h3 {
+    break-after: avoid;
+  }
+}
