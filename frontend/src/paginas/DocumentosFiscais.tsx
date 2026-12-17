@@ -383,7 +383,14 @@ function DocumentoLinha({
   );
 }
 
-type Anexo = { id: string; nome: string; tipo: 'PDF' | 'XML'; tamanho: number; documento?: string };
+type Anexo = {
+  id: string;
+  nome: string;
+  tipo: 'PDF' | 'XML';
+  tamanho: number;
+  documento?: string;
+  legado: boolean;
+};
 
 function Anexos({ viagemId }: { viagemId: string }) {
   const base = URL_API + '/api/v1/viagens/' + viagemId + '/anexos-fiscais';
@@ -422,6 +429,32 @@ function Anexos({ viagemId }: { viagemId: string }) {
       await lista.refetch();
     } catch {
       setMensagem('Não foi possível confirmar o envio. Confira a lista antes de reenviar.');
+    } finally {
+      setOcupado(false);
+    }
+  }
+  const [reposicao, setReposicao] = useState<{ id: string; xml: File } | null>(null);
+  async function repor(item: Anexo) {
+    if (!reposicao || reposicao.id !== item.id || ocupado) return;
+    setOcupado(true);
+    setMensagem('');
+    try {
+      const body = new FormData();
+      body.append('xml', reposicao.xml);
+      const r = await fetch(base + '/' + item.id + '/reposicao', {
+        method: 'POST',
+        headers: headers(),
+        body,
+      });
+      if (!r.ok) {
+        setMensagem((await normalizarErro(r)).message);
+        return;
+      }
+      setReposicao(null);
+      setMensagem('XML reanexado.');
+      await lista.refetch();
+    } catch {
+      setMensagem('Confira a lista antes de reenviar o XML.');
     } finally {
       setOcupado(false);
     }
@@ -492,6 +525,29 @@ function Anexos({ viagemId }: { viagemId: string }) {
               <span style={{ overflowWrap: 'anywhere' }}>
                 {item.documento ?? 'Viagem'} · {item.nome} · {Math.ceil(item.tamanho / 1024)} KB
               </span>
+              {item.legado ? (
+                <>
+                  <label>
+                    Repor XML antigo
+                    <input
+                      type="file"
+                      accept=".xml"
+                      disabled={ocupado}
+                      onChange={(e) => {
+                        const xml = e.target.files?.[0];
+                        setReposicao(xml ? { id: item.id, xml } : null);
+                      }}
+                    />
+                  </label>
+                  <Botao
+                    acao="fiscal.anexo.repor"
+                    disabled={ocupado || reposicao?.id !== item.id}
+                    onClick={() => void repor(item)}
+                  >
+                    Reanexar XML
+                  </Botao>
+                </>
+              ) : null}
             </li>
           ))}
         </ul>
