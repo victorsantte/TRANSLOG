@@ -1,3 +1,4 @@
+import { LugarGps } from './LugarGps';
 import { useState } from 'react';
 import { ChipEstado } from '../componentes/ChipEstado';
 import { FaixaAlerta } from '../componentes/Pecas';
@@ -7,15 +8,6 @@ import { TelaErro } from './Erro';
 import { formatarDataHora } from './comercial';
 import { rotuloStatus } from './statusViagem';
 import estilos from './MinhaViagem.module.css';
-
-const NUMERO_COORDENADA = new Intl.NumberFormat('pt-BR', {
-  minimumFractionDigits: 5,
-  maximumFractionDigits: 5,
-});
-
-function coordenada(valor: number): string {
-  return NUMERO_COORDENADA.format(valor);
-}
 
 export type TipoProblema = 'AVARIA' | 'ATRASO' | 'DEVOLUCAO';
 
@@ -333,7 +325,7 @@ export function MinhaViagemPainel({ modelo }: { modelo: ModeloViagem }) {
             {modelo.trilha.posicoes.map((posicao) => (
               <li key={posicao.id} data-trilha="posicao">
                 <p>{formatarDataHora(posicao.capturadoEm)}</p>
-                <p>{`${coordenada(posicao.latitude)}, ${coordenada(posicao.longitude)}`}</p>
+                <LugarGps latitude={posicao.latitude} longitude={posicao.longitude} />
               </li>
             ))}
           </ul>
