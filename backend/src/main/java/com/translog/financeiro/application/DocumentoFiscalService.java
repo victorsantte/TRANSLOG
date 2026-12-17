@@ -1,7 +1,6 @@
 package com.translog.financeiro.application;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
@@ -189,16 +188,16 @@ public class DocumentoFiscalService implements DocumentosFiscaisDaViagem {
     }
 
     private Long armazenarXmlSeNecessario(TipoDocumentoFiscal tipo, MultipartFile xml) {
-        if (!tipo.exigeXml()) {
+        if (!tipo.exigeXml() && (xml == null || xml.isEmpty())) {
             return null;
         }
         if (xml == null || xml.isEmpty()) {
             throw new RegraDeNegocioException("O XML é obrigatório para " + tipo.rotulo());
         }
-        try (InputStream conteudo = xml.getInputStream()) {
-            Arquivo arquivo = arquivos.armazenar(conteudo, xml.getOriginalFilename(),
-                    xml.getContentType() == null ? "application/xml" : xml.getContentType(),
-                    usuarioAtual.exigir().id());
+        try {
+            String nome = xml.getOriginalFilename();
+            Arquivo arquivo = arquivos.guardarFiscal(xml.getBytes(), nome == null ? "documento.xml" : nome,
+                    usuarioAtual.exigir().id(), null);
             return arquivo.getId();
         } catch (IOException e) {
             throw new IllegalStateException(e);

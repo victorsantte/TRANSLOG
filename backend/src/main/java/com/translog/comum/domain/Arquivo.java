@@ -44,6 +44,21 @@ public class Arquivo {
     @Column(name = "id_usuario_envio")
     private Long idUsuarioEnvio;
 
+    @Column(name = "conteudo_fiscal", updatable = false)
+    private byte[] conteudoFiscal;
+
+    @Column(name = "id_viagem_pdf", updatable = false)
+    private Long idViagemPdf;
+
+    public void guardarFiscal(byte[] dados, Long viagemPdf) {
+        this.conteudoFiscal = dados;
+        this.idViagemPdf = viagemPdf;
+    }
+
+    public byte[] getConteudoFiscal() {
+        return conteudoFiscal;
+    }
+
     protected Arquivo() {
     }
 

@@ -120,6 +120,7 @@ export function DocumentosFiscais() {
       setErro((await normalizarErro(resposta)).message);
       return;
     }
+    await cache.invalidateQueries({ queryKey: ['anexos-fiscais', viagemId] });
     setForm(formularioVazio());
     await cache.invalidateQueries({ queryKey: ['fiscal', 'documentos', viagemId] });
   }
@@ -170,6 +171,7 @@ export function DocumentosFiscais() {
           ))}
         </select>
       </label>
+      {viagemId && edita ? <Anexos key={viagemId} viagemId={viagemId} /> : null}
       <label>
         Buscar documento
         <input
@@ -313,10 +315,7 @@ export function DocumentosFiscais() {
         Registrar documento
       </Botao>
       {motivo ? <p>{motivo}</p> : null}
-      <Botao acao="fiscal.documento.pdf" disabled>
-        Anexar PDF
-      </Botao>
-      <p>Anexo de PDF ainda não disponível</p>
+
       {chaveLocal && !erro ? (
         <p className={estilos.erro} role="alert">
           {chaveLocal}
@@ -381,5 +380,178 @@ function DocumentoLinha({
         )}
       </td>
     </tr>
+  );
+}
+
+type Anexo = {
+  id: string;
+  nome: string;
+  tipo: 'PDF' | 'XML';
+  tamanho: number;
+  documento?: string;
+  legado: boolean;
+};
+
+function Anexos({ viagemId }: { viagemId: string }) {
+  const base = URL_API + '/api/v1/viagens/' + viagemId + '/anexos-fiscais';
+  const [pdf, setPdf] = useState<File | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  const [mensagem, setMensagem] = useState('');
+  const [versao, setVersao] = useState(0);
+  const headers = () => ({ Authorization: 'Bearer ' + (lerToken() ?? '') });
+  const lista = useQuery<Anexo[]>({
+    queryKey: ['anexos-fiscais', viagemId],
+    queryFn: async () => {
+      const r = await fetch(base, { headers: headers() });
+      if (!r.ok) throw new Error('Não foi possível consultar os anexos.');
+      return r.json();
+    },
+  });
+  async function enviar() {
+    if (!pdf || ocupado) return;
+    setMensagem('');
+    if (!pdf.size || pdf.size > 10485760 || !pdf.name.toLowerCase().endsWith('.pdf')) {
+      setMensagem('Escolha um PDF não vazio de até 10 MB.');
+      return;
+    }
+    const body = new FormData();
+    body.append('pdf', pdf);
+    setOcupado(true);
+    try {
+      const r = await fetch(base, { method: 'POST', headers: headers(), body });
+      if (!r.ok) {
+        setMensagem((await normalizarErro(r)).message);
+        return;
+      }
+      setPdf(null);
+      setVersao((v) => v + 1);
+      setMensagem('PDF anexado à viagem.');
+      await lista.refetch();
+    } catch {
+      setMensagem('Não foi possível confirmar o envio. Confira a lista antes de reenviar.');
+    } finally {
+      setOcupado(false);
+    }
+  }
+  const [reposicao, setReposicao] = useState<{ id: string; xml: File } | null>(null);
+  async function repor(item: Anexo) {
+    if (!reposicao || reposicao.id !== item.id || ocupado) return;
+    setOcupado(true);
+    setMensagem('');
+    try {
+      const body = new FormData();
+      body.append('xml', reposicao.xml);
+      const r = await fetch(base + '/' + item.id + '/reposicao', {
+        method: 'POST',
+        headers: headers(),
+        body,
+      });
+      if (!r.ok) {
+        setMensagem((await normalizarErro(r)).message);
+        return;
+      }
+      setReposicao(null);
+      setMensagem('XML reanexado.');
+      await lista.refetch();
+    } catch {
+      setMensagem('Confira a lista antes de reenviar o XML.');
+    } finally {
+      setOcupado(false);
+    }
+  }
+  async function baixar(item: Anexo) {
+    setMensagem('');
+    try {
+      const r = await fetch(base + '/' + item.id, { headers: headers() });
+      if (!r.ok) {
+        setMensagem(
+          r.status === 404
+            ? 'O arquivo original não está disponível nesta viagem.'
+            : 'Não foi possível baixar o anexo.',
+        );
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(await r.blob());
+      a.download = item.tipo === 'PDF' ? item.nome : 'documento-' + item.id + '.xml';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    } catch {
+      setMensagem('Não foi possível baixar o anexo.');
+    }
+  }
+  return (
+    <section className={estilos.pagina} aria-label="Anexos da viagem">
+      <h2>Anexos da viagem</h2>
+      <div className={estilos.ferramentas}>
+        <label>
+          PDF da viagem (até 10 MB)
+          <input
+            key={versao}
+            type="file"
+            accept=".pdf,application/pdf"
+            disabled={ocupado}
+            onChange={(e) => {
+              setPdf(e.target.files?.[0] ?? null);
+              setMensagem('');
+            }}
+          />
+        </label>
+        <Botao acao="fiscal.documento.pdf" disabled={!pdf || ocupado} onClick={() => void enviar()}>
+          {ocupado ? 'Enviando…' : 'Anexar PDF'}
+        </Botao>
+      </div>
+      <p>O PDF é complementar. Para CT-e e MDF-e, registre também o XML.</p>
+      {mensagem ? <p role="status">{mensagem}</p> : null}
+      {lista.isPending ? (
+        <p>Consultando anexos…</p>
+      ) : lista.isError ? (
+        <p role="alert">Não foi possível carregar os anexos.</p>
+      ) : lista.data.length === 0 ? (
+        <p>Nenhum anexo nesta viagem.</p>
+      ) : (
+        <ul>
+          {lista.data.map((item) => (
+            <li
+              key={item.id}
+              className={estilos.ferramentas}
+              style={{ marginBottom: 12, alignItems: 'center' }}
+            >
+              <Botao acao="fiscal.anexo.baixar" onClick={() => void baixar(item)}>
+                Baixar {item.tipo}
+              </Botao>
+              <span style={{ overflowWrap: 'anywhere' }}>
+                {item.documento ?? 'Viagem'} · {item.nome} · {Math.ceil(item.tamanho / 1024)} KB
+              </span>
+              {item.legado ? (
+                <>
+                  <label>
+                    Repor XML antigo
+                    <input
+                      type="file"
+                      accept=".xml"
+                      disabled={ocupado}
+                      onChange={(e) => {
+                        const xml = e.target.files?.[0];
+                        setReposicao(xml ? { id: item.id, xml } : null);
+                      }}
+                    />
+                  </label>
+                  <Botao
+                    acao="fiscal.anexo.repor"
+                    disabled={ocupado || reposicao?.id !== item.id}
+                    onClick={() => void repor(item)}
+                  >
+                    Reanexar XML
+                  </Botao>
+                </>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

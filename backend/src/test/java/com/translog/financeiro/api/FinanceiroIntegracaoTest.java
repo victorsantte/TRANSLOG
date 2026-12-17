@@ -67,6 +67,36 @@ class FinanceiroIntegracaoTest extends CenarioDeViagem {
     }
 
     @Test
+    void anexosDaViagemRespeitamPerfilEVinculo() throws Exception {
+        Mundo m = mundo();
+        Recursos r = recursos(m);
+        String pedido = pedido(m, "SECA", "200", "2", DESTINO_A);
+        String id = criarViagem(m, r, pedido).get("id").asString();
+        String url = "/api/v1/viagens/" + id + "/anexos-fiscais";
+        String auth = "Bearer " + m.financeiro();
+        byte[] pdf = "%PDF-1.7\n%%EOF".getBytes();
+        var envio = mvc.perform(multipart(url)
+                .file(new MockMultipartFile("pdf", "frete.pdf", "application/pdf", pdf))
+                .header("Authorization", auth)).andExpect(status().isOk()).andReturn();
+        String arquivo = json.readTree(envio.getResponse().getContentAsByteArray()).get("id").asString();
+        mvc.perform(get(url).header("Authorization", auth)).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].nome").value("frete.pdf"));
+        var resposta = mvc.perform(get(url + "/" + arquivo).header("Authorization", auth))
+                .andExpect(status().isOk()).andReturn().getResponse();
+        assertThat(resposta.getContentAsByteArray()).isEqualTo(pdf);
+        mvc.perform(get(url.replace(id, java.util.UUID.randomUUID().toString()) + "/" + arquivo)
+                .header("Authorization", auth)).andExpect(status().isNotFound());
+        mvc.perform(get(url).header("Authorization", "Bearer " + m.operacional()))
+                .andExpect(status().isForbidden());
+        mvc.perform(multipart(url).file(new MockMultipartFile("pdf", "invalido.pdf",
+                "application/pdf", "texto".getBytes())).header("Authorization", auth))
+                .andExpect(status().is4xxClientError());
+        prepararDocumentosFiscais(m, id, pedido);
+        mvc.perform(get(url).header("Authorization", auth)).andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.tipo == 'XML')]").isNotEmpty());
+    }
+
+    @Test
     void viagemConcluidaGeraFaturamentoELancamentoAReceber() throws Exception {
         Mundo m = mundo();
         Recursos r = recursos(m);

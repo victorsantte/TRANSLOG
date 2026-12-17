@@ -64,6 +64,22 @@ public class ArmazenamentoArquivos {
         }
     }
 
+    @Transactional
+    public Arquivo guardarFiscal(byte[] dados, String nome, Long usuario, Long viagemPdf) {
+        if (dados.length == 0 || dados.length > 10 * 1024 * 1024) {
+            throw new RegraDeNegocioException("Envie um arquivo de até 10 MB e não vazio.");
+        }
+        try {
+            String hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(dados));
+            String mime = viagemPdf == null ? "application/xml" : "application/pdf";
+            Arquivo arquivo = new Arquivo(UUID.randomUUID().toString(), limitar(nome), mime, dados.length, hash, usuario);
+            arquivo.guardarFiscal(dados, viagemPdf);
+            return arquivos.save(arquivo);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     public InputStream abrir(UUID publicId) {
         Arquivo arquivo = arquivos.findByPublicId(publicId)
                 .orElseThrow(() -> new NaoEncontradoException("Arquivo não encontrado"));
@@ -77,6 +93,9 @@ public class ArmazenamentoArquivos {
     }
 
     private InputStream conteudo(Arquivo arquivo) {
+        if (arquivo.getConteudoFiscal() != null) {
+            return new java.io.ByteArrayInputStream(arquivo.getConteudoFiscal());
+        }
         try {
             return Files.newInputStream(diretorio.resolve(arquivo.getChaveArmazenamento()));
         } catch (IOException e) {
